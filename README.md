@@ -1,5 +1,7 @@
 # Hypercube Pinball (ハイパーキューブ・ピンボール)
 
+**Live Demo (Cloudflare Workers + D1):** https://hypercube-pinball.kazika-konosiro.workers.dev
+
 2D / 3D / 4D / 5D 超立方体（正方形・立方体・テッセラクト・ペンテラクト）の透視投影ワイヤーフレームをバンパー＆ブロックとして用いる、**ジェネレーティブ音楽 × ピンボールゲーム**です。
 
 ## 主な機能 (Implemented)

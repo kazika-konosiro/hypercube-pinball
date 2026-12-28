@@ -12,7 +12,7 @@
     {
       "binding": "DB",
       "database_name": "hypercube-pinball-db",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "13419179-36bb-421e-9e97-bd2200e7b2c6",
       "migrations_dir": "migrations"
     }
   ]
