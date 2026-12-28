@@ -1,0 +1,18 @@
+{
+  "name": "hypercube-pinball",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "2D–5D Hypercube Generative Pinball with Cloudflare Workers + D1 Cloud High Score Ranking",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:migrate:local": "wrangler d1 migrations apply hypercube-pinball-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply hypercube-pinball-db --remote",
+    "test:filter": "node tests/profanity.test.mjs",
+    "test": "node tests/profanity.test.mjs && node tests/worker.test.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.14.0"
+  }
+}

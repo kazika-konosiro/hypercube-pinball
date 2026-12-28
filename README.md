@@ -19,25 +19,38 @@
   - Cradle & Aim / Drop Catch / Live Catch / Dead Bounce / Ski Pass / Slap Save / Stage Flipping を実装。
 - **機械学習モード (`L`) ＋ Cookie 永続化**
   - オンライン TD($\lambda$) Actor-Critic RL + DAgger 模倣学習、`1× / 4× / 16×` 高速学習、Cookie 自動保存＆途中再開。
+- **アーケード風クラウド共有ハイスコアランキング（Cloudflare Workers + D1 無料枠対応）**
+  - ゲーム終了時に **最大8文字** のプレイヤー名を入力してクラウド（Cloudflare D1）へ記録。
+  - 右サイドバーの Top 5 リアルタイム表示および Top 20 モーダル（`[T]`）で全次元 / 次元別ランキングを閲覧可能。
+- **不適切ワード（卑猥・暴力的表現）の厳格フィルタリング＆得点無効化**
+  - クライアント側＋サーバー側（[src/profanity.js](src/profanity.js) / [src/worker.js](src/worker.js)）の両方で日本語・英語の卑猥・暴力ワード（全角・半角・カタカナ/ひらがな・文字間記号・伏字・リート表記を含む）を厳格チェック。
+  - 該当ワードが入力された場合は **名前を即座に削除し、得点なし（0点・ランキング登録不可・ベストスコア無効化）** として処理します。
 - **日英バイリンガル UI (`EN` / `日本語`)・ヘルプモーダル (`H`)・ホバーツールチップ**
 
-## ローカルでの起動方法
+## ローカルでの起動・テスト方法
 
-単一 HTML ファイルで動作します。`index.html`（または `hypercube_pinball.html`）をブラウザで開くか、ローカルサーバーで配信してください。
+Cloudflare Workers + D1（ローカル SQLite）でクラウドランキング込みのフル機能を起動できます：
 
 ```bash
-python3 -m http.server 8000
-# ブラウザで http://localhost:8000/ を開く
+npm install
+npm run test:filter
+npm run db:migrate:local
+npm run dev
+# ブラウザで http://localhost:8787/ を開く
 ```
 
-## 次の実装予定（引き継ぎメモ / Roadmap）
+## Cloudflare 無料枠へのデプロイ方法
 
-`kazika.konosiro@gmail.com` の Google Cloud 環境に引き継いだ後、以下を実装して公開予定：
+Cloudflare **Workers（無料枠）+ Workers Static Assets + Cloudflare D1（無料枠）** でクレジットカード不要・完全無料で公開できます。
 
-1. **アーケード風クラウド共有ハイスコアランキング**
-   - ゲーム終了時に最大 **8文字** のプレイヤー名を入力してクラウド（Firestore）へ記録。
-   - 全プレイヤーがリアルタイムにランキングを閲覧可能。
-2. **不適切ワード（卑猥・暴力的表現）のフィルタリング＆得点無効化**
-   - サーバー側＋クライアント側で日本語・英語の卑猥／暴力ワードを厳格チェック。
-   - 該当ワードが入力された場合は名前を削除し、**得点なし（0点・ランキング登録不可）**として処理。
-3. **Google Cloud（Cloud Run + Firestore）への公開**
+```bash
+# 1. D1 データベース作成（無料枠）
+npx wrangler d1 create hypercube-pinball-db
+# -> 出力された database_id を wrangler.jsonc に設定
+
+# 2. 本番 D1 へマイグレーション適用
+npm run db:migrate:remote
+
+# 3. Cloudflare Workers へデプロイ
+npm run deploy
+```
