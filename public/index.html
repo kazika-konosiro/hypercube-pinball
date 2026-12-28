@@ -691,7 +691,7 @@
             <span data-i18n="rankingModalTitle">クラウド共有ハイスコアランキング</span>
           </h2>
           <p class="text-[11px] text-[var(--muted-foreground)]" data-i18n="rankingModalSub">
-            最大8文字のネームで全プレイヤーのハイスコアをリアルタイム共有（不適切ワードは自動無効化）。
+            最大3文字のネーム＋IP判定の国表示でハイスコアをリアルタイム共有（不適切ワードは自動無効化）。
           </p>
         </div>
         <div class="flex items-center gap-1.5">
@@ -4162,13 +4162,13 @@
         btnStart: 'スタート & 音声有効化',
         btnStartAuto: '🤖 自動プレイ',
         overlayShortcuts: '[A/←] 左×2 ・ [D/→] 右×2 ・ [Space] 発射 ・ [P] 自動 ・ [L] 機械学習 ・ [T] ランキング ・ [H] ヘルプ',
-        scoreEntryLabel: '🏆 ハイスコア登録 (最大8文字)',
+        scoreEntryLabel: '🏆 ハイスコア登録 (最大3文字)',
         btnSubmitScore: '登録',
         scoreFilterNote: '※卑猥・暴力ワードは名前削除＆得点なし（0点・登録不可）となります。',
         rankingCardTitle: 'Cloud Ranking',
         rankingViewAll: 'Top 20',
         rankingModalTitle: 'クラウド共有ハイスコアランキング',
-        rankingModalSub: '最大8文字のネームで全プレイヤーのハイスコアをリアルタイム共有（不適切ワードは自動無効化）。',
+        rankingModalSub: '最大3文字のネーム＋IP判定の国表示でハイスコアをリアルタイム共有（不適切ワードは自動無効化）。',
         rankingRefresh: '更新',
         rankingLoading: '読み込み中...',
         ratioGolden: '黄金比・非周期',
@@ -4201,13 +4201,13 @@
         btnStart: 'Start & Enable Audio',
         btnStartAuto: '🤖 Auto-Play',
         overlayShortcuts: '[A/←] Left×2 · [D/→] Right×2 · [Space] Launch · [P] Auto · [L] ML · [T] Ranking · [H] Help',
-        scoreEntryLabel: '🏆 HIGH SCORE ENTRY (MAX 8 CHARS)',
+        scoreEntryLabel: '🏆 HIGH SCORE ENTRY (MAX 3 CHARS)',
         btnSubmitScore: 'SAVE',
         scoreFilterNote: 'Obscene or violent words clear your name & void the score (0 pts, not recorded).',
         rankingCardTitle: 'Cloud Ranking',
         rankingViewAll: 'Top 20',
         rankingModalTitle: 'Cloud High Score Ranking',
-        rankingModalSub: 'Shared live leaderboard (up to 8 characters; obscene/violent words are voided).',
+        rankingModalSub: 'Shared live leaderboard (3-char arcade name + IP country; obscene/violent words voided).',
         rankingRefresh: 'Refresh',
         rankingLoading: 'Loading...',
         ratioGolden: 'Golden · Aperiodic',
@@ -4235,7 +4235,7 @@
     // 8B. CLOUD HIGH SCORE RANKING & STRICT PROFANITY / VIOLENCE FILTER
     //     (Mirrors src/profanity.js; enforced authoritatively on server too)
     // =========================================================================
-    const MAX_PLAYER_NAME_LEN = 8;
+    const MAX_PLAYER_NAME_LEN = 3;
     const NAME_ZERO_WIDTH_RE = /[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g;
     const NAME_CONTROL_RE = /[\u0000-\u001F\u007F-\u009F]/g;
 
@@ -4286,7 +4286,7 @@
       'shit','bullshit','bitch','cunt','twat','dick','cock','pussy',
       'penis','vagina','vulva','clit','dildo','vibrator',
       'boob','tits','titty','titties','nipple','nude','naked',
-      'porn','porno','xxx','nsfw','blowjob','handjob','rimjob','footjob',
+      'porn','porno','nsfw','blowjob','handjob','rimjob','footjob',
       'orgasm','horny','erection','ejaculat','semen','jizz','sperm',
       'whore','slut','skank','hooker','prostitut','incest','bestial',
       'rape','rapist','molest','pedophil','pedo','bdsm','fetish','milf',
@@ -4322,7 +4322,7 @@
     });
 
     const CLIENT_OBSCENE_EXACT = new Set(
-      ['sex','sexy','anal','anus','cum','fap','ass','tit','fag','hoe','erotic','えろ','エロ','ちん','まん','くそ','クソ','糞']
+      ['sex','sexy','xxx','anal','anus','cum','fap','ass','tit','fag','hoe','erotic','えろ','エロ','ちん','まん','くそ','クソ','糞']
         .map((w) => nameStripSeparators(nameKatakanaToHiragana(w.normalize('NFKC').toLowerCase())))
     );
     const CLIENT_VIOLENCE_EXACT = new Set(
@@ -4350,18 +4350,21 @@
       const hasSub = (patterns) => {
         for (const p of patterns) {
           if (!p.norm) continue;
-          if (compact.includes(p.norm) || collapsed.includes(p.collapsed)) return true;
-          if (p.isAscii && p.norm.length >= 4 && (leetCompact.includes(p.norm) || leetCollapsed.includes(p.collapsed))) return true;
+          const useCollapsed = p.collapsed.length >= 2;
+          if (compact.includes(p.norm) || (useCollapsed && collapsed.includes(p.collapsed))) return true;
+          if (p.isAscii && p.norm.length >= 4 && (leetCompact.includes(p.norm) || (useCollapsed && leetCollapsed.includes(p.collapsed)))) return true;
         }
         return false;
       };
       const hasExact = (set) => {
-        if (set.has(compact) || set.has(collapsed) || set.has(leetCompact) || set.has(leetCollapsed)) return true;
+        if (set.has(compact) || (collapsed.length >= 2 && set.has(collapsed)) || set.has(leetCompact) || (leetCollapsed.length >= 2 && set.has(leetCollapsed))) return true;
         for (const tok of (wordSpaced ? wordSpaced.split(' ') : [])) {
-          if (set.has(tok) || set.has(nameCollapseRepeats(tok))) return true;
+          const col = nameCollapseRepeats(tok);
+          if (set.has(tok) || (col.length >= 2 && set.has(col))) return true;
         }
         for (const tok of (leetSpaced ? leetSpaced.split(' ') : [])) {
-          if (set.has(tok) || set.has(nameCollapseRepeats(tok))) return true;
+          const col = nameCollapseRepeats(tok);
+          if (set.has(tok) || (col.length >= 2 && set.has(col))) return true;
         }
         return false;
       };
@@ -4418,12 +4421,14 @@
       isSubmittingScore = false;
       scoreNameInput.disabled = false;
       btnSubmitScore.disabled = false;
+      btnSubmitScore.textContent = I18N[state.lang === 'en' ? 'en' : 'ja'].btnSubmitScore;
       scoreNameInput.style.opacity = '1';
       btnSubmitScore.style.opacity = '1';
       if (visible) {
         let savedName = '';
         try { savedName = localStorage.getItem(PLAYER_NAME_STORAGE_KEY) || ''; } catch (_) {}
-        const safeSaved = validatePlayerNameClient(savedName).ok ? savedName : '';
+        const trimmedSaved = Array.from(savedName).slice(0, MAX_PLAYER_NAME_LEN).join('');
+        const safeSaved = validatePlayerNameClient(trimmedSaved).ok ? trimmedSaved : '';
         scoreNameInput.value = safeSaved;
         updateNameCounter();
       }
@@ -4471,6 +4476,22 @@
       return `${mm}/${dd} ${hh}:${mi}`;
     }
 
+    function countryCodeToFlag(code) {
+      if (typeof code !== 'string') return '';
+      const upper = code.trim().toUpperCase();
+      if (!/^[A-Z]{2}$/.test(upper) || upper === 'XX' || upper === 'T1') return '';
+      const cp1 = 0x1F1E6 + (upper.charCodeAt(0) - 65);
+      const cp2 = 0x1F1E6 + (upper.charCodeAt(1) - 65);
+      return String.fromCodePoint(cp1, cp2);
+    }
+
+    function formatCountryTag(code) {
+      const flag = countryCodeToFlag(code);
+      if (!flag) return '';
+      const upper = code.trim().toUpperCase();
+      return `<span class="inline-flex items-center gap-0.5 text-[10px] font-medium text-[var(--muted-foreground)] shrink-0" title="${upper}">${flag}<span class="font-mono text-[9px]">${upper}</span></span>`;
+    }
+
     function renderRankingLists() {
       const isEn = state.lang === 'en';
       const scores = rankingCache.scores || [];
@@ -4510,6 +4531,7 @@
 
       const buildRows = (list, compact) => list.map((row, idx) => {
         const isMine = state.lastSubmittedScoreId !== null && row.id === state.lastSubmittedScoreId;
+        const countryTag = formatCountryTag(row.country);
         const aiTag = row.playType === 'ai'
           ? '<span class="px-1 rounded text-[9px] font-semibold" style="background: rgba(74,125,255,0.22); color: #93c5fd;">AI</span>'
           : '';
@@ -4521,8 +4543,8 @@
           return `<div class="flex items-center justify-between gap-1.5 px-2 py-1 rounded-lg border border-[var(--border)]" style="${rowBg}">
             <div class="flex items-center gap-1.5 min-w-0">
               <span class="w-5 text-center shrink-0">${rankMedal(idx)}</span>
-              <span class="font-semibold text-[var(--foreground)] truncate">${escapeHtml(row.name)}</span>
-              ${dimTag}${aiTag}
+              <span class="font-semibold text-[var(--foreground)] shrink-0">${escapeHtml(row.name)}</span>
+              ${countryTag}${dimTag}${aiTag}
             </div>
             <span class="tabular-nums font-semibold text-[var(--foreground)] shrink-0">${Number(row.score).toLocaleString()}</span>
           </div>`;
@@ -4530,8 +4552,8 @@
         return `<div class="grid grid-cols-[2.2rem_1fr_auto_auto] items-center gap-2 px-2.5 py-1.5 rounded-lg border border-[var(--border)]" style="${rowBg}">
           <span class="text-center font-semibold">${rankMedal(idx)}</span>
           <div class="flex items-center gap-1.5 min-w-0">
-            <span class="font-semibold text-[var(--foreground)] truncate">${escapeHtml(row.name)}</span>
-            ${dimTag}${aiTag}
+            <span class="font-semibold text-[var(--foreground)] shrink-0">${escapeHtml(row.name)}</span>
+            ${countryTag}${dimTag}${aiTag}
             <span class="text-[10px] text-[var(--muted-foreground)]">W${row.wave}</span>
           </div>
           <span class="text-[10px] text-[var(--muted-foreground)] hidden sm:inline">${formatShortTime(row.createdAt)}</span>
@@ -4597,7 +4619,7 @@
           return;
         }
         showScoreSubmitMsg(
-          isEn ? 'Enter a player name (1–8 characters).' : 'プレイヤー名を入力してください（1〜8文字）。',
+          isEn ? `Enter a player name (1–${MAX_PLAYER_NAME_LEN} characters).` : `プレイヤー名を入力してください（1〜${MAX_PLAYER_NAME_LEN}文字）。`,
           'info'
         );
         scoreNameInput.focus();
@@ -4715,7 +4737,7 @@
         const key = el.getAttribute('data-i18n');
         if (key && dict[key] !== undefined) el.textContent = dict[key];
       });
-      scoreNameInput.placeholder = lang === 'en' ? 'MAX 8 CH' : '最大8文字';
+      scoreNameInput.placeholder = lang === 'en' ? 'AAA' : '3文字';
       if (lang === 'en') {
         elGuideItem1.innerHTML = '<strong class="text-[var(--foreground)]">Breakout Holes</strong>: Ball-sized cuts let you ricochet inside (×1.5)';
         elGuideItem2.innerHTML = '<strong class="text-[var(--foreground)]">4 Flippers</strong>: Lower 2 + Mid 2 ([P] Auto / [L] ML Mode)';

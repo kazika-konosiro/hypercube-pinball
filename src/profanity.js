@@ -2,7 +2,7 @@
 // Shared logic (mirrored in public/index.html for instant client-side checks,
 // and enforced authoritatively on Cloudflare Workers before any D1 write).
 
-export const MAX_NAME_LENGTH = 8;
+export const MAX_NAME_LENGTH = 3;
 
 const ZERO_WIDTH_RE = /[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g;
 const CONTROL_RE = /[\u0000-\u001F\u007F-\u009F]/g;
@@ -91,7 +91,7 @@ const OBSCENE_SUBSTRINGS = [
   'shit', 'bullshit', 'bitch', 'cunt', 'twat', 'dick', 'cock', 'pussy',
   'penis', 'vagina', 'vulva', 'clit', 'dildo', 'vibrator',
   'boob', 'tits', 'titty', 'titties', 'nipple', 'nude', 'naked',
-  'porn', 'porno', 'xxx', 'nsfw', 'blowjob', 'handjob', 'rimjob', 'footjob',
+  'porn', 'porno', 'nsfw', 'blowjob', 'handjob', 'rimjob', 'footjob',
   'orgasm', 'horny', 'erection', 'ejaculat', 'semen', 'jizz', 'sperm',
   'whore', 'slut', 'skank', 'hooker', 'prostitut', 'incest', 'bestial',
   'rape', 'rapist', 'molest', 'pedophil', 'pedo', 'bdsm', 'fetish', 'milf',
@@ -124,9 +124,9 @@ const VIOLENCE_SUBSTRINGS = [
   'assault', 'strangle', 'lynch', 'hangyou', 'drownyou', 'burnyou', 'shootup',
 ];
 
-// Exact / standalone or boundary-sensitive short words (prevents false positives like "HERO", "CLASS", "EXPERT")
+// Exact / standalone or boundary-sensitive short words (prevents false positives like "HERO", "CLASS", "XYZ")
 const OBSCENE_EXACT_WORDS = [
-  'sex', 'sexy', 'anal', 'anus', 'cum', 'fap', 'ass', 'tit', 'fag', 'hoe', 'erotic',
+  'sex', 'sexy', 'xxx', 'anal', 'anus', 'cum', 'fap', 'ass', 'tit', 'fag', 'hoe', 'erotic',
   'えろ', 'エロ', 'ちん', 'まん', 'くそ', 'クソ', '糞',
 ];
 
@@ -156,11 +156,12 @@ const VIOLENCE_EXACT_SET = new Set(
 function matchesSubstringList(forms, patterns) {
   for (const p of patterns) {
     if (!p.norm) continue;
-    if (forms.compact.includes(p.norm) || forms.collapsed.includes(p.collapsed)) {
+    const useCollapsed = p.collapsed.length >= 2;
+    if (forms.compact.includes(p.norm) || (useCollapsed && forms.collapsed.includes(p.collapsed))) {
       return true;
     }
     if (p.isAscii && p.norm.length >= 4) {
-      if (forms.leetCompact.includes(p.norm) || forms.leetCollapsed.includes(p.collapsed)) {
+      if (forms.leetCompact.includes(p.norm) || (useCollapsed && forms.leetCollapsed.includes(p.collapsed))) {
         return true;
       }
     }
@@ -169,16 +170,18 @@ function matchesSubstringList(forms, patterns) {
 }
 
 function matchesExactList(forms, exactSet) {
-  if (exactSet.has(forms.compact) || exactSet.has(forms.collapsed)) return true;
-  if (exactSet.has(forms.leetCompact) || exactSet.has(forms.leetCollapsed)) return true;
+  if (exactSet.has(forms.compact) || (forms.collapsed.length >= 2 && exactSet.has(forms.collapsed))) return true;
+  if (exactSet.has(forms.leetCompact) || (forms.leetCollapsed.length >= 2 && exactSet.has(forms.leetCollapsed))) return true;
 
   const tokens = forms.wordSpaced ? forms.wordSpaced.split(' ') : [];
   for (const tok of tokens) {
-    if (exactSet.has(tok) || exactSet.has(collapseRepeats(tok))) return true;
+    const col = collapseRepeats(tok);
+    if (exactSet.has(tok) || (col.length >= 2 && exactSet.has(col))) return true;
   }
   const leetTokens = forms.leetSpaced ? forms.leetSpaced.split(' ') : [];
   for (const tok of leetTokens) {
-    if (exactSet.has(tok) || exactSet.has(collapseRepeats(tok))) return true;
+    const col = collapseRepeats(tok);
+    if (exactSet.has(tok) || (col.length >= 2 && exactSet.has(col))) return true;
   }
   return false;
 }

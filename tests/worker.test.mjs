@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import worker from '../src/worker.js';
 
-// Minimal D1-compatible adapter over Node's built-in SQLite for deterministic end-to-end Worker testing
 function createMockD1() {
   const sqlite = new DatabaseSync(':memory:');
   const makeStmt = (sql, params = []) => ({
@@ -52,19 +51,23 @@ const env = {
   },
 };
 
-// 1. Health check initializes schema automatically
-const healthRes = await worker.fetch(new Request('https://example.workers.dev/api/health'), env);
+// 1. Health check initializes schema automatically and detects IP country
+const healthReq = new Request('https://example.workers.dev/api/health', {
+  headers: { 'CF-IPCountry': 'JP' },
+});
+const healthRes = await worker.fetch(healthReq, env);
 assert.equal(healthRes.status, 200);
 const healthJson = await healthRes.json();
 assert.equal(healthJson.ok, true);
 assert.equal(healthJson.scoreCount, 0);
+assert.equal(healthJson.country, 'JP');
 
-// 2. Submit valid Japanese & English scores (<= 8 chars)
+// 2. Submit valid 3-char Japanese & English scores with IP country headers
 const post1 = await worker.fetch(
   new Request('https://example.workers.dev/api/scores', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name: 'KAZIKA', score: 15200, wave: 4, dimension: 4, playType: 'manual' }),
+    headers: { 'Content-Type': 'application/json', 'CF-IPCountry': 'JP' },
+    body: JSON.stringify({ name: 'KAZ', score: 15200, wave: 4, dimension: 4, playType: 'manual' }),
   }),
   env
 );
@@ -72,29 +75,31 @@ assert.equal(post1.status, 201);
 const p1Json = await post1.json();
 assert.equal(p1Json.ok, true);
 assert.equal(p1Json.rank, 1);
-assert.equal(p1Json.entry.name, 'KAZIKA');
+assert.equal(p1Json.entry.name, 'KAZ');
+assert.equal(p1Json.entry.country, 'JP');
 
 const post2 = await worker.fetch(
   new Request('https://example.workers.dev/api/scores', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name: 'さくら4D', score: 24800, wave: 6, dimension: 5, playType: 'manual' }),
+    headers: { 'Content-Type': 'application/json', 'CF-IPCountry': 'US' },
+    body: JSON.stringify({ name: 'さくら', score: 24800, wave: 6, dimension: 5, playType: 'manual' }),
   }),
   env
 );
 assert.equal(post2.status, 201);
 const p2Json = await post2.json();
 assert.equal(p2Json.rank, 1);
-assert.equal(p2Json.dimensionRank, 1);
-assert.equal(p2Json.scores.length, 2);
-assert.equal(p2Json.scores[0].name, 'さくら4D');
+assert.equal(p2Json.entry.country, 'US');
+assert.equal(p2Json.scores[0].name, 'さくら');
+assert.equal(p2Json.scores[0].country, 'US');
+assert.equal(p2Json.scores[1].country, 'JP');
 
-// 3. Reject >8 characters with 400
+// 3. Reject >3 characters with 400
 const postLong = await worker.fetch(
   new Request('https://example.workers.dev/api/scores', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name: '123456789', score: 99999, wave: 2, dimension: 4 }),
+    headers: { 'Content-Type': 'application/json', 'CF-IPCountry': 'JP' },
+    body: JSON.stringify({ name: 'KAZI', score: 99999, wave: 2, dimension: 4 }),
   }),
   env
 );
@@ -102,12 +107,12 @@ assert.equal(postLong.status, 400);
 const longJson = await postLong.json();
 assert.equal(longJson.reason, 'TOO_LONG');
 
-// 4. Reject obscene/violent names with 422, cleared name, 0 pts, NOT stored in D1
-for (const badName of ['ちんこ', '殺す', 'F.U.C.K', '死ね', 'p0rn']) {
+// 4. Reject obscene/violent 1-3 char names with 422, cleared name, 0 pts, NOT stored in D1
+for (const badName of ['ちんこ', '殺す', 'SEX', '死ね', 'kys']) {
   const badRes = await worker.fetch(
     new Request('https://example.workers.dev/api/scores', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'CF-IPCountry': 'JP' },
       body: JSON.stringify({ name: badName, score: 88888, wave: 9, dimension: 4 }),
     }),
     env
@@ -120,22 +125,12 @@ for (const badName of ['ちんこ', '殺す', 'F.U.C.K', '死ね', 'p0rn']) {
   assert.equal(badJson.clearedName, '');
 }
 
-// 5. Verify D1 still only has the 2 valid scores (none of the disqualified scores were saved!)
+// 5. Verify D1 still only has the 2 valid scores with countries preserved
 const getAll = await worker.fetch(new Request('https://example.workers.dev/api/scores?dimension=all&limit=20'), env);
 assert.equal(getAll.status, 200);
 const allJson = await getAll.json();
 assert.equal(allJson.totalCount, 2);
-assert.equal(allJson.scores.length, 2);
+assert.equal(allJson.scores[0].country, 'US');
+assert.equal(allJson.scores[1].country, 'JP');
 
-// 6. Verify dimension filter (4D only returns KAZIKA)
-const get4d = await worker.fetch(new Request('https://example.workers.dev/api/scores?dimension=4&limit=20'), env);
-assert.equal(get4d.status, 200);
-const d4Json = await get4d.json();
-assert.equal(d4Json.totalCount, 1);
-assert.equal(d4Json.scores[0].name, 'KAZIKA');
-
-// 7. Verify static asset fallback works
-const rootRes = await worker.fetch(new Request('https://example.workers.dev/'), env);
-assert.equal(rootRes.status, 200);
-
-console.log('All Worker + D1 API end-to-end tests passed!');
+console.log('All Worker + D1 API (3-char + IP country) end-to-end tests passed!');

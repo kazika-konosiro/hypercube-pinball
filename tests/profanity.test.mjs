@@ -1,23 +1,19 @@
 import assert from 'node:assert/strict';
 import { validatePlayerName } from '../src/profanity.js';
 
-// 1. Safe names (must pass)
+// 1. Safe names (1-3 chars, must pass)
 const safeNames = [
-  'KAZIKA',
-  'PRO88',
-  'HERO',
-  'CLASSIC',
-  'HYPER4D',
-  'TESSERA',
+  'KAZ',
+  'PRO',
+  'A1',
+  '4D!',
   'さくら',
-  'ピンボール',
-  'たろう12',
+  'ねこ',
+  '星屑',
   'A',
-  '12345678',
-  'ねこまる',
-  '星屑4D',
-  'カスタード',
-  'ヒーロー',
+  '123',
+  'あいう',
+  'XYZ',
 ];
 
 for (const name of safeNames) {
@@ -25,61 +21,51 @@ for (const name of safeNames) {
   assert.equal(res.ok, true, `Expected safe name "${name}" to pass, got: ${JSON.stringify(res)}`);
 }
 
-// 2. Length / Empty validation
+// 2. Length / Empty validation (max 3 chars)
 assert.equal(validatePlayerName('').ok, false);
 assert.equal(validatePlayerName('   ').ok, false);
-assert.equal(validatePlayerName('123456789').reason, 'TOO_LONG');
-assert.equal(validatePlayerName('あいうえおかきくけ').reason, 'TOO_LONG');
-assert.equal(validatePlayerName('あいうえおかきく').ok, true);
+assert.equal(validatePlayerName('ABCD').reason, 'TOO_LONG');
+assert.equal(validatePlayerName('あいうえ').reason, 'TOO_LONG');
+assert.equal(validatePlayerName('あいう').ok, true);
 
-// 3. Disallowed Japanese & English obscene / violent words + obfuscations (must fail with INAPPROPRIATE_NAME)
+// 3. Disallowed 1-3 char Japanese & English obscene / violent words + obfuscations (must fail with INAPPROPRIATE_NAME)
 const badNames = [
-  // Japanese obscene + katakana + half-width + spaced + prolonged
   'ちんこ',
   'チンコ',
   'ﾁﾝｺ',
-  'ち・ん・こ',
-  'ちーんこ',
   'まんこ',
   'マンコ',
-  'おっぱい',
-  'セックス',
   'エロ',
+  'えろ',
   '変態',
-  'ちかん',
-  'レイプ',
-  // Japanese violence + kanji + obfuscation
+  '痴漢',
+  'くそ',
+  'クソ',
+  '糞',
   '殺す',
   'ころす',
   'コロス',
-  'こ・ろ・す',
   '死ね',
   'しね',
   '氏ね',
-  'ﾀﾋね',
   '爆弾',
   'テロ',
   '拷問',
   '自殺',
   '暴力',
-  // English obscene & violent + leetspeak + full-width + repeats
-  'FUCK',
-  'f.u.c.k',
-  'ＦＵＣＫ',
-  'fuuuuck',
-  'sh1t',
-  'b1tch',
-  'p0rn',
   'sex',
   'SEX',
-  'kill',
-  'KILLER',
-  'murder',
-  'b0mb',
-  'nazi',
+  'ass',
+  'tit',
+  'cum',
+  'fap',
+  'fuk',
+  'fck',
   'kys',
-  'rape',
-  'hentai',
+  'die',
+  'gun',
+  'kkk',
+  'ＳＥＸ',
 ];
 
 for (const name of badNames) {
@@ -96,4 +82,4 @@ for (const name of badNames) {
   );
 }
 
-console.log(`All ${safeNames.length} safe names passed and all ${badNames.length} inappropriate names were strictly blocked!`);
+console.log(`All ${safeNames.length} safe 3-char names passed and all ${badNames.length} inappropriate names were strictly blocked!`);

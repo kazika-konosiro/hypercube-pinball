@@ -8,7 +8,8 @@ async function ensureSchema(db) {
     db.prepare(`
       CREATE TABLE IF NOT EXISTS scores (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL CHECK(length(name) >= 1 AND length(name) <= 8),
+        name TEXT NOT NULL CHECK(length(name) >= 1 AND length(name) <= 3),
+        country TEXT NOT NULL DEFAULT '' CHECK(length(country) <= 2),
         score INTEGER NOT NULL CHECK(score > 0 AND score <= 100000000),
         wave INTEGER NOT NULL DEFAULT 1 CHECK(wave >= 1 AND wave <= 9999),
         dimension INTEGER NOT NULL DEFAULT 4 CHECK(dimension IN (2, 3, 4, 5)),
@@ -28,6 +29,18 @@ async function ensureSchema(db) {
   schemaEnsured = true;
 }
 
+function detectCountryCode(request) {
+  const raw =
+    (typeof request.cf?.country === 'string' && request.cf.country) ||
+    request.headers.get('CF-IPCountry') ||
+    '';
+  const code = raw.trim().toUpperCase();
+  if (/^[A-Z]{2}$/.test(code) && code !== 'XX' && code !== 'T1') {
+    return code;
+  }
+  return '';
+}
+
 function jsonResponse(body, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
@@ -43,6 +56,7 @@ function mapScoreRow(row) {
   return {
     id: row.id,
     name: row.name,
+    country: row.country || '',
     score: row.score,
     wave: row.wave,
     dimension: row.dimension,
@@ -60,7 +74,7 @@ async function fetchLeaderboard(db, dimensionParam, limit) {
     const [rowsRes, countRes] = await db.batch([
       db
         .prepare(
-          `SELECT id, name, score, wave, dimension, play_type, created_at
+          `SELECT id, name, country, score, wave, dimension, play_type, created_at
            FROM scores
            WHERE dimension = ?
            ORDER BY score DESC, created_at ASC
@@ -81,7 +95,7 @@ async function fetchLeaderboard(db, dimensionParam, limit) {
   const [rowsRes, countRes] = await db.batch([
     db
       .prepare(
-        `SELECT id, name, score, wave, dimension, play_type, created_at
+        `SELECT id, name, country, score, wave, dimension, play_type, created_at
          FROM scores
          ORDER BY score DESC, created_at ASC
          LIMIT ?`
@@ -113,7 +127,10 @@ async function handlePostScore(request, env) {
   try {
     payload = await request.json();
   } catch {
-    return jsonResponse({ ok: false, reason: 'INVALID_JSON', messageEn: 'Invalid JSON payload.', messageJa: 'リクエスト形式が不正です。' }, 400);
+    return jsonResponse(
+      { ok: false, reason: 'INVALID_JSON', messageEn: 'Invalid JSON payload.', messageJa: 'リクエスト形式が不正です。' },
+      400
+    );
   }
 
   const rawName = typeof payload?.name === 'string' ? payload.name : '';
@@ -121,7 +138,6 @@ async function handlePostScore(request, env) {
 
   if (!nameCheck.ok) {
     if (nameCheck.reason === 'INAPPROPRIATE_NAME') {
-      // Strictly void score & clear name (never persist to D1)
       return jsonResponse(
         {
           ok: false,
@@ -155,8 +171,8 @@ async function handlePostScore(request, env) {
       {
         ok: false,
         reason: 'EMPTY',
-        messageJa: 'プレイヤー名を入力してください（最大8文字）。',
-        messageEn: 'Please enter a player name (up to 8 characters).',
+        messageJa: `プレイヤー名を入力してください（最大${MAX_NAME_LENGTH}文字）。`,
+        messageEn: `Please enter a player name (up to ${MAX_NAME_LENGTH} characters).`,
       },
       400
     );
@@ -182,13 +198,14 @@ async function handlePostScore(request, env) {
   const dimension = [2, 3, 4, 5].includes(dimRaw) ? dimRaw : 4;
 
   const playType = payload?.playType === 'ai' ? 'ai' : 'manual';
+  const country = detectCountryCode(request);
   const createdAt = new Date().toISOString();
 
   const insertRes = await env.DB.prepare(
-    `INSERT INTO scores (name, score, wave, dimension, play_type, created_at)
-     VALUES (?, ?, ?, ?, ?, ?)`
+    `INSERT INTO scores (name, country, score, wave, dimension, play_type, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`
   )
-    .bind(nameCheck.name, score, wave, dimension, playType, createdAt)
+    .bind(nameCheck.name, country, score, wave, dimension, playType, createdAt)
     .run();
 
   const insertedId = insertRes.meta?.last_row_id ?? null;
@@ -214,6 +231,7 @@ async function handlePostScore(request, env) {
       entry: {
         id: insertedId,
         name: nameCheck.name,
+        country,
         score,
         wave,
         dimension,
@@ -236,7 +254,12 @@ export default {
       try {
         await ensureSchema(env.DB);
         const countRes = await env.DB.prepare('SELECT COUNT(*) AS cnt FROM scores').first();
-        return jsonResponse({ ok: true, status: 'healthy', scoreCount: Number(countRes?.cnt || 0) });
+        return jsonResponse({
+          ok: true,
+          status: 'healthy',
+          scoreCount: Number(countRes?.cnt || 0),
+          country: detectCountryCode(request),
+        });
       } catch (err) {
         return jsonResponse({ ok: false, error: err?.message || 'Database error' }, 500);
       }
@@ -264,7 +287,6 @@ export default {
       }
     }
 
-    // Serve static assets (public/index.html, etc.)
     if (env.ASSETS) {
       return env.ASSETS.fetch(request);
     }
