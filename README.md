@@ -20,7 +20,7 @@
 - **プロ・ピンボール技術ベースの自動プレイ AI (`P`)**
   - Cradle & Aim / Drop Catch / Live Catch / Dead Bounce / Ski Pass / Slap Save / Stage Flipping を実装。
 - **機械学習モード (`L`) ＋ Cookie 永続化**
-  - オンライン TD($\lambda$) Actor-Critic RL + DAgger 模倣学習、`1× / 4× / 16×` 高速学習、Cookie 自動保存＆途中再開。
+  - **Double DQN ＋ 2層隠れ層 MLP（`12 → 24 → 16 → 8`）**、Experience Replay Buffer（2,048遷移）、Target Network、Huber 損失、DQfD マージン模倣学習、`1× / 4× / 16×` 高速学習、Cookie 自動保存＆途中再開。
 - **アーケード風クラウド共有ハイスコアランキング（Cloudflare Workers + D1 無料枠対応）**
   - ゲーム終了時に **半角アルファベット（A–Z）最大3文字** のアーケードネームを入力してクラウド（Cloudflare D1）へ記録。
   - アクセス元 IP から国を自動判定し、ランキングの名前後ろに国旗＋国コード（例: `🇯🇵 JP`）を表示。

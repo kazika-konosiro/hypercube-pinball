@@ -573,19 +573,19 @@
         <div id="mlLabCard" class="hidden rounded-xl border border-[var(--border)] bg-[var(--card)] p-2.5 space-y-1.5 text-xs">
           <div class="flex items-center justify-between gap-2">
             <h2 class="font-semibold uppercase tracking-wider" style="color: #5eead4;"
-              data-tip="Cookie自動保存対応：ニューラルネットの重み・エピソード・履歴はCookieに保存され、次回も途中から続行できます。"
-              data-tip-en="Cookie Auto-Save: Neural weights, episode count & history persist in Cookies so you can resume anytime.">
-              🧠 Neural ML Lab <span class="text-[10px] font-normal text-[var(--muted-foreground)]" data-i18n="mlCookieSaved">🍪保存</span>
+              data-tip="DQN＋MLP（12→24→16→8）Cookie自動保存対応：重み・エピソード・履歴はCookieに保存され、次回も途中から続行できます。"
+              data-tip-en="DQN + MLP (12→24→16→8) Cookie Auto-Save: Neural weights, episode count & history persist in Cookies so you can resume anytime.">
+              🧠 DQN + MLP Lab <span class="text-[10px] font-normal text-[var(--muted-foreground)]" data-i18n="mlCookieSaved">🍪保存</span>
             </h2>
             <span id="mlEpBadge" class="font-mono tabular-nums text-[var(--foreground)]"
               data-tip="現在の学習エピソード番号と、これまでのエピソード最高スコアです。"
               data-tip-en="Current training episode number and all-time best episode score.">EP #1 · BEST 0</span>
           </div>
 
-          <!-- Live 12->16->4 Neural Net & Learning Curve Canvas -->
+          <!-- Live 12->24->16->8 DQN+MLP & Learning Curve Canvas -->
           <div class="rounded-lg overflow-hidden border border-[var(--border)]" style="background: #080c14;"
-            data-tip="左：12入力→16隠れ層→4出力(LL/LR/ML/MR)のリアルタイム発火図。右：エピソード別スコアの学習曲線。"
-            data-tip-en="Left: Live 12→16→4 neural activations (LL/LR/ML/MR). Right: Episode score learning curve.">
+            data-tip="左：12→24→16→8 のDQN＋MLPリアルタイム発火図（8離散行動のQ値）。右：エピソード別スコアの学習曲線。"
+            data-tip-en="Left: Live 12→24→16→8 DQN + MLP activations (8 discrete action Q-values). Right: Episode score learning curve.">
             <canvas id="mlVizCanvas" width="340" height="62" class="block w-full h-[62px]"></canvas>
           </div>
 
@@ -598,10 +598,10 @@
               <div id="mlReward" class="font-mono tabular-nums text-[var(--foreground)]">0.0</div>
             </div>
             <div class="rounded-lg border border-[var(--border)] px-1.5 py-0.5"
-              data-tip="探索率 ε：ランダム行動を試す割合。エピソードが進むにつれ減衰し、学習済み方策を重視します。"
-              data-tip-en="Exploration rate ε: Probability of trying random actions; decays over episodes as the policy matures.">
+              data-tip="探索率 ε：ランダム行動を試す割合。エピソードが進むにつれ減衰し、学習済みQ値を重視します。"
+              data-tip-en="Exploration rate ε: Probability of trying random actions; decays over episodes as Q-values mature.">
               <div class="text-[11px] text-[var(--muted-foreground)] leading-tight">EXPLORE ε</div>
-              <div id="mlEps" class="font-mono tabular-nums text-[var(--foreground)]">30%</div>
+              <div id="mlEps" class="font-mono tabular-nums text-[var(--foreground)]">36%</div>
             </div>
             <div class="rounded-lg border border-[var(--border)] px-1.5 py-0.5"
               data-tip="直近10エピソードの平均スコア。学習が進むにつれて上昇します。"
@@ -627,8 +627,8 @@
             <div class="flex items-center gap-1">
               <button id="btnMLImitate" type="button" aria-pressed="false"
                 class="seg-btn px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] font-medium text-[var(--foreground)]"
-                data-tip="DAgger模倣学習 ON/OFF：プロAIの手本を教師として誤差逆伝播で高速訓練します。OFFにすると純粋な強化学習になります。"
-                data-tip-en="DAgger Imitation ON/OFF: Supervised backprop from Pro AI teacher for rapid warm-start; turn OFF for pure RL.">
+                data-tip="DQfD模倣学習 ON/OFF：プロAIの手本を教師としてマージン損失でDQNを高速訓練します。OFFにすると純粋なDQN強化学習になります。"
+                data-tip-en="DQfD Imitation ON/OFF: Large-margin expert supervision for rapid DQN warm-start; turn OFF for pure DQN.">
                 🎓 模倣
               </button>
               <button id="btnMLReset" type="button"
@@ -779,8 +779,8 @@
           <h3 class="font-semibold text-[var(--foreground)]">4. 自動AI &amp; 機械学習 (🧠 ML)</h3>
           <ul class="space-y-1 list-disc pl-4">
             <li><strong class="text-[var(--foreground)]">🤖 Auto（プロAI）</strong>：クレイドル捕獲・狙い撃ち、ドロップ／ライブキャッチ、デッドバウンス、スキーパス、スラップセーブを駆使。</li>
-            <li><strong class="text-[var(--foreground)]">🧠 ML（機械学習）</strong>：12→16→4 ニューラルネットがオンライン TD(λ) Actor-Critic 強化学習で4基を独立制御。</li>
-            <li><strong class="text-[var(--foreground)]">加速 &amp; 模倣 &amp; Cookie保存</strong>：<code class="font-mono">4× / 16×</code> で高速訓練、<code class="font-mono">🎓 模倣</code> でプロAIから高速学習。重み・エピソード・設定は <strong class="text-[var(--foreground)]">Cookie に自動保存</strong>され、次回アクセス時も途中から再開できます。</li>
+            <li><strong class="text-[var(--foreground)]">🧠 ML（機械学習）</strong>：12→24→16→8 の 2層隠れ層 MLP による <strong class="text-[var(--foreground)]">Double DQN</strong>（Experience Replay＋Target Network＋Huber損失）で8離散行動のQ値を学習します。</li>
+            <li><strong class="text-[var(--foreground)]">加速 &amp; 模倣 &amp; Cookie保存</strong>：<code class="font-mono">4× / 16×</code> で高速訓練、<code class="font-mono">🎓 模倣</code> でプロAIから DQfD マージン学習。重み・エピソード・設定は <strong class="text-[var(--foreground)]">Cookie に自動保存</strong>され、次回アクセス時も途中から再開できます。</li>
           </ul>
         </section>
       </div>
@@ -819,8 +819,8 @@
           <h3 class="font-semibold text-[var(--foreground)]">4. Pro Auto-AI &amp; Machine Learning (🧠 ML)</h3>
           <ul class="space-y-1 list-disc pl-4">
             <li><strong class="text-[var(--foreground)]">🤖 Auto (Pro Pinball AI)</strong>: Uses real pinball mastery techniques—Cradle &amp; Aim, Drop/Live Catch, Dead Bounce, Ski Pass, Stage Flipping, and Slap Save.</li>
-            <li><strong class="text-[var(--foreground)]">🧠 ML (Neural Network RL)</strong>: A 12→16→4 neural network learns to control all 4 flippers independently via online TD(λ) Actor-Critic reinforcement learning.</li>
-            <li><strong class="text-[var(--foreground)]">Turbo, Imitation &amp; Cookie Save</strong>: Train at <code class="font-mono">4× / 16×</code> speed or enable <code class="font-mono">🎓 Imitate</code> (DAgger supervised warm-start). Weights, episodes &amp; settings <strong class="text-[var(--foreground)]">auto-save to Cookies</strong> so you can resume right where you left off.</li>
+            <li><strong class="text-[var(--foreground)]">🧠 ML (DQN + MLP)</strong>: A 12→24→16→8 2-hidden-layer MLP <strong class="text-[var(--foreground)]">Double DQN</strong> with Experience Replay, Target Network, and Huber loss learns Q-values across 8 discrete flipper actions.</li>
+            <li><strong class="text-[var(--foreground)]">Turbo, Imitation &amp; Cookie Save</strong>: Train at <code class="font-mono">4× / 16×</code> speed or enable <code class="font-mono">🎓 Imitate</code> (DQfD large-margin warm-start). Weights, episodes &amp; settings <strong class="text-[var(--foreground)]">auto-save to Cookies</strong> so you can resume right where you left off.</li>
           </ul>
         </section>
       </div>
@@ -1409,9 +1409,9 @@
       lang: 'ja',                // 'ja' | 'en'
       dimension: 4,              // 4 (4D Tesseract: 16v/32e) | 5 (5D Penteract: 32v/80e)
       autoPlay: false,           // Pro Pinball Technique AI mode
-      mlMode: false,             // Machine Learning Mode (Online Actor-Critic RL / DAgger)
+      mlMode: false,             // Machine Learning Mode (Double DQN + MLP)
       mlSpeed: 1,                // 1 | 4 | 16 simulation speed multiplier during ML mode
-      mlImitate: false,          // DAgger Imitation Learning from Pro Pinball teacher
+      mlImitate: false,          // DQfD Large-Margin Imitation from Pro Pinball teacher
       ratioKey: 'golden',        // 'golden' | 'harmonic' | 'fifth' | 'unison'
       planeMode: 'XW_YZ',        // 'XW_YZ' | 'XY_ZW'
       speedMult: 1.0,
@@ -1511,13 +1511,14 @@
     } catch (_) {}
 
     // =========================================================================
-    // 4B. MACHINE LEARNING AGENT (12 -> 16 -> 4 ONLINE TD(lambda) ACTOR-CRITIC + DAGGER)
+    // 4B. MACHINE LEARNING AGENT — DOUBLE DQN + 2-HIDDEN-LAYER MLP (12->24->16->8)
+    //     Experience Replay + Target Network + Huber Loss + DQfD Margin Imitation
     //     Persists weights, episode progress & ML settings in browser Cookies (+ localStorage fallback)
     // =========================================================================
-    const ML_STORAGE_KEY = 'hypercube_pinball_ml_v1';
-    const ML_COOKIE_META = 'hc_ml_meta';
-    const ML_COOKIE_NET  = 'hc_ml_net';
-    const ML_COOKIE_BEST = 'hc_ml_best';
+    const ML_STORAGE_KEY = 'hypercube_pinball_dqn_mlp_v2';
+    const ML_COOKIE_META = 'hc_dqn_meta';
+    const ML_COOKIE_NET  = 'hc_dqn_net';
+    const ML_COOKIE_BEST = 'hc_dqn_best';
     const ML_COOKIE_MAX_AGE = 60 * 60 * 24 * 365; // 1 year
 
     function setCookie(name, value, maxAgeSec = ML_COOKIE_MAX_AGE) {
@@ -1545,19 +1546,40 @@
       } catch (_) {}
     }
 
+    // 8 Discrete Pinball Actions mapped to [LL, LR, ML, MR] flipper activations
+    // (Excludes lower double-flipping to encourage disciplined single-flipper control)
+    const DQN_ACTIONS = [
+      { label: 'IDLE',  flip: [0, 0, 0, 0] },
+      { label: 'LL',    flip: [1, 0, 0, 0] },
+      { label: 'LR',    flip: [0, 1, 0, 0] },
+      { label: 'ML',    flip: [0, 0, 1, 0] },
+      { label: 'MR',    flip: [0, 0, 0, 1] },
+      { label: 'L×2',   flip: [1, 0, 1, 0] },
+      { label: 'R×2',   flip: [0, 1, 0, 1] },
+      { label: 'MID×2', flip: [0, 0, 1, 1] },
+    ];
+
     class PinballMLAgent {
       constructor() {
+        // 2-Hidden-Layer MLP Q-Network: 12 -> 24 -> 16 -> 8 (848 parameters)
         this.IN = 12;
-        this.HID = 16;
-        this.OUT = 4;
-        this.PARAM_COUNT = this.HID * this.IN + this.HID + this.OUT * this.HID + this.OUT + this.HID + 1; // 293
-        this.gamma = 0.94;
-        this.lambda = 0.78;
-        this.lrActor = 0.0085;
-        this.lrHidden = 0.0055;
-        this.lrCritic = 0.014;
-        this.lrBC = 0.042;
-        this.decisionInterval = 0.05; // 20 Hz policy control
+        this.H1 = 24;
+        this.H2 = 16;
+        this.OUT = DQN_ACTIONS.length; // 8 discrete actions
+        this.PARAM_COUNT =
+          this.H1 * this.IN + this.H1 +
+          this.H2 * this.H1 + this.H2 +
+          this.OUT * this.H2 + this.OUT; // 848 params -> 1696B Int16 -> ~2264 chars B64
+
+        this.gamma = 0.95;
+        this.lr = 0.0028;
+        this.lrImit = 0.009;
+        this.l2Decay = 0.00004;
+        this.leakyAlpha = 0.05;
+        this.batchSize = 24;
+        this.replayCapacity = 2048;
+        this.targetSyncSteps = 80;
+        this.decisionInterval = 0.05; // 20 Hz control loop
         this.savedMLActive = false;
         this.autoSaveTimer = 0;
 
@@ -1565,42 +1587,88 @@
         this.load();
       }
 
-      _allocZeroNet() {
-        const W1 = Array.from({ length: this.HID }, () => new Float32Array(this.IN));
-        const b1 = new Float32Array(this.HID);
-        const W2 = Array.from({ length: this.OUT }, () => new Float32Array(this.HID));
-        const b2 = new Float32Array(this.OUT);
-        const Wv = new Float32Array(this.HID);
-        return { W1, b1, W2, b2, Wv, bv: 0 };
+      _createNet(randomInit = true) {
+        const s1 = Math.sqrt(2 / this.IN) * 0.65;
+        const s2 = Math.sqrt(2 / this.H1) * 0.65;
+        const s3 = Math.sqrt(2 / this.H2) * 0.45;
+        const W1 = Array.from({ length: this.H1 }, () => {
+          const r = new Float32Array(this.IN);
+          if (randomInit) for (let i = 0; i < this.IN; i++) r[i] = (Math.random() * 2 - 1) * s1;
+          return r;
+        });
+        const b1 = new Float32Array(this.H1);
+        const W2 = Array.from({ length: this.H2 }, () => {
+          const r = new Float32Array(this.H1);
+          if (randomInit) for (let i = 0; i < this.H1; i++) r[i] = (Math.random() * 2 - 1) * s2;
+          return r;
+        });
+        const b2 = new Float32Array(this.H2);
+        const W3 = Array.from({ length: this.OUT }, () => {
+          const r = new Float32Array(this.H2);
+          if (randomInit) for (let i = 0; i < this.H2; i++) r[i] = (Math.random() * 2 - 1) * s3;
+          return r;
+        });
+        const b3 = new Float32Array(this.OUT);
+        if (randomInit) {
+          // Slight initial preference for IDLE so flippers rest down until ball approaches
+          b3[0] = 0.18;
+        }
+        return { W1, b1, W2, b2, W3, b3 };
       }
 
-      _cloneWeights() {
+      _cloneNet(src = this.onlineNet) {
         return {
-          W1: this.W1.map(r => Array.from(r)),
-          b1: Array.from(this.b1),
-          W2: this.W2.map(r => Array.from(r)),
-          b2: Array.from(this.b2),
-          Wv: Array.from(this.Wv),
-          bv: this.bv
+          W1: src.W1.map(r => Array.from(r)),
+          b1: Array.from(src.b1),
+          W2: src.W2.map(r => Array.from(r)),
+          b2: Array.from(src.b2),
+          W3: src.W3.map(r => Array.from(r)),
+          b3: Array.from(src.b3),
         };
       }
 
-      // Quantize 293 float weights into 586-byte Int16Array -> ~784-char Base64 (fits well under 4KB cookie cap)
+      _syncTargetNetwork(tau = 1.0) {
+        const src = this.onlineNet;
+        const dst = this.targetNet;
+        const keep = 1 - tau;
+        for (let j = 0; j < this.H1; j++) {
+          dst.b1[j] = dst.b1[j] * keep + src.b1[j] * tau;
+          for (let i = 0; i < this.IN; i++) {
+            dst.W1[j][i] = dst.W1[j][i] * keep + src.W1[j][i] * tau;
+          }
+        }
+        for (let k = 0; k < this.H2; k++) {
+          dst.b2[k] = dst.b2[k] * keep + src.b2[k] * tau;
+          for (let j = 0; j < this.H1; j++) {
+            dst.W2[k][j] = dst.W2[k][j] * keep + src.W2[k][j] * tau;
+          }
+        }
+        for (let o = 0; o < this.OUT; o++) {
+          dst.b3[o] = dst.b3[o] * keep + src.b3[o] * tau;
+          for (let k = 0; k < this.H2; k++) {
+            dst.W3[o][k] = dst.W3[o][k] * keep + src.W3[o][k] * tau;
+          }
+        }
+      }
+
+      // Quantize 848 float weights into 1696-byte Int16Array -> ~2264-char Base64 (under 4KB cookie cap)
       _packWeightsToB64(w) {
-        if (!w || !w.W1) return '';
+        if (!w || !w.W1 || !w.W2 || !w.W3) return '';
         const arr = new Int16Array(this.PARAM_COUNT);
         let idx = 0;
         const q = (v) => Math.max(-32000, Math.min(32000, Math.round((v || 0) * 1000)));
-        for (let j = 0; j < this.HID; j++) {
+        for (let j = 0; j < this.H1; j++) {
           for (let i = 0; i < this.IN; i++) arr[idx++] = q(w.W1[j][i]);
         }
-        for (let j = 0; j < this.HID; j++) arr[idx++] = q(w.b1[j]);
-        for (let k = 0; k < this.OUT; k++) {
-          for (let j = 0; j < this.HID; j++) arr[idx++] = q(w.W2[k][j]);
+        for (let j = 0; j < this.H1; j++) arr[idx++] = q(w.b1[j]);
+        for (let k = 0; k < this.H2; k++) {
+          for (let j = 0; j < this.H1; j++) arr[idx++] = q(w.W2[k][j]);
         }
-        for (let k = 0; k < this.OUT; k++) arr[idx++] = q(w.b2[k]);
-        for (let j = 0; j < this.HID; j++) arr[idx++] = q(w.Wv[j]);
-        arr[idx++] = q(w.bv);
+        for (let k = 0; k < this.H2; k++) arr[idx++] = q(w.b2[k]);
+        for (let o = 0; o < this.OUT; o++) {
+          for (let k = 0; k < this.H2; k++) arr[idx++] = q(w.W3[o][k]);
+        }
+        for (let o = 0; o < this.OUT; o++) arr[idx++] = q(w.b3[o]);
 
         const bytes = new Uint8Array(arr.buffer);
         let bin = '';
@@ -1617,66 +1685,67 @@
           for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
           const arr = new Int16Array(bytes.buffer);
           let idx = 0;
-          const W1 = Array.from({ length: this.HID }, () => {
+          const W1 = Array.from({ length: this.H1 }, () => {
             const row = new Array(this.IN);
             for (let i = 0; i < this.IN; i++) row[i] = arr[idx++] / 1000;
             return row;
           });
-          const b1 = new Array(this.HID);
-          for (let j = 0; j < this.HID; j++) b1[j] = arr[idx++] / 1000;
-          const W2 = Array.from({ length: this.OUT }, () => {
-            const row = new Array(this.HID);
-            for (let j = 0; j < this.HID; j++) row[j] = arr[idx++] / 1000;
+          const b1 = new Array(this.H1);
+          for (let j = 0; j < this.H1; j++) b1[j] = arr[idx++] / 1000;
+          const W2 = Array.from({ length: this.H2 }, () => {
+            const row = new Array(this.H1);
+            for (let j = 0; j < this.H1; j++) row[j] = arr[idx++] / 1000;
             return row;
           });
-          const b2 = new Array(this.OUT);
-          for (let k = 0; k < this.OUT; k++) b2[k] = arr[idx++] / 1000;
-          const Wv = new Array(this.HID);
-          for (let j = 0; j < this.HID; j++) Wv[j] = arr[idx++] / 1000;
-          const bv = arr[idx++] / 1000;
-          return { W1, b1, W2, b2, Wv, bv };
+          const b2 = new Array(this.H2);
+          for (let k = 0; k < this.H2; k++) b2[k] = arr[idx++] / 1000;
+          const W3 = Array.from({ length: this.OUT }, () => {
+            const row = new Array(this.H2);
+            for (let k = 0; k < this.H2; k++) row[k] = arr[idx++] / 1000;
+            return row;
+          });
+          const b3 = new Array(this.OUT);
+          for (let o = 0; o < this.OUT; o++) b3[o] = arr[idx++] / 1000;
+          return { W1, b1, W2, b2, W3, b3 };
         } catch (_) {
           return null;
         }
       }
 
       _applyWeights(w, blend = 1.0, noise = 0) {
-        if (!w || !w.W1 || w.W1.length !== this.HID) return;
+        if (!w || !w.W1 || !w.W2 || !w.W3 || w.W1.length !== this.H1 || w.W2.length !== this.H2 || w.W3.length !== this.OUT) return;
+        const net = this.onlineNet;
         const keep = 1 - blend;
-        for (let j = 0; j < this.HID; j++) {
-          this.b1[j] = clamp(this.b1[j] * keep + w.b1[j] * blend + (Math.random() - 0.5) * noise, -4.5, 4.5);
-          this.Wv[j] = clamp(this.Wv[j] * keep + w.Wv[j] * blend, -5.0, 5.0);
+        for (let j = 0; j < this.H1; j++) {
+          net.b1[j] = clamp(net.b1[j] * keep + w.b1[j] * blend + (Math.random() - 0.5) * noise, -6, 6);
           for (let i = 0; i < this.IN; i++) {
-            this.W1[j][i] = clamp(this.W1[j][i] * keep + w.W1[j][i] * blend + (Math.random() - 0.5) * noise, -4.5, 4.5);
+            net.W1[j][i] = clamp(net.W1[j][i] * keep + w.W1[j][i] * blend + (Math.random() - 0.5) * noise, -6, 6);
           }
         }
-        for (let k = 0; k < this.OUT; k++) {
-          this.b2[k] = clamp(this.b2[k] * keep + w.b2[k] * blend + (Math.random() - 0.5) * noise, -4.5, 4.5);
-          for (let j = 0; j < this.HID; j++) {
-            this.W2[k][j] = clamp(this.W2[k][j] * keep + w.W2[k][j] * blend + (Math.random() - 0.5) * noise, -4.5, 4.5);
+        for (let k = 0; k < this.H2; k++) {
+          net.b2[k] = clamp(net.b2[k] * keep + w.b2[k] * blend + (Math.random() - 0.5) * noise, -6, 6);
+          for (let j = 0; j < this.H1; j++) {
+            net.W2[k][j] = clamp(net.W2[k][j] * keep + w.W2[k][j] * blend + (Math.random() - 0.5) * noise, -6, 6);
           }
         }
-        this.bv = clamp(this.bv * keep + (w.bv || 0) * blend, -10, 10);
+        for (let o = 0; o < this.OUT; o++) {
+          net.b3[o] = clamp(net.b3[o] * keep + w.b3[o] * blend + (Math.random() - 0.5) * noise, -12, 12);
+          for (let k = 0; k < this.H2; k++) {
+            net.W3[o][k] = clamp(net.W3[o][k] * keep + w.W3[o][k] * blend + (Math.random() - 0.5) * noise, -6, 6);
+          }
+        }
+        this._syncTargetNetwork(1.0);
       }
 
       reset(clearStorage = true) {
-        // Xavier-scaled initialization with slight resting-down output bias (-0.95)
-        this.W1 = Array.from({ length: this.HID }, () => {
-          const row = new Float32Array(this.IN);
-          for (let i = 0; i < this.IN; i++) row[i] = (Math.random() * 2 - 1) * 0.48;
-          return row;
-        });
-        this.b1 = new Float32Array(this.HID);
-        this.W2 = Array.from({ length: this.OUT }, () => {
-          const row = new Float32Array(this.HID);
-          for (let j = 0; j < this.HID; j++) row[j] = (Math.random() * 2 - 1) * 0.36;
-          return row;
-        });
-        this.b2 = new Float32Array([-0.95, -0.95, -0.95, -0.95]);
-        this.Wv = new Float32Array(this.HID);
-        this.bv = 0;
+        this.onlineNet = this._createNet(true);
+        this.targetNet = this._createNet(false);
+        this._syncTargetNetwork(1.0);
 
-        this.traces = this._allocZeroNet();
+        // Experience Replay Buffer (circular ring buffer)
+        this.replay = [];
+        this.replayIdx = 0;
+
         this.episode = 1;
         this.bestEpScore = 0;
         this.bestEpReward = -Infinity;
@@ -1689,19 +1758,18 @@
         this.pendingReward = 0;
         this.decisionTimer = 0;
         this.totalUpdates = 0;
+        this.lastLoss = 0;
 
-        // Live activations for neural visualizer & HUD
+        // Live activations for MLP visualizer & HUD
         this.lastX = new Float32Array(this.IN);
-        this.lastH = new Float32Array(this.HID);
-        this.lastP = new Float32Array([0.28, 0.28, 0.28, 0.28]);
+        this.lastH1 = new Float32Array(this.H1);
+        this.lastH2 = new Float32Array(this.H2);
+        this.lastQ = new Float32Array(this.OUT);
+        this.lastActionIdx = 0;
         this.lastA = [0, 0, 0, 0];
-        this.lastV = 0;
         this.hasPrevStep = false;
         this.prevX = null;
-        this.prevH = null;
-        this.prevP = null;
-        this.prevA = null;
-        this.prevV = 0;
+        this.prevActionIdx = 0;
 
         if (clearStorage) {
           deleteCookie(ML_COOKIE_META);
@@ -1713,22 +1781,13 @@
       }
 
       clearTraces() {
-        for (let j = 0; j < this.HID; j++) {
-          this.traces.b1[j] = 0;
-          this.traces.Wv[j] = 0;
-          this.traces.W1[j].fill(0);
-        }
-        for (let k = 0; k < this.OUT; k++) {
-          this.traces.b2[k] = 0;
-          this.traces.W2[k].fill(0);
-        }
-        this.traces.bv = 0;
         this.hasPrevStep = false;
+        this.prevX = null;
       }
 
       getEpsilon() {
-        if (state.mlImitate) return 0.05;
-        return Math.max(0.05, 0.32 * Math.pow(0.955, this.episode - 1));
+        if (state.mlImitate) return 0.06;
+        return Math.max(0.05, 0.36 * Math.pow(0.955, this.episode - 1));
       }
 
       addReward(r) {
@@ -1763,110 +1822,181 @@
         return { x, mLL, mLR, mML, mMR };
       }
 
-      forward(x) {
-        const h = new Float32Array(this.HID);
-        for (let j = 0; j < this.HID; j++) {
-          let sum = this.b1[j];
-          const wRow = this.W1[j];
+      forward(x, net = this.onlineNet) {
+        const a = this.leakyAlpha;
+        const h1 = new Float32Array(this.H1);
+        for (let j = 0; j < this.H1; j++) {
+          let sum = net.b1[j];
+          const wRow = net.W1[j];
           for (let i = 0; i < this.IN; i++) sum += wRow[i] * x[i];
-          h[j] = Math.tanh(sum);
+          h1[j] = sum > 0 ? sum : a * sum;
         }
-        const p = new Float32Array(this.OUT);
-        for (let k = 0; k < this.OUT; k++) {
-          let sum = this.b2[k];
-          const wRow = this.W2[k];
-          for (let j = 0; j < this.HID; j++) sum += wRow[j] * h[j];
-          p[k] = 1 / (1 + Math.exp(-clamp(sum, -11, 11)));
+        const h2 = new Float32Array(this.H2);
+        for (let k = 0; k < this.H2; k++) {
+          let sum = net.b2[k];
+          const wRow = net.W2[k];
+          for (let j = 0; j < this.H1; j++) sum += wRow[j] * h1[j];
+          h2[k] = sum > 0 ? sum : a * sum;
         }
-        let v = this.bv;
-        for (let j = 0; j < this.HID; j++) v += this.Wv[j] * h[j];
-        return { h, p, v };
+        const q = new Float32Array(this.OUT);
+        for (let o = 0; o < this.OUT; o++) {
+          let sum = net.b3[o];
+          const wRow = net.W3[o];
+          for (let k = 0; k < this.H2; k++) sum += wRow[k] * h2[k];
+          q[o] = clamp(sum, -30, 30);
+        }
+        return { h1, h2, q };
       }
 
-      // Expert teacher targets for optional DAgger Imitation Learning (supervised BCE)
-      computeExpertTargets(mLL, mLR, mML, mMR) {
+      _argmax(arr) {
+        let bestIdx = 0;
+        let bestVal = arr[0];
+        for (let i = 1; i < arr.length; i++) {
+          if (arr[i] > bestVal) {
+            bestVal = arr[i];
+            bestIdx = i;
+          }
+        }
+        return bestIdx;
+      }
+
+      _pushReplay(s, a, r, sNext, done) {
+        const item = { s, a, r, sNext, done };
+        if (this.replay.length < this.replayCapacity) {
+          this.replay.push(item);
+        } else {
+          this.replay[this.replayIdx] = item;
+        }
+        this.replayIdx = (this.replayIdx + 1) % this.replayCapacity;
+      }
+
+      // Expert teacher discrete action index for optional DQfD margin imitation learning
+      computeExpertAction(mLL, mLR, mML, mMR) {
         const b = state.ball;
-        const y = [0, 0, 0, 0];
         const approaching = b.vy > -55;
-        // Lower-Left
-        if (approaching && mLL.dist < 31 && mLL.t >= 0.14 && b.y <= mLL.cy + 15) {
-          y[0] = 1;
+        let ll = approaching && mLL.dist < 31 && mLL.t >= 0.14 && b.y <= mLL.cy + 15;
+        let lr = approaching && mLR.dist < 31 && mLR.t >= 0.14 && b.y <= mLR.cy + 15;
+        if (ll && lr) {
+          if (mLR.dist < mLL.dist) ll = false;
+          else lr = false;
         }
-        // Lower-Right (No Double-Flip: only if closer than Lower-Left)
-        if (approaching && mLR.dist < 31 && mLR.t >= 0.14 && b.y <= mLR.cy + 15) {
-          if (y[0] === 0 || mLR.dist < mLL.dist) {
-            y[1] = 1;
-            if (mLR.dist < mLL.dist) y[0] = 0;
-          }
-        }
-        // Mid-Left & Mid-Right Stage Flipping
-        if (approaching && mML.dist < 28 && mML.t >= 0.14 && b.y <= mML.cy + 13) y[2] = 1;
-        if (approaching && mMR.dist < 28 && mMR.t >= 0.14 && b.y <= mMR.cy + 13) y[3] = 1;
-        return y;
+        const ml = approaching && mML.dist < 28 && mML.t >= 0.14 && b.y <= mML.cy + 13;
+        const mr = approaching && mMR.dist < 28 && mMR.t >= 0.14 && b.y <= mMR.cy + 13;
+
+        if (ll && ml) return 5; // Lx2
+        if (lr && mr) return 6; // Rx2
+        if (ll) return 1;       // LL
+        if (lr) return 2;       // LR
+        if (ml && mr) return 7; // MIDx2
+        if (ml) return 3;       // ML
+        if (mr) return 4;       // MR
+        return 0;               // IDLE
       }
 
-      _updateOnlineRL(reward, nextV, terminal = false) {
-        if (!this.hasPrevStep) return;
-        const targetV = terminal ? reward : reward + this.gamma * nextV;
-        const tdError = clamp(targetV - this.prevV, -8, 8);
-        const decay = this.gamma * this.lambda;
+      // Backpropagate output Q-gradient dQ (length OUT) into Online MLP (12 -> 24 -> 16 -> 8)
+      _backpropSample(x, h1, h2, dQ, stepLr) {
+        const net = this.onlineNet;
+        const a = this.leakyAlpha;
+        const decay = 1 - this.l2Decay;
 
-        // Critic trace & update
-        this.traces.bv = decay * this.traces.bv + 1;
-        this.bv = clamp(this.bv + this.lrCritic * tdError * this.traces.bv, -12, 12);
-        for (let j = 0; j < this.HID; j++) {
-          this.traces.Wv[j] = decay * this.traces.Wv[j] + this.prevH[j];
-          this.Wv[j] = clamp(this.Wv[j] + this.lrCritic * tdError * this.traces.Wv[j] - 0.00004 * this.Wv[j], -5, 5);
-        }
-
-        // Actor output & hidden eligibility trace updates
-        const gOut = new Float32Array(this.OUT);
-        for (let k = 0; k < this.OUT; k++) {
-          gOut[k] = this.prevA[k] - this.prevP[k];
-          this.traces.b2[k] = decay * this.traces.b2[k] + gOut[k];
-          this.b2[k] = clamp(this.b2[k] + this.lrActor * tdError * this.traces.b2[k], -4.5, 4.5);
-          for (let j = 0; j < this.HID; j++) {
-            this.traces.W2[k][j] = decay * this.traces.W2[k][j] + gOut[k] * this.prevH[j];
-            this.W2[k][j] = clamp(this.W2[k][j] + this.lrActor * tdError * this.traces.W2[k][j] - 0.00004 * this.W2[k][j], -4.5, 4.5);
+        const dH2 = new Float32Array(this.H2);
+        for (let o = 0; o < this.OUT; o++) {
+          const g = dQ[o];
+          if (g === 0) continue;
+          net.b3[o] = clamp(net.b3[o] + stepLr * g, -12, 12);
+          const wRow = net.W3[o];
+          for (let k = 0; k < this.H2; k++) {
+            dH2[k] += wRow[k] * g;
+            wRow[k] = clamp(wRow[k] * decay + stepLr * g * h2[k], -6, 6);
           }
         }
 
-        for (let j = 0; j < this.HID; j++) {
-          let sumG = 0;
-          for (let k = 0; k < this.OUT; k++) sumG += this.W2[k][j] * gOut[k];
-          const dh = (1 - this.prevH[j] * this.prevH[j]) * sumG;
-          this.traces.b1[j] = decay * this.traces.b1[j] + dh;
-          this.b1[j] = clamp(this.b1[j] + this.lrHidden * tdError * this.traces.b1[j], -4.5, 4.5);
+        const dH1 = new Float32Array(this.H1);
+        for (let k = 0; k < this.H2; k++) {
+          const gk = dH2[k] * (h2[k] > 0 ? 1 : a);
+          if (gk === 0) continue;
+          net.b2[k] = clamp(net.b2[k] + stepLr * gk, -6, 6);
+          const wRow = net.W2[k];
+          for (let j = 0; j < this.H1; j++) {
+            dH1[j] += wRow[j] * gk;
+            wRow[j] = clamp(wRow[j] * decay + stepLr * gk * h1[j], -6, 6);
+          }
+        }
+
+        for (let j = 0; j < this.H1; j++) {
+          const gj = dH1[j] * (h1[j] > 0 ? 1 : a);
+          if (gj === 0) continue;
+          net.b1[j] = clamp(net.b1[j] + stepLr * gj, -6, 6);
+          const wRow = net.W1[j];
           for (let i = 0; i < this.IN; i++) {
-            this.traces.W1[j][i] = decay * this.traces.W1[j][i] + dh * this.prevX[i];
-            this.W1[j][i] = clamp(this.W1[j][i] + this.lrHidden * tdError * this.traces.W1[j][i] - 0.00004 * this.W1[j][i], -4.5, 4.5);
+            wRow[i] = clamp(wRow[i] * decay + stepLr * gj * x[i], -6, 6);
           }
         }
-        this.totalUpdates++;
       }
 
-      _updateImitationBCE(x, h, p, yExpert) {
-        // Real supervised backpropagation (Binary Cross-Entropy loss gradient = y - p)
-        const err = new Float32Array(this.OUT);
-        // Weight positive flip examples slightly higher (class imbalance in pinball!)
-        for (let k = 0; k < this.OUT; k++) {
-          const wPos = yExpert[k] === 1 ? 2.8 : 0.7;
-          err[k] = (yExpert[k] - p[k]) * wPos;
-          this.b2[k] = clamp(this.b2[k] + this.lrBC * err[k], -4.5, 4.5);
-          for (let j = 0; j < this.HID; j++) {
-            this.W2[k][j] = clamp(this.W2[k][j] + this.lrBC * err[k] * h[j] - 0.00005 * this.W2[k][j], -4.5, 4.5);
+      // Double DQN Experience Replay mini-batch update with Huber Loss
+      _trainDQNBatch() {
+        const n = this.replay.length;
+        if (n < this.batchSize) return;
+
+        const scaleLr = this.lr / Math.sqrt(this.batchSize);
+        let lossSum = 0;
+
+        for (let b = 0; b < this.batchSize; b++) {
+          const idx = Math.floor(Math.random() * n);
+          const tr = this.replay[idx];
+          const { h1, h2, q } = this.forward(tr.s, this.onlineNet);
+
+          let targetQ = tr.r;
+          if (!tr.done && tr.sNext) {
+            // Double DQN: action selected by onlineNet, evaluated by targetNet
+            const nextOnline = this.forward(tr.sNext, this.onlineNet);
+            const bestNextA = this._argmax(nextOnline.q);
+            const nextTarget = this.forward(tr.sNext, this.targetNet);
+            targetQ = tr.r + this.gamma * nextTarget.q[bestNextA];
           }
+
+          const tdErr = targetQ - q[tr.a];
+          // Huber loss gradient (delta = 1.5) for outlier stability
+          const gradA = clamp(tdErr, -1.5, 1.5);
+          lossSum += Math.abs(tdErr);
+
+          const dQ = new Float32Array(this.OUT);
+          dQ[tr.a] = gradA;
+          this._backpropSample(tr.s, h1, h2, dQ, scaleLr);
         }
-        for (let j = 0; j < this.HID; j++) {
-          let sumE = 0;
-          for (let k = 0; k < this.OUT; k++) sumE += this.W2[k][j] * err[k];
-          const dh = (1 - h[j] * h[j]) * sumE;
-          this.b1[j] = clamp(this.b1[j] + this.lrBC * 0.7 * dh, -4.5, 4.5);
-          for (let i = 0; i < this.IN; i++) {
-            this.W1[j][i] = clamp(this.W1[j][i] + this.lrBC * 0.7 * dh * x[i] - 0.00005 * this.W1[j][i], -4.5, 4.5);
-          }
-        }
+
+        this.lastLoss = lossSum / this.batchSize;
         this.totalUpdates++;
+
+        // Periodic Target Network sync (hard sync every 80 updates + soft Polyak drift)
+        if (this.totalUpdates % this.targetSyncSteps === 0) {
+          this._syncTargetNetwork(1.0);
+        } else {
+          this._syncTargetNetwork(0.012);
+        }
+      }
+
+      // DQfD Large-Margin Supervised Imitation update (pushes expert action Q above other actions)
+      _trainDQfDMargin(x, expertAction) {
+        const { h1, h2, q } = this.forward(x, this.onlineNet);
+        const margin = 0.85;
+        const dQ = new Float32Array(this.OUT);
+        let violated = false;
+        const qExp = q[expertAction];
+        for (let o = 0; o < this.OUT; o++) {
+          if (o === expertAction) continue;
+          const diff = q[o] + margin - qExp;
+          if (diff > 0) {
+            violated = true;
+            const push = clamp(diff, 0, 1.2);
+            dQ[expertAction] += push;
+            dQ[o] -= push;
+          }
+        }
+        if (violated) {
+          this._backpropSample(x, h1, h2, dQ, this.lrImit);
+        }
       }
 
       step(dt) {
@@ -1890,60 +2020,61 @@
         this.decisionTimer -= this.decisionInterval;
 
         const { x, mLL, mLR, mML, mMR } = this.extractFeatures();
-        const { h, p, v } = this.forward(x);
+        const { h1, h2, q } = this.forward(x, this.onlineNet);
 
         // Dense shaped reward for the previous decision interval
         const altitudeReward = clamp(1 - b.y / 780, 0, 1) * 0.09;
         let shapePenalty = 0;
         const dists = [mLL.dist, mLR.dist, mML.dist, mMR.dist];
         if (this.hasPrevStep) {
+          const prevFlip = DQN_ACTIONS[this.prevActionIdx].flip;
           for (let k = 0; k < 4; k++) {
-            // Discourage holding flippers glued up when ball is nowhere near
-            if (this.prevA[k] === 1 && dists[k] > 105) shapePenalty -= 0.14;
-          }
-          // Teach No-Double-Flipping on lower flippers
-          if (this.prevA[0] === 1 && this.prevA[1] === 1 && (dists[0] < 90 || dists[1] < 90)) {
-            shapePenalty -= 0.18;
+            if (prevFlip[k] === 1 && dists[k] > 105) shapePenalty -= 0.14;
           }
         }
         const stepReward = this.pendingReward + altitudeReward + shapePenalty;
         this.episodeReward += altitudeReward + shapePenalty;
         this.pendingReward = 0;
 
-        // Update network via Online TD(lambda) Actor-Critic RL
-        this._updateOnlineRL(stepReward, v, false);
-
-        // Optional DAgger Imitation Learning step from Pro Pinball teacher
-        if (state.mlImitate) {
-          const yExpert = this.computeExpertTargets(mLL, mLR, mML, mMR);
-          this._updateImitationBCE(x, h, p, yExpert);
+        // Store transition in Experience Replay Buffer & run Double DQN mini-batch update
+        if (this.hasPrevStep && this.prevX) {
+          this._pushReplay(this.prevX, this.prevActionIdx, stepReward, x, false);
+          this._trainDQNBatch();
         }
 
-        // Sample actions from policy probabilities with decaying epsilon exploration
+        // Optional DQfD Large-Margin Imitation Learning from Pro Pinball teacher
+        if (state.mlImitate) {
+          const expAction = this.computeExpertAction(mLL, mLR, mML, mMR);
+          this._trainDQfDMargin(x, expAction);
+        }
+
+        // ε-greedy action selection over the 8 discrete DQN actions
         const eps = this.getEpsilon();
-        const a = [0, 0, 0, 0];
+        let actionIdx;
+        if (Math.random() < eps) {
+          const nearAny = dists[0] < 72 || dists[1] < 72 || dists[2] < 65 || dists[3] < 65;
+          actionIdx = nearAny ? Math.floor(Math.random() * this.OUT) : (Math.random() < 0.6 ? 0 : Math.floor(Math.random() * this.OUT));
+        } else {
+          actionIdx = this._argmax(q);
+        }
+
+        const flip = DQN_ACTIONS[actionIdx].flip;
         for (let k = 0; k < 4; k++) {
-          // Focused exploration: explore flipping slightly more when ball is within striking neighborhood
-          const near = dists[k] < 72 ? 0.34 : 0.08;
-          const pSample = clamp(p[k] * (1 - eps) + near * eps, 0.015, 0.985);
-          a[k] = Math.random() < pSample ? 1 : 0;
-          state.flippers[k].mlWantUp = a[k] === 1;
+          state.flippers[k].mlWantUp = flip[k] === 1;
         }
 
         // Cache live activations & transition for next step
         this.lastX = x;
-        this.lastH = h;
-        this.lastP = p;
-        this.lastA = a;
-        this.lastV = v;
+        this.lastH1 = h1;
+        this.lastH2 = h2;
+        this.lastQ = q;
+        this.lastActionIdx = actionIdx;
+        this.lastA = flip;
         this.prevX = x;
-        this.prevH = h;
-        this.prevP = p;
-        this.prevA = a;
-        this.prevV = v;
+        this.prevActionIdx = actionIdx;
         this.hasPrevStep = true;
 
-        // Periodic Cookie checkpointing so mid-episode training progress is also preserved
+        // Periodic Cookie checkpointing
         this.autoSaveTimer += this.decisionInterval;
         if (this.autoSaveTimer >= 3.5) {
           this.autoSaveTimer = 0;
@@ -1952,11 +2083,14 @@
       }
 
       onEpisodeEnd(epScore) {
-        // Terminal drain penalty update
+        // Terminal drain transition in Replay Buffer + final DQN replay update
         const terminalR = this.pendingReward - 8.0;
         this.episodeReward -= 8.0;
         this.pendingReward = 0;
-        this._updateOnlineRL(terminalR, 0, true);
+        if (this.hasPrevStep && this.prevX) {
+          this._pushReplay(this.prevX, this.prevActionIdx, terminalR, null, true);
+          this._trainDQNBatch();
+        }
 
         const rec = { score: epScore, reward: Math.round(this.episodeReward * 10) / 10 };
         this.history.push(rec);
@@ -1966,12 +2100,12 @@
         if (epScore >= this.bestEpScore && epScore > 0) {
           this.bestEpScore = epScore;
           this.bestEpReward = Math.max(this.bestEpReward, this.episodeReward);
-          this.bestWeights = this._cloneWeights();
+          this.bestWeights = this._cloneNet(this.onlineNet);
           this.poorStreak = 0;
         } else if (this.bestWeights && epScore < this.bestEpScore * 0.42) {
           this.poorStreak++;
           if (this.poorStreak >= 5 && !state.mlImitate) {
-            this._applyWeights(this.bestWeights, 0.42, 0.05);
+            this._applyWeights(this.bestWeights, 0.42, 0.04);
             this.poorStreak = 0;
           }
         } else {
@@ -1994,8 +2128,9 @@
       }
 
       save() {
-        const currentW = this._cloneWeights();
+        const currentW = this._cloneNet(this.onlineNet);
         const meta = {
+          alg: 'dqn_mlp',
           ep: this.episode,
           best: this.bestEpScore,
           on: state.mlMode ? 1 : 0,
@@ -2003,15 +2138,16 @@
           imi: state.mlImitate ? 1 : 0,
           hist: this.history.slice(-24).map(r => Math.round(r.score))
         };
-        // 1. Primary persistence: Browser Cookies (1-year max-age, ~1.8KB total across 3 compact cookies)
+        // 1. Primary persistence: Browser Cookies (fits cleanly under 4KB per cookie)
         setCookie(ML_COOKIE_META, JSON.stringify(meta));
         setCookie(ML_COOKIE_NET, this._packWeightsToB64(currentW));
         if (this.bestWeights) {
           setCookie(ML_COOKIE_BEST, this._packWeightsToB64(this.bestWeights));
         }
-        // 2. Transparent localStorage fallback (for restricted file:// / sandbox contexts)
+        // 2. Transparent localStorage fallback
         try {
           const payload = {
+            alg: 'dqn_mlp',
             episode: this.episode,
             bestEpScore: this.bestEpScore,
             mlMode: state.mlMode,
@@ -2048,7 +2184,7 @@
           }
         } catch (_) {}
 
-        // 2. Fallback to localStorage if cookies are empty/unavailable
+        // 2. Fallback to localStorage
         try {
           const raw = localStorage.getItem(ML_STORAGE_KEY);
           if (!raw) return;
@@ -2075,7 +2211,7 @@
         c.fillStyle = '#080c14';
         c.fillRect(0, 0, W, H);
 
-        // Divider between Neural Net (left 0..162) and Learning Curve (right 170..334)
+        // Divider between DQN+MLP Graph (left 0..162) and Learning Curve (right 170..334)
         c.strokeStyle = 'rgba(120, 154, 224, 0.18)';
         c.lineWidth = 1;
         c.beginPath();
@@ -2083,79 +2219,108 @@
         c.lineTo(164, H - 5);
         c.stroke();
 
-        // --- LEFT: Live 12 -> 16 -> 4 Neural Network Graph ---
-        const xIn = 14, xHid = 84, xOut = 148;
+        // --- LEFT: Live 12 -> 24 -> 16 -> 8 DQN + MLP Graph ---
+        const xIn = 12, xH1 = 56, xH2 = 102, xOut = 152;
         const inYs = [];
-        for (let i = 0; i < this.IN; i++) inYs.push(7 + (i / (this.IN - 1)) * (H - 14));
-        const hidYs = [];
-        for (let j = 0; j < this.HID; j++) hidYs.push(5 + (j / (this.HID - 1)) * (H - 10));
-        const outYs = [13, 27, 41, 55];
+        for (let i = 0; i < this.IN; i++) inYs.push(6 + (i / (this.IN - 1)) * (H - 12));
+        const h1Ys = [];
+        for (let j = 0; j < this.H1; j++) h1Ys.push(4 + (j / (this.H1 - 1)) * (H - 8));
+        const h2Ys = [];
+        for (let k = 0; k < this.H2; k++) h2Ys.push(5 + (k / (this.H2 - 1)) * (H - 10));
+        const outYs = [];
+        for (let o = 0; o < this.OUT; o++) outYs.push(7 + (o / (this.OUT - 1)) * (H - 14));
 
-        // Draw strongest synapses (Hid -> Out)
-        for (let k = 0; k < this.OUT; k++) {
-          for (let j = 0; j < this.HID; j++) {
-            const w = this.W2[k][j];
+        const net = this.onlineNet;
+
+        // Subtle Input -> H1 sampled synapses
+        for (let j = 0; j < this.H1; j += 3) {
+          for (let i = 0; i < this.IN; i += 2) {
+            const w = net.W1[j][i];
+            if (Math.abs(w) < 0.25) continue;
+            c.strokeStyle = w >= 0 ? 'rgba(96, 165, 250, 0.20)' : 'rgba(255, 158, 74, 0.16)';
+            c.lineWidth = 0.55;
+            c.beginPath();
+            c.moveTo(xIn, inYs[i]);
+            c.lineTo(xH1, h1Ys[j]);
+            c.stroke();
+          }
+        }
+        // Subtle H1 -> H2 sampled synapses
+        for (let k = 0; k < this.H2; k += 2) {
+          for (let j = 0; j < this.H1; j += 3) {
+            const w = net.W2[k][j];
+            if (Math.abs(w) < 0.22) continue;
+            c.strokeStyle = w >= 0 ? 'rgba(94, 234, 212, 0.24)' : 'rgba(255, 138, 92, 0.18)';
+            c.lineWidth = 0.6;
+            c.beginPath();
+            c.moveTo(xH1, h1Ys[j]);
+            c.lineTo(xH2, h2Ys[k]);
+            c.stroke();
+          }
+        }
+        // Strongest H2 -> Q-Output synapses
+        for (let o = 0; o < this.OUT; o++) {
+          const isBest = o === this.lastActionIdx;
+          for (let k = 0; k < this.H2; k += 2) {
+            const w = net.W3[o][k];
             const mag = Math.abs(w);
-            if (mag < 0.18) continue;
-            const act = Math.abs(this.lastH[j]);
-            const alpha = clamp(mag * 0.28 + act * 0.22, 0.08, 0.72);
+            if (mag < 0.18 && !isBest) continue;
+            const alpha = clamp(mag * 0.25 + (isBest ? 0.32 : 0.08), 0.08, 0.72);
             c.strokeStyle = w >= 0
               ? `rgba(94, 234, 212, ${alpha.toFixed(2)})`
               : `rgba(255, 138, 92, ${alpha.toFixed(2)})`;
-            c.lineWidth = clamp(mag * 1.1, 0.5, 1.7);
+            c.lineWidth = isBest ? 1.15 : 0.65;
             c.beginPath();
-            c.moveTo(xHid, hidYs[j]);
-            c.lineTo(xOut, outYs[k]);
-            c.stroke();
-          }
-        }
-        // Subtle Input -> Hidden active connections (sampled every 2nd to keep razor crisp)
-        for (let j = 0; j < this.HID; j += 2) {
-          for (let i = 0; i < this.IN; i += 2) {
-            const w = this.W1[j][i];
-            if (Math.abs(w) < 0.28) continue;
-            c.strokeStyle = w >= 0 ? 'rgba(96, 165, 250, 0.22)' : 'rgba(255, 158, 74, 0.18)';
-            c.lineWidth = 0.65;
-            c.beginPath();
-            c.moveTo(xIn, inYs[i]);
-            c.lineTo(xHid, hidYs[j]);
+            c.moveTo(xH2, h2Ys[k]);
+            c.lineTo(xOut, outYs[o]);
             c.stroke();
           }
         }
 
-        // Input nodes
+        // Input nodes (12)
         for (let i = 0; i < this.IN; i++) {
           const val = this.lastX[i];
           c.fillStyle = val >= 0
             ? `rgba(115, 180, 255, ${clamp(0.3 + val * 0.7, 0.25, 1).toFixed(2)})`
             : `rgba(255, 158, 74, ${clamp(0.3 - val * 0.7, 0.25, 1).toFixed(2)})`;
           c.beginPath();
-          c.arc(xIn, inYs[i], 1.7, 0, Math.PI * 2);
+          c.arc(xIn, inYs[i], 1.5, 0, Math.PI * 2);
           c.fill();
         }
-        // Hidden nodes
-        for (let j = 0; j < this.HID; j++) {
-          const h = this.lastH[j];
-          c.fillStyle = h >= 0
-            ? `rgba(94, 234, 212, ${clamp(0.25 + h * 0.75, 0.25, 1).toFixed(2)})`
-            : `rgba(148, 163, 200, ${clamp(0.22 - h * 0.5, 0.2, 0.8).toFixed(2)})`;
+        // Hidden 1 nodes (24)
+        for (let j = 0; j < this.H1; j++) {
+          const h = this.lastH1[j];
+          c.fillStyle = h > 0
+            ? `rgba(96, 165, 250, ${clamp(0.28 + h * 0.55, 0.28, 1).toFixed(2)})`
+            : 'rgba(100, 116, 148, 0.35)';
           c.beginPath();
-          c.arc(xHid, hidYs[j], 1.8, 0, Math.PI * 2);
+          c.arc(xH1, h1Ys[j], 1.25, 0, Math.PI * 2);
           c.fill();
         }
-        // Output nodes (LL, LR, ML, MR)
-        const outLabels = ['LL', 'LR', 'ML', 'MR'];
-        c.font = '600 8px ui-monospace, SFMono-Regular, Menlo, monospace';
-        c.textAlign = 'right';
-        for (let k = 0; k < this.OUT; k++) {
-          const pk = this.lastP[k];
-          const firing = this.lastA[k] === 1;
-          c.fillStyle = firing ? '#5eead4' : `rgba(148, 178, 232, ${(0.25 + pk * 0.65).toFixed(2)})`;
+        // Hidden 2 nodes (16)
+        for (let k = 0; k < this.H2; k++) {
+          const h = this.lastH2[k];
+          c.fillStyle = h > 0
+            ? `rgba(94, 234, 212, ${clamp(0.28 + h * 0.55, 0.28, 1).toFixed(2)})`
+            : 'rgba(100, 116, 148, 0.35)';
           c.beginPath();
-          c.arc(xOut, outYs[k], firing ? 3.4 : 2.5, 0, Math.PI * 2);
+          c.arc(xH2, h2Ys[k], 1.5, 0, Math.PI * 2);
           c.fill();
-          c.fillStyle = firing ? '#d6fff7' : 'rgba(148, 174, 218, 0.68)';
-          c.fillText(outLabels[k], xOut - 6, outYs[k] + 2.5);
+        }
+        // Q-Value Output nodes (8 discrete actions)
+        let qMin = Infinity, qMax = -Infinity;
+        for (let o = 0; o < this.OUT; o++) {
+          if (this.lastQ[o] < qMin) qMin = this.lastQ[o];
+          if (this.lastQ[o] > qMax) qMax = this.lastQ[o];
+        }
+        const qSpan = Math.max(0.01, qMax - qMin);
+        for (let o = 0; o < this.OUT; o++) {
+          const selected = o === this.lastActionIdx;
+          const norm = (this.lastQ[o] - qMin) / qSpan;
+          c.fillStyle = selected ? '#5eead4' : `rgba(148, 178, 232, ${(0.25 + norm * 0.65).toFixed(2)})`;
+          c.beginPath();
+          c.arc(xOut, outYs[o], selected ? 2.9 : 1.9, 0, Math.PI * 2);
+          c.fill();
         }
 
         // --- RIGHT: Episode Score Learning Curve Sparkline (172..334) ---
@@ -2163,13 +2328,12 @@
         c.font = '600 8.5px ui-monospace, SFMono-Regular, Menlo, monospace';
         c.textAlign = 'left';
         c.fillStyle = 'rgba(148, 178, 224, 0.78)';
-        c.fillText(state.mlImitate ? 'SCORE CURVE (DAGGER)' : 'SCORE CURVE (RL)', gx, 10);
+        c.fillText(state.mlImitate ? 'DQN+MLP (DQfD)' : 'DQN+MLP CURVE', gx, 10);
 
         const pts = this.history.map(r => r.score);
         pts.push(state.score);
         const maxS = Math.max(500, ...pts);
 
-        // Grid baseline
         c.strokeStyle = 'rgba(120, 154, 224, 0.14)';
         c.lineWidth = 1;
         c.beginPath();
@@ -2189,7 +2353,6 @@
           c.lineWidth = 1.6;
           c.stroke();
 
-          // Soft area fill
           c.lineTo(gx + gw, gy + gh);
           c.lineTo(gx, gy + gh);
           c.closePath();
@@ -2199,7 +2362,6 @@
           c.fillStyle = grad;
           c.fill();
         } else {
-          // Single dot for EP #1
           const py = gy + gh - (pts[0] / maxS) * gh;
           c.fillStyle = '#5eead4';
           c.beginPath();
@@ -3643,13 +3805,15 @@
         }
       } else if (state.mlMode && state.started && !state.gameOver) {
         const alg = state.mlImitate
-          ? (state.lang === 'en' ? 'DAGGER IMITATION' : 'DAGGER模倣学習')
-          : 'ACTOR-CRITIC RL';
+          ? (state.lang === 'en' ? 'DQN+MLP (DQfD)' : 'DQN+MLP (模倣)')
+          : 'DQN+MLP';
         ctx.fillStyle = 'rgba(94, 234, 212, 0.90)';
         ctx.fillText(`🧠 ML MODE · EP #${mlAgent.episode} · ${alg} (${state.mlSpeed}×)`, MAIN_CX, 74);
-        const p = mlAgent.lastP;
-        const pct = (v) => String(Math.round(v * 100)).padStart(2, '0');
-        const probLabel = `LL ${pct(p[0])}% · LR ${pct(p[1])}% · ML ${pct(p[2])}% · MR ${pct(p[3])}%`;
+        const q = mlAgent.lastQ;
+        const actObj = DQN_ACTIONS[mlAgent.lastActionIdx] || DQN_ACTIONS[0];
+        const qVal = q && q.length > mlAgent.lastActionIdx ? q[mlAgent.lastActionIdx] : 0;
+        const qStr = `${qVal >= 0 ? '+' : ''}${qVal.toFixed(2)}`;
+        const probLabel = `ACT ${actObj.label} · Q ${qStr} · BUF ${mlAgent.replay.length}`;
         ctx.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
         const tw = ctx.measureText(probLabel).width;
         ctx.fillStyle = 'rgba(12, 26, 38, 0.74)';
