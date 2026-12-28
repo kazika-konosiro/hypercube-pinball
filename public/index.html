@@ -173,6 +173,16 @@
           </button>
         </div>
 
+        <div class="pt-1 border-t border-[var(--border)]">
+          <button id="btnToggleTouchBtns" type="button" aria-pressed="true"
+            class="w-full inline-flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-medium text-[var(--foreground)] cursor-pointer"
+            data-tip="下部のフリッパー／発射ボタンの表示ON/OFFを切り替えます（タッチ対応端末では初期非表示）。"
+            data-tip-en="Show/hide bottom flipper & launch buttons (hidden by default on touch devices).">
+            <span data-i18n="menuFlipperBtns">操作ボタン表示</span>
+            <span id="touchBtnsStateLabel" class="font-mono text-[11px] text-[var(--muted-foreground)]">ON</span>
+          </button>
+        </div>
+
         <div class="flex items-center justify-between gap-1.5 pt-1 border-t border-[var(--border)]">
           <button id="btnLang" type="button"
             class="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-mono font-medium text-[var(--foreground)] cursor-pointer"
@@ -381,8 +391,8 @@
           </div>
         </div>
 
-        <!-- Tactile Control Strip (Mouse & Mobile Friendly) -->
-        <div class="w-full max-w-[420px] grid grid-cols-[1fr_auto_1fr] gap-2 mt-2">
+        <!-- Tactile Control Strip (Auto-hidden on touch-capable devices) -->
+        <div id="tactileControlStrip" class="w-full max-w-[420px] grid grid-cols-[1fr_auto_1fr] gap-2 mt-2">
           <button id="btnFlipLeft" type="button"
             class="flipper-btn py-2.5 px-3 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs sm:text-sm font-semibold text-[var(--foreground)] flex items-center justify-center gap-1.5"
             data-tip="左の下段＋中段フリッパーを同時に動かします（キー：A / ← / Z）。"
@@ -521,18 +531,38 @@
 
           <!-- Scale Picker -->
           <div class="grid grid-cols-2 gap-1.5 text-xs" id="scaleButtons">
-            <button type="button" data-scale="pentatonic" class="scale-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] font-medium"
+            <button type="button" data-scale="pentatonic" class="scale-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] font-medium cursor-pointer"
               data-tip="ペンタトニック（5音音階）：どの音が重なっても濁らない心地よいアンビエントな響き。"
               data-tip-en="Pentatonic: 5-note ambient scale where overlapping hits always sound consonant.">Pentatonic</button>
-            <button type="button" data-scale="dorian" class="scale-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] font-medium"
+            <button type="button" data-scale="dorian" class="scale-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] font-medium cursor-pointer"
               data-tip="ドリアン旋法：少し哀愁と浮遊感のあるジャズ／ミニマル風の響き。"
               data-tip-en="Dorian Mode: Cool, slightly melancholic jazz & minimal electronic color.">Dorian</button>
-            <button type="button" data-scale="lydian" class="scale-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] font-medium"
+            <button type="button" data-scale="lydian" class="scale-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] font-medium cursor-pointer"
               data-tip="リディアン旋法：宇宙的で明るく広がりのある幻想的な響き。"
               data-tip-en="Lydian Mode: Bright, dreamy, cosmic intervals with luminous lift.">Lydian</button>
-            <button type="button" data-scale="hirajoshi" class="scale-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] font-medium"
-              data-tip="平調子（和音階）：琴のような繊細でエキゾチックな日本の響き。"
+            <button type="button" data-scale="hirajoshi" class="scale-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] font-medium cursor-pointer"
+              data-tip="平調子（和音階）：箏のような繊細でエキゾチックな日本の響き。"
               data-tip-en="Hirajoshi: Traditional Japanese koto-inspired pentatonic scale.">Hirajoshi</button>
+          </div>
+
+          <!-- 10-Timbre Instrument Selector -->
+          <div class="pt-1.5 space-y-1 border-t border-[var(--border)]">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-[var(--muted-foreground)]" data-i18n="labelTimbre">音色 (10種)</span>
+              <span id="hudTimbreBadge" class="font-mono text-[11px] text-[var(--foreground)]">🎹 ピアノ</span>
+            </div>
+            <div class="grid grid-cols-2 gap-1 text-[11px]" id="timbreButtons" role="group" aria-label="Select Timbre">
+              <button type="button" data-timbre="piano" class="timbre-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] text-left font-medium cursor-pointer truncate">🎹 <span data-timbre-label="piano">ピアノ</span></button>
+              <button type="button" data-timbre="guitar" class="timbre-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] text-left font-medium cursor-pointer truncate">🎸 <span data-timbre-label="guitar">ギター</span></button>
+              <button type="button" data-timbre="whistle" class="timbre-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] text-left font-medium cursor-pointer truncate">🪈 <span data-timbre-label="whistle">ティンホイッスル</span></button>
+              <button type="button" data-timbre="koto" class="timbre-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] text-left font-medium cursor-pointer truncate">🪕 <span data-timbre-label="koto">箏</span></button>
+              <button type="button" data-timbre="shoegaze" class="timbre-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] text-left font-medium cursor-pointer truncate">🌌 <span data-timbre-label="shoegaze">シューゲイザー</span></button>
+              <button type="button" data-timbre="fm_synth" class="timbre-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] text-left font-medium cursor-pointer truncate">✨ <span data-timbre-label="fm_synth">FMシンセ</span></button>
+              <button type="button" data-timbre="marimba" class="timbre-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] text-left font-medium cursor-pointer truncate">🥁 <span data-timbre-label="marimba">マリンバ</span></button>
+              <button type="button" data-timbre="glass" class="timbre-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] text-left font-medium cursor-pointer truncate">🥂 <span data-timbre-label="glass">グラスハープ</span></button>
+              <button type="button" data-timbre="chiptune" class="timbre-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] text-left font-medium cursor-pointer truncate">👾 <span data-timbre-label="chiptune">チップチューン</span></button>
+              <button type="button" data-timbre="analog" class="timbre-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] text-left font-medium cursor-pointer truncate">🎛 <span data-timbre-label="analog">アナログリード</span></button>
+            </div>
           </div>
 
           <!-- Master Volume -->
@@ -1213,8 +1243,21 @@
     }
 
     // =========================================================================
-    // 3. WEB AUDIO API GENERATIVE SYNTHESIZER
+    // 3. WEB AUDIO API GENERATIVE SYNTHESIZER (10 PROCEDURAL TIMBRES)
     // =========================================================================
+    const TIMBRES = {
+      piano:    { ja: 'ピアノ',       en: 'Piano',       icon: '🎹' },
+      guitar:   { ja: 'ギター',       en: 'Guitar',      icon: '🎸' },
+      whistle:  { ja: 'ティンホイッスル', en: 'Tin Whistle', icon: '🪈' },
+      koto:     { ja: '箏',          en: 'Koto',        icon: '🪕' },
+      shoegaze: { ja: 'シューゲイザー', en: 'Shoegaze',    icon: '🌌' },
+      fm_synth: { ja: 'FMシンセ',     en: 'FM Synth',    icon: '✨' },
+      marimba:  { ja: 'マリンバ',     en: 'Marimba',     icon: '🥁' },
+      glass:    { ja: 'グラスハープ',  en: 'Glass Harp',  icon: '🥂' },
+      chiptune: { ja: 'チップチューン', en: 'Chiptune',    icon: '👾' },
+      analog:   { ja: 'アナログリード', en: 'Analog Lead', icon: '🎛' },
+    };
+
     class HypercubeSynth {
       constructor() {
         this.ctx = null;
@@ -1225,11 +1268,13 @@
         this.delayL = null;
         this.delayR = null;
         this.delaySend = null;
+        this.noiseBuffer = null;
         this.muted = false;
         this.volume = 0.75;
         this.activeVoices = 0;
         this.maxVoices = 20;
         this.scaleKey = 'pentatonic';
+        this.timbreKey = 'piano';
         this.initialized = false;
       }
 
@@ -1245,6 +1290,13 @@
 
         const ctx = new AudioCtx();
         this.ctx = ctx;
+
+        // Shared white noise buffer for breath/pluck transients (whistle, koto, piano hammer)
+        const nLen = Math.floor(ctx.sampleRate * 0.25);
+        const nBuf = ctx.createBuffer(1, nLen, ctx.sampleRate);
+        const nData = nBuf.getChannelData(0);
+        for (let i = 0; i < nLen; i++) nData[i] = Math.random() * 2 - 1;
+        this.noiseBuffer = nBuf;
 
         // Master limiter + volume
         this.compressor = ctx.createDynamicsCompressor();
@@ -1297,7 +1349,7 @@
 
         // Procedural Stereo Convolution Reverb (no external audio files)
         this.reverbNode = ctx.createConvolver();
-        this.reverbNode.buffer = this._createReverbImpulse(ctx, 2.5, 2.8);
+        this.reverbNode.buffer = this._createReverbImpulse(ctx, 2.6, 2.6);
         this.reverbSend = ctx.createGain();
         this.reverbSend.gain.value = 0.85;
         this.reverbSend.connect(this.reverbNode);
@@ -1316,7 +1368,6 @@
           for (let i = 0; i < length; i++) {
             const env = Math.pow(1 - i / length, decay);
             const white = (Math.random() * 2 - 1) * env;
-            // Gentle 1-pole lowpass to make reverb silky & warm
             lp = lp * 0.72 + white * 0.28;
             data[i] = lp * 0.65;
           }
@@ -1338,24 +1389,28 @@
         }
       }
 
+      playPreview() {
+        this.init();
+        if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
+        const scale = SCALES[this.scaleKey] || SCALES.pentatonic;
+        const midIdx = Math.min(scale.notes.length - 1, Math.floor(scale.notes.length * 0.55));
+        const freq = midiToFreq(scale.notes[midIdx]);
+        this._spawnVoice(this.ctx.currentTime, freq, 0, 0.75, 3600, 0.75, 0.9, 0);
+      }
+
       // Main sonification trigger from 4D/5D edge collision
       triggerEdgeHit(xPos, yPos, wNorm, impactSpeed, vNorm = 0) {
         const scale = SCALES[this.scaleKey] || SCALES.pentatonic;
-        // Y -> Pitch (top = 1 -> highest note, bottom = 0 -> lowest note)
         const yNorm = clamp(1 - (yPos - 70) / (640 - 70), 0, 1);
         const idx = Math.min(scale.notes.length - 1, Math.floor(yNorm * scale.notes.length));
         const midi = scale.notes[idx];
         const freq = midiToFreq(midi);
 
-        // X -> Stereo Pan (-1 left .. +1 right)
         const pan = clamp(((xPos - LEFT_WALL_X) / (DIVIDER_X - LEFT_WALL_X)) * 2 - 1, -0.95, 0.95);
 
-        // W -> Brightness (LPF cutoff) & Volume
-        const w01 = (clamp(wNorm, -1, 1) + 1) * 0.5; // 0 (blue/far) .. 1 (orange/near)
+        const w01 = (clamp(wNorm, -1, 1) + 1) * 0.5;
         const v01 = (clamp(vNorm, -1, 1) + 1) * 0.5;
         const lpfCutoff = Math.round(380 * Math.pow(14.5, w01) * (state.dimension === 5 ? (0.85 + 0.35 * v01) : 1.0));
-
-        // Impact speed -> Attack sharpness & Reverb send
         const impactNorm = clamp(impactSpeed / 780, 0.12, 1.0);
 
         const telemetry = {
@@ -1374,82 +1429,261 @@
         }
 
         const now = this.ctx.currentTime;
-        this._spawnFMPluck(now, freq, pan, w01, lpfCutoff, impactNorm, 1.0, vNorm);
+        this._spawnVoice(now, freq, pan, w01, lpfCutoff, impactNorm, 1.0, vNorm);
         return telemetry;
       }
 
-      _spawnFMPluck(startTime, freq, pan, w01, lpfCutoff, impactNorm, gainScale, vNorm = 0) {
+      _spawnVoice(startTime, freq, pan, w01, lpfCutoff, impactNorm, gainScale, vNorm = 0) {
         const ctx = this.ctx;
+        const timbre = this.timbreKey || 'piano';
         this.activeVoices++;
 
-        const carrier = ctx.createOscillator();
-        const mod = ctx.createOscillator();
-        const modGain = ctx.createGain();
         const filter = ctx.createBiquadFilter();
         const amp = ctx.createGain();
         const panner = ctx.createStereoPanner();
         const revSend = ctx.createGain();
+        const delSend = ctx.createGain();
+        const nodesToStop = [];
+        const nodesToDisconnect = [filter, amp, panner, revSend, delSend];
 
-        // Near (orange) uses richer triangle carrier, far (blue) uses pure sine
-        carrier.type = w01 > 0.52 ? 'triangle' : 'sine';
-        carrier.frequency.setValueAtTime(freq, startTime);
+        const peakGain = (0.08 + 0.15 * w01) * (0.48 + 0.52 * impactNorm) * gainScale;
+        let attack = 0.004;
+        let release = 0.65;
+        let revAmt = 0.22 + impactNorm * 0.45;
+        let delAmt = 0.26;
 
-        // Harmonic FM bell/pluck transient (5D V-axis adds crystalline 4x overtone shimmer when v > 0.35)
-        mod.type = 'sine';
-        const modRatio = (state.dimension === 5 && vNorm > 0.35) ? 4.0 : (w01 > 0.65 ? 3.0 : 2.0);
-        mod.frequency.setValueAtTime(freq * modRatio, startTime);
-
-        const vBoost = state.dimension === 5 ? (1.0 + clamp(vNorm, -1, 1) * 0.32) : 1.0;
-        const fmDepth = freq * (0.18 + 0.95 * w01) * (0.4 + 0.6 * impactNorm) * vBoost;
-        modGain.gain.setValueAtTime(fmDepth, startTime);
-        modGain.gain.exponentialRampToValueAtTime(0.01, startTime + 0.08 + 0.14 * impactNorm);
-
-        // Low-pass filter driven by W-depth
         filter.type = 'lowpass';
-        filter.Q.setValueAtTime(1.4 + w01 * 2.2, startTime);
-        filter.frequency.setValueAtTime(Math.min(12000, lpfCutoff * (1.2 + 0.5 * impactNorm)), startTime);
-        filter.frequency.exponentialRampToValueAtTime(Math.max(220, lpfCutoff * 0.65), startTime + 0.45 + 0.35 * impactNorm);
+        filter.Q.setValueAtTime(1.2, startTime);
+        filter.frequency.setValueAtTime(Math.min(12000, lpfCutoff * 1.4), startTime);
 
-        // Envelope driven by impact speed & W-depth
-        const attack = 0.003 + (1 - impactNorm) * 0.022;
-        const release = 0.42 + impactNorm * 0.72 + (1 - w01) * 0.25;
-        const peakGain = (0.075 + 0.155 * w01) * (0.45 + 0.55 * impactNorm) * gainScale;
+        const addOsc = (type, f, gVal, detuneCents = 0) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(f, startTime);
+          if (detuneCents !== 0) osc.detune.setValueAtTime(detuneCents, startTime);
+          g.gain.setValueAtTime(gVal, startTime);
+          osc.connect(g);
+          g.connect(filter);
+          nodesToStop.push(osc);
+          nodesToDisconnect.push(osc, g);
+          return { osc, g };
+        };
 
+        const addNoiseBurst = (dur, bpFreq, bpQ, gVal) => {
+          if (!this.noiseBuffer) return;
+          const src = ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+          const bp = ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime(bpFreq, startTime);
+          bp.Q.setValueAtTime(bpQ, startTime);
+          const ng = ctx.createGain();
+          ng.gain.setValueAtTime(gVal, startTime);
+          ng.gain.exponentialRampToValueAtTime(0.0001, startTime + dur);
+          src.connect(bp);
+          bp.connect(ng);
+          ng.connect(filter);
+          src.start(startTime);
+          src.stop(startTime + dur + 0.01);
+          nodesToDisconnect.push(src, bp, ng);
+        };
+
+        if (timbre === 'piano') {
+          // Acoustic Grand Piano: layered harmonics + crisp hammer transient + natural string decay
+          attack = 0.003;
+          release = 0.95 + impactNorm * 0.75;
+          revAmt = 0.26 + impactNorm * 0.35;
+          delAmt = 0.16;
+          addOsc('triangle', freq, 0.72);
+          addOsc('sine', freq * 2, 0.28 * (0.6 + 0.4 * w01), 1.5);
+          addOsc('sine', freq * 3, 0.12 * w01, -2.0);
+          addNoiseBurst(0.022, Math.min(4800, freq * 5), 1.4, 0.18 * impactNorm);
+          filter.frequency.setValueAtTime(Math.min(11000, freq * 8 + lpfCutoff), startTime);
+          filter.frequency.exponentialRampToValueAtTime(Math.max(360, freq * 2.2), startTime + release * 0.75);
+        } else if (timbre === 'guitar') {
+          // Plucked Acoustic/Clean Guitar: bright pick attack sweeping into warm wooden body
+          attack = 0.002;
+          release = 0.72 + impactNorm * 0.58;
+          revAmt = 0.20 + impactNorm * 0.30;
+          delAmt = 0.22;
+          addOsc('sawtooth', freq, 0.48);
+          addOsc('triangle', freq, 0.42, 2.5);
+          addOsc('sine', freq * 2, 0.16, -2.0);
+          addNoiseBurst(0.018, 2600, 1.8, 0.22 * impactNorm);
+          filter.Q.setValueAtTime(1.8, startTime);
+          filter.frequency.setValueAtTime(Math.min(8200, freq * 9 + 1400), startTime);
+          filter.frequency.exponentialRampToValueAtTime(Math.max(340, freq * 2.4), startTime + 0.22 + 0.2 * impactNorm);
+        } else if (timbre === 'whistle') {
+          // Irish Tin Whistle: pure airy flute tone + breathy onset + gentle vibrato
+          const wFreq = freq < 380 ? freq * 2 : freq; // Keep in sweet whistle register
+          attack = 0.032;
+          release = 0.48 + impactNorm * 0.34;
+          revAmt = 0.34 + impactNorm * 0.35;
+          delAmt = 0.24;
+          const main = addOsc('sine', wFreq, 0.80);
+          addOsc('triangle', wFreq * 2, 0.14);
+          // Subtle pitch scoop at onset + 5.8Hz breath vibrato
+          main.osc.frequency.setValueAtTime(wFreq * 0.975, startTime);
+          main.osc.frequency.exponentialRampToValueAtTime(wFreq, startTime + 0.045);
+          const lfo = ctx.createOscillator();
+          const lfoG = ctx.createGain();
+          lfo.frequency.setValueAtTime(5.8, startTime);
+          lfoG.gain.setValueAtTime(wFreq * 0.011, startTime);
+          lfo.connect(lfoG);
+          lfoG.connect(main.osc.frequency);
+          nodesToStop.push(lfo);
+          nodesToDisconnect.push(lfo, lfoG);
+          addNoiseBurst(0.11, Math.min(6200, wFreq * 2.4), 3.2, 0.20);
+          filter.frequency.setValueAtTime(Math.min(9000, wFreq * 4.5), startTime);
+        } else if (timbre === 'koto') {
+          // Traditional Japanese Koto: crisp plectrum snap + characteristic downward pitch bend + metallic shimmer
+          attack = 0.002;
+          release = 0.85 + impactNorm * 0.65;
+          revAmt = 0.28 + impactNorm * 0.32;
+          delAmt = 0.20;
+          const s1 = addOsc('sawtooth', freq, 0.42);
+          const s2 = addOsc('triangle', freq * 2, 0.26);
+          const s3 = addOsc('sine', freq * 3.01, 0.14);
+          // Signature Koto string tension pitch-drop on pluck
+          [s1, s2, s3].forEach((o, i) => {
+            const mult = i === 0 ? 1 : (i === 1 ? 2 : 3.01);
+            o.osc.frequency.setValueAtTime(freq * mult * 1.032, startTime);
+            o.osc.frequency.exponentialRampToValueAtTime(freq * mult, startTime + 0.055);
+          });
+          addNoiseBurst(0.016, 4200, 2.2, 0.28 * impactNorm);
+          filter.Q.setValueAtTime(2.6, startTime);
+          filter.frequency.setValueAtTime(Math.min(10500, freq * 11), startTime);
+          filter.frequency.exponentialRampToValueAtTime(Math.max(420, freq * 2.6), startTime + 0.32);
+        } else if (timbre === 'shoegaze') {
+          // Dreamy Shoegaze Wall-of-Sound Guitar: 3 detuned lush voices + glide vibrato + huge wet reverb
+          attack = 0.055;
+          release = 1.45 + impactNorm * 0.85;
+          revAmt = 0.92;
+          delAmt = 0.62;
+          const o1 = addOsc('sawtooth', freq, 0.30, -13);
+          const o2 = addOsc('triangle', freq, 0.34, 0);
+          const o3 = addOsc('sawtooth', freq, 0.30, +13);
+          addOsc('sine', freq * 0.5, 0.16, 4); // Warm sub-octave shimmer
+          const lfo = ctx.createOscillator();
+          const lfoG = ctx.createGain();
+          lfo.frequency.setValueAtTime(4.1, startTime);
+          lfoG.gain.setValueAtTime(freq * 0.014, startTime); // My Bloody Valentine glide bend
+          lfo.connect(lfoG);
+          lfoG.connect(o1.osc.frequency);
+          lfoG.connect(o2.osc.frequency);
+          lfoG.connect(o3.osc.frequency);
+          nodesToStop.push(lfo);
+          nodesToDisconnect.push(lfo, lfoG);
+          filter.Q.setValueAtTime(2.2, startTime);
+          filter.frequency.setValueAtTime(Math.min(5400, 900 + lpfCutoff * 0.8), startTime);
+          filter.frequency.exponentialRampToValueAtTime(Math.max(380, 620 + lpfCutoff * 0.35), startTime + release * 0.85);
+        } else if (timbre === 'marimba') {
+          // Warm Wooden Marimba: pure fundamental + fast-decaying 4x bar overtone + soft mallet knock
+          attack = 0.002;
+          release = 0.34 + impactNorm * 0.28;
+          revAmt = 0.22 + impactNorm * 0.28;
+          delAmt = 0.24;
+          addOsc('sine', freq, 0.85);
+          const bar = addOsc('sine', freq * 4, 0.32 * impactNorm);
+          bar.g.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.075);
+          addNoiseBurst(0.014, 1500, 2.0, 0.24 * impactNorm);
+          filter.frequency.setValueAtTime(Math.min(6000, freq * 6), startTime);
+        } else if (timbre === 'glass') {
+          // Crystalline Glass Harp / Bell: silky swell + shimmering inharmonic partials + long tail
+          attack = 0.042;
+          release = 1.35 + impactNorm * 0.8;
+          revAmt = 0.72;
+          delAmt = 0.42;
+          addOsc('sine', freq, 0.68);
+          addOsc('sine', freq * 2.0, 0.20, 3);
+          const p3 = addOsc('sine', freq * 2.756, 0.11);
+          p3.g.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.55);
+          filter.frequency.setValueAtTime(Math.min(12000, freq * 7 + 2000), startTime);
+        } else if (timbre === 'chiptune') {
+          // Retro 8-bit Arcade Chiptune: crisp square pulse + fast 1-octave grace chirp
+          attack = 0.002;
+          release = 0.24 + impactNorm * 0.18;
+          revAmt = 0.06;
+          delAmt = 0.14;
+          const sq = addOsc('square', freq * 2, 0.36);
+          sq.osc.frequency.setValueAtTime(freq * 2, startTime);
+          sq.osc.frequency.setValueAtTime(freq, startTime + 0.032);
+          addOsc('triangle', freq * 0.5, 0.24);
+          filter.frequency.setValueAtTime(4800, startTime);
+        } else if (timbre === 'analog') {
+          // Warm Vintage Analog Lead: detuned dual sawtooth + juicy resonant LPF envelope
+          attack = 0.008;
+          release = 0.58 + impactNorm * 0.52;
+          revAmt = 0.30 + impactNorm * 0.35;
+          delAmt = 0.38;
+          addOsc('sawtooth', freq, 0.40, -7);
+          addOsc('sawtooth', freq, 0.40, +7);
+          filter.Q.setValueAtTime(4.8, startTime);
+          filter.frequency.setValueAtTime(Math.min(11000, lpfCutoff * 1.9 + 600), startTime);
+          filter.frequency.exponentialRampToValueAtTime(Math.max(260, lpfCutoff * 0.42), startTime + 0.36);
+        } else {
+          // Default 'fm_synth': Original 4D/5D FM Bell/Pluck with V-axis shimmer
+          const carrier = ctx.createOscillator();
+          const mod = ctx.createOscillator();
+          const modGain = ctx.createGain();
+          carrier.type = w01 > 0.52 ? 'triangle' : 'sine';
+          carrier.frequency.setValueAtTime(freq, startTime);
+          mod.type = 'sine';
+          const modRatio = (state.dimension === 5 && vNorm > 0.35) ? 4.0 : (w01 > 0.65 ? 3.0 : 2.0);
+          mod.frequency.setValueAtTime(freq * modRatio, startTime);
+          const vBoost = state.dimension === 5 ? (1.0 + clamp(vNorm, -1, 1) * 0.32) : 1.0;
+          const fmDepth = freq * (0.18 + 0.95 * w01) * (0.4 + 0.6 * impactNorm) * vBoost;
+          modGain.gain.setValueAtTime(fmDepth, startTime);
+          modGain.gain.exponentialRampToValueAtTime(0.01, startTime + 0.08 + 0.14 * impactNorm);
+          mod.connect(modGain);
+          modGain.connect(carrier.frequency);
+          carrier.connect(filter);
+          nodesToStop.push(carrier, mod);
+          nodesToDisconnect.push(carrier, mod, modGain);
+
+          attack = 0.003 + (1 - impactNorm) * 0.022;
+          release = 0.42 + impactNorm * 0.72 + (1 - w01) * 0.25;
+          revAmt = 0.14 + impactNorm * 0.58;
+          filter.Q.setValueAtTime(1.4 + w01 * 2.2, startTime);
+          filter.frequency.setValueAtTime(Math.min(12000, lpfCutoff * (1.2 + 0.5 * impactNorm)), startTime);
+          filter.frequency.exponentialRampToValueAtTime(Math.max(220, lpfCutoff * 0.65), startTime + 0.45 + 0.35 * impactNorm);
+        }
+
+        // Envelope & Stereo Routing
         amp.gain.setValueAtTime(0.0001, startTime);
         amp.gain.linearRampToValueAtTime(peakGain, startTime + attack);
         amp.gain.exponentialRampToValueAtTime(0.0001, startTime + attack + release);
 
         panner.pan.setValueAtTime(pan, startTime);
-        revSend.gain.setValueAtTime(0.14 + impactNorm * 0.58, startTime);
+        revSend.gain.setValueAtTime(revAmt, startTime);
+        delSend.gain.setValueAtTime(delAmt, startTime);
 
-        // Routing
-        mod.connect(modGain);
-        modGain.connect(carrier.frequency);
-        carrier.connect(filter);
         filter.connect(amp);
         amp.connect(panner);
-
         panner.connect(this.compressor);
-        panner.connect(this.delaySend);
+        panner.connect(delSend);
+        delSend.connect(this.delaySend);
         panner.connect(revSend);
         revSend.connect(this.reverbSend);
 
-        const stopTime = startTime + attack + release + 0.04;
-        carrier.start(startTime);
-        mod.start(startTime);
-        carrier.stop(stopTime);
-        mod.stop(stopTime);
+        const stopTime = startTime + attack + release + 0.05;
+        for (let i = 0; i < nodesToStop.length; i++) {
+          nodesToStop[i].start(startTime);
+          nodesToStop[i].stop(stopTime);
+        }
 
-        carrier.onended = () => {
+        const primaryNode = nodesToStop[0];
+        if (primaryNode) {
+          primaryNode.onended = () => {
+            this.activeVoices = Math.max(0, this.activeVoices - 1);
+            for (let i = 0; i < nodesToDisconnect.length; i++) {
+              try { nodesToDisconnect[i].disconnect(); } catch (_) {}
+            }
+          };
+        } else {
           this.activeVoices = Math.max(0, this.activeVoices - 1);
-          carrier.disconnect();
-          mod.disconnect();
-          modGain.disconnect();
-          filter.disconnect();
-          amp.disconnect();
-          panner.disconnect();
-          revSend.disconnect();
-        };
+        }
       }
 
       // Resonance Sync Cadence: cascading harmonic arpeggio + sub shimmer
@@ -1457,7 +1691,6 @@
         if (this.suppressAudio || !this.initialized || this.muted || !this.ctx || this.ctx.state !== 'running') return;
         const scale = SCALES[this.scaleKey] || SCALES.pentatonic;
         const now = this.ctx.currentTime;
-        // Pick 8 lush ascending scale tones
         const count = Math.min(8, scale.notes.length);
         const step = Math.max(1, Math.floor((scale.notes.length - 1) / (count - 1)));
         for (let i = 0; i < count; i++) {
@@ -1466,7 +1699,7 @@
           const freq = midiToFreq(scale.notes[noteIdx]);
           const pan = -0.78 + (i / (count - 1)) * 1.56;
           const t = now + i * 0.048;
-          this._spawnFMPluck(t, freq, pan, 0.82, 4200, 0.85, 0.62);
+          this._spawnVoice(t, freq, pan, 0.82, 4200, 0.85, 0.62);
         }
         // Warm sub bass root note
         const rootFreq = midiToFreq(scale.notes[0] - 12);
@@ -1523,6 +1756,7 @@
       planeMode: 'XW_YZ',        // 'XW_YZ' | 'XY_ZW'
       speedMult: 1.0,
       flipperScale: 1.10,        // 0.70 (HARD) .. 1.00 (NORMAL) .. 1.10 (default) .. 1.25 (EASY)
+      showControlButtons: true,  // Auto-hidden on touch-capable devices; toggleable in menu
       started: false,
       gameOver: false,
 
@@ -4682,6 +4916,10 @@
     const btnSubmitScore = document.getElementById('btnSubmitScore');
     const scoreSubmitMsg = document.getElementById('scoreSubmitMsg');
 
+    const tactileControlStrip = document.getElementById('tactileControlStrip');
+    const btnToggleTouchBtns = document.getElementById('btnToggleTouchBtns');
+    const touchBtnsStateLabel = document.getElementById('touchBtnsStateLabel');
+    const elTimbreBadge = document.getElementById('hudTimbreBadge');
     const btnHeaderMenu = document.getElementById('btnHeaderMenu');
     const headerMenuDropdown = document.getElementById('headerMenuDropdown');
     const elCubeBar = document.getElementById('hudCubeBar');
@@ -4710,7 +4948,9 @@
         btnHelp: 'ヘルプ',
         btnMenu: 'メニュー',
         menuModeLabel: 'モード',
+        menuFlipperBtns: '操作ボタン表示',
         btnSettings: '詳細設定',
+        labelTimbre: '音色 (10種)',
         hudGoalShort: '0%でWAVEクリア',
         overlayGoalLine: '🎯 キューブを削って 0% にすると WAVE クリア！',
         overlayTitleDesc: '辺に穴を開けて内部へ飛び込むと連続反射（×1.5）。発射後8秒はボールセーバー付き、SYNC 84%以上で共鳴ボーナス！',
@@ -4753,7 +4993,9 @@
         btnHelp: 'Help',
         btnMenu: 'Menu',
         menuModeLabel: 'Mode',
+        menuFlipperBtns: 'Control Buttons',
         btnSettings: 'Controls',
+        labelTimbre: 'Timbre (10)',
         hudGoalShort: '0% = WAVE CLEAR',
         overlayGoalLine: '🎯 Carve the Hypercube down to 0% to clear the WAVE!',
         overlayTitleDesc: 'Carve holes to ricochet inside (×1.5). Includes 8s Ball Saver after launch, lower bumpers & readable SYNC bonuses!',
@@ -5384,6 +5626,31 @@
       });
       elScaleBadge.textContent = SCALES[synth.scaleKey].name;
 
+      // Timbre buttons & badge
+      document.querySelectorAll('.timbre-btn').forEach(btn => {
+        const key = btn.dataset.timbre;
+        styleActiveButton(btn, key === synth.timbreKey);
+        const labelEl = btn.querySelector('[data-timbre-label]');
+        if (labelEl && TIMBRES[key]) {
+          labelEl.textContent = isEn ? TIMBRES[key].en : TIMBRES[key].ja;
+        }
+      });
+      const curTimbre = TIMBRES[synth.timbreKey] || TIMBRES.piano;
+      if (elTimbreBadge) {
+        elTimbreBadge.textContent = `${curTimbre.icon} ${isEn ? curTimbre.en : curTimbre.ja}`;
+      }
+
+      // Control buttons visibility (auto-hidden on touch-capable devices)
+      if (tactileControlStrip) {
+        tactileControlStrip.classList.toggle('hidden', !state.showControlButtons);
+      }
+      if (btnToggleTouchBtns) {
+        btnToggleTouchBtns.setAttribute('aria-pressed', String(state.showControlButtons));
+      }
+      if (touchBtnsStateLabel) {
+        touchBtnsStateLabel.textContent = state.showControlButtons ? 'ON' : 'OFF';
+      }
+
       // Mute state
       elMuteIcon.textContent = synth.muted ? '🔇' : '🔊';
       elMuteLabel.textContent = synth.muted ? 'OFF' : 'ON';
@@ -5642,7 +5909,7 @@
       const rect = canvas.getBoundingClientRect();
       const relX = (e.clientX - rect.left) / rect.width;
       const relY = (e.clientY - rect.top) / rect.height;
-      if (state.ballReadyToLaunch && relX > 0.82 && relY > 0.5) {
+      if (state.ballReadyToLaunch) {
         handleLaunchPress();
         return;
       }
@@ -5800,6 +6067,40 @@
       });
     });
 
+    const TIMBRE_STORAGE_KEY = 'hypercube_pinball_timbre';
+    const CTRL_BTNS_STORAGE_KEY = 'hypercube_pinball_show_ctrl_btns';
+
+    function detectTouchDevice() {
+      try {
+        if (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0) return true;
+        if (typeof window !== 'undefined' && 'ontouchstart' in window) return true;
+        if (typeof window !== 'undefined' && window.matchMedia) {
+          if (window.matchMedia('(pointer: coarse)').matches) return true;
+          if (window.matchMedia('(any-pointer: coarse)').matches) return true;
+        }
+      } catch (_) {}
+      return false;
+    }
+
+    (function initTimbreAndTouchPrefs() {
+      try {
+        const savedTimbre = localStorage.getItem(TIMBRE_STORAGE_KEY);
+        if (savedTimbre && TIMBRES[savedTimbre]) {
+          synth.timbreKey = savedTimbre;
+        }
+      } catch (_) {}
+
+      let savedShowBtns = null;
+      try {
+        savedShowBtns = localStorage.getItem(CTRL_BTNS_STORAGE_KEY);
+      } catch (_) {}
+      if (savedShowBtns === '1' || savedShowBtns === '0') {
+        state.showControlButtons = savedShowBtns === '1';
+      } else {
+        state.showControlButtons = !detectTouchDevice();
+      }
+    })();
+
     document.querySelectorAll('.scale-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         synth.init();
@@ -5807,6 +6108,27 @@
         syncUI();
       });
     });
+
+    document.querySelectorAll('.timbre-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.timbre;
+        if (!TIMBRES[key]) return;
+        synth.init();
+        synth.timbreKey = key;
+        try { localStorage.setItem(TIMBRE_STORAGE_KEY, key); } catch (_) {}
+        synth.playPreview();
+        syncUI();
+      });
+    });
+
+    if (btnToggleTouchBtns) {
+      btnToggleTouchBtns.addEventListener('click', () => {
+        state.showControlButtons = !state.showControlButtons;
+        try { localStorage.setItem(CTRL_BTNS_STORAGE_KEY, state.showControlButtons ? '1' : '0'); } catch (_) {}
+        syncUI();
+        closeHeaderMenu();
+      });
+    }
 
     speedSlider.addEventListener('input', () => {
       state.speedMult = parseFloat(speedSlider.value);
