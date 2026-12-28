@@ -1,4 +1,4 @@
-import { MAX_NAME_LENGTH, validatePlayerName } from './profanity.js';
+import { MAX_NAME_LENGTH, validatePlayerName } from './validateName.js';
 
 let schemaEnsured = false;
 
@@ -137,24 +137,6 @@ async function handlePostScore(request, env) {
   const nameCheck = validatePlayerName(rawName);
 
   if (!nameCheck.ok) {
-    if (nameCheck.reason === 'INAPPROPRIATE_NAME') {
-      return jsonResponse(
-        {
-          ok: false,
-          disqualified: true,
-          awardedScore: 0,
-          clearedName: '',
-          category: nameCheck.category,
-          reason: 'INAPPROPRIATE_NAME',
-          messageJa:
-            '不適切な表現（卑猥・暴力的ワード）が検出されたため、名前を削除し得点なし（0点・ランキング登録不可）としました。',
-          messageEn:
-            'Inappropriate language (obscene or violent wording) detected. Your name was cleared and this run was voided (0 pts, not recorded).',
-        },
-        422
-      );
-    }
-
     if (nameCheck.reason === 'TOO_LONG') {
       return jsonResponse(
         {

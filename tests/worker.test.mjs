@@ -90,7 +90,7 @@ assert.equal(p2Json.scores[0].country, 'US');
 assert.equal(p2Json.scores[1].name, 'KAZ');
 assert.equal(p2Json.scores[1].country, 'JP');
 
-// 3. Reject non-alphabet characters (digits, Japanese, symbols) with 400 INVALID_CHARS
+// 3. Reject non-alphabet characters with 400 INVALID_CHARS
 for (const invalidName of ['A1', '123', 'さくら', 'A-B']) {
   const res = await worker.fetch(
     new Request('https://example.workers.dev/api/scores', {
@@ -100,9 +100,8 @@ for (const invalidName of ['A1', '123', 'さくら', 'A-B']) {
     }),
     env
   );
-  assert.equal(res.status, 400, `Expected 400 for "${invalidName}"`);
-  const j = await res.json();
-  assert.equal(j.reason, 'INVALID_CHARS');
+  assert.equal(res.status, 400);
+  assert.equal((await res.json()).reason, 'INVALID_CHARS');
 }
 
 // 4. Reject >3 letters with 400 TOO_LONG
@@ -117,25 +116,8 @@ const postLong = await worker.fetch(
 assert.equal(postLong.status, 400);
 assert.equal((await postLong.json()).reason, 'TOO_LONG');
 
-// 5. Reject obscene/violent names with 422 and 0 pts (never saved)
-for (const badName of ['SEX', 'ASS', 'DIE', 'KYS', 'XXX']) {
-  const badRes = await worker.fetch(
-    new Request('https://example.workers.dev/api/scores', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'CF-IPCountry': 'JP' },
-      body: JSON.stringify({ name: badName, score: 88888, wave: 9, dimension: 4 }),
-    }),
-    env
-  );
-  assert.equal(badRes.status, 422, `Expected 422 for ${badName}`);
-  const badJson = await badRes.json();
-  assert.equal(badJson.disqualified, true);
-  assert.equal(badJson.awardedScore, 0);
-}
-
-// 6. Verify only the 2 valid A-Z scores are stored
+// 5. Verify only the 2 valid A-Z scores are stored
 const getAll = await worker.fetch(new Request('https://example.workers.dev/api/scores?dimension=all&limit=20'), env);
-const allJson = await getAll.json();
-assert.equal(allJson.totalCount, 2);
+assert.equal((await getAll.json()).totalCount, 2);
 
-console.log('All Worker + D1 API (A-Z 3-char + IP country) end-to-end tests passed!');
+console.log('All Worker + D1 API (v1.1 A-Z 3-char + IP country) tests passed!');
