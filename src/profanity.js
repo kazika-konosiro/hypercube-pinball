@@ -187,10 +187,10 @@ function matchesExactList(forms, exactSet) {
 }
 
 /**
- * Sanitize and validate an arcade player name (max 8 characters).
+ * Sanitize and validate an arcade player name (1–3 English letters A–Z only).
  * Returns:
  *   { ok: true, name: string }
- *   { ok: false, reason: 'EMPTY' | 'TOO_LONG' | 'INAPPROPRIATE_NAME', category?: 'obscene' | 'violence' }
+ *   { ok: false, reason: 'EMPTY' | 'TOO_LONG' | 'INVALID_CHARS' | 'INAPPROPRIATE_NAME', category?: 'obscene' | 'violence' }
  */
 export function validatePlayerName(rawInput) {
   if (typeof rawInput !== 'string') {
@@ -218,5 +218,9 @@ export function validatePlayerName(rawInput) {
     return { ok: false, reason: 'INAPPROPRIATE_NAME', category: 'violence' };
   }
 
-  return { ok: true, name: cleaned };
+  if (!/^[A-Za-z]+$/.test(cleaned)) {
+    return { ok: false, reason: 'INVALID_CHARS' };
+  }
+
+  return { ok: true, name: cleaned.toUpperCase() };
 }

@@ -254,14 +254,15 @@
                 style="background: rgba(14, 22, 38, 0.92); border: 1px solid rgba(255, 158, 74, 0.45);">
                 <div class="flex items-center justify-between gap-2">
                   <label for="scoreNameInput" class="text-[11px] font-mono uppercase tracking-wider font-semibold" style="color: #ffbe76;" data-i18n="scoreEntryLabel">
-                    🏆 ハイスコア登録 (最大8文字)
+                    🏆 ハイスコア登録 (英字3文字 A–Z)
                   </label>
-                  <span id="scoreNameCount" class="text-[10px] font-mono tabular-nums" style="color: #9bb1d6;">0/8</span>
+                  <span id="scoreNameCount" class="text-[10px] font-mono tabular-nums" style="color: #9bb1d6;">0/3</span>
                 </div>
                 <div class="flex items-center gap-1.5">
-                  <input id="scoreNameInput" type="text" maxlength="8" autocomplete="off" spellcheck="false"
-                    placeholder="PLAYER"
-                    class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg font-mono text-xs font-semibold tracking-wider outline-none"
+                  <input id="scoreNameInput" type="text" maxlength="3" pattern="[A-Za-z]{1,3}"
+                    inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false"
+                    placeholder="AAA"
+                    class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg font-mono text-xs font-semibold tracking-widest uppercase outline-none"
                     style="background: rgba(6, 10, 18, 0.92); color: #f4f7ff; border: 1px solid rgba(148, 180, 240, 0.35);" />
                   <button id="btnSubmitScore" type="submit"
                     class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-transform active:scale-95 shrink-0"
@@ -270,7 +271,7 @@
                   </button>
                 </div>
                 <div class="text-[10px] leading-snug" style="color: #8ea4c9;" data-i18n="scoreFilterNote">
-                  ※卑猥・暴力ワードは名前削除＆得点なし（0点・登録不可）となります。
+                  ※半角アルファベット(A–Z)のみ・卑猥/暴力ワードは削除＆得点なし(0点)となります。
                 </div>
                 <div id="scoreSubmitMsg" class="hidden text-[11px] font-medium leading-snug rounded-lg px-2 py-1.5"></div>
               </form>
@@ -4162,13 +4163,13 @@
         btnStart: 'スタート & 音声有効化',
         btnStartAuto: '🤖 自動プレイ',
         overlayShortcuts: '[A/←] 左×2 ・ [D/→] 右×2 ・ [Space] 発射 ・ [P] 自動 ・ [L] 機械学習 ・ [T] ランキング ・ [H] ヘルプ',
-        scoreEntryLabel: '🏆 ハイスコア登録 (最大3文字)',
+        scoreEntryLabel: '🏆 ハイスコア登録 (英字3文字 A–Z)',
         btnSubmitScore: '登録',
-        scoreFilterNote: '※卑猥・暴力ワードは名前削除＆得点なし（0点・登録不可）となります。',
+        scoreFilterNote: '※半角アルファベット(A–Z)のみ・卑猥/暴力ワードは削除＆得点なし(0点)となります。',
         rankingCardTitle: 'Cloud Ranking',
         rankingViewAll: 'Top 20',
         rankingModalTitle: 'クラウド共有ハイスコアランキング',
-        rankingModalSub: '最大3文字のネーム＋IP判定の国表示でハイスコアをリアルタイム共有（不適切ワードは自動無効化）。',
+        rankingModalSub: '英字3文字(A–Z)のネーム＋IP判定の国表示でハイスコアをリアルタイム共有（不適切ワードは自動無効化）。',
         rankingRefresh: '更新',
         rankingLoading: '読み込み中...',
         ratioGolden: '黄金比・非周期',
@@ -4201,13 +4202,13 @@
         btnStart: 'Start & Enable Audio',
         btnStartAuto: '🤖 Auto-Play',
         overlayShortcuts: '[A/←] Left×2 · [D/→] Right×2 · [Space] Launch · [P] Auto · [L] ML · [T] Ranking · [H] Help',
-        scoreEntryLabel: '🏆 HIGH SCORE ENTRY (MAX 3 CHARS)',
+        scoreEntryLabel: '🏆 HIGH SCORE ENTRY (3 LETTERS A–Z)',
         btnSubmitScore: 'SAVE',
-        scoreFilterNote: 'Obscene or violent words clear your name & void the score (0 pts, not recorded).',
+        scoreFilterNote: 'Letters A–Z only. Obscene/violent words clear your name & void the score (0 pts).',
         rankingCardTitle: 'Cloud Ranking',
         rankingViewAll: 'Top 20',
         rankingModalTitle: 'Cloud High Score Ranking',
-        rankingModalSub: 'Shared live leaderboard (3-char arcade name + IP country; obscene/violent words voided).',
+        rankingModalSub: 'Shared live leaderboard (3-letter A–Z arcade name + IP country; obscene/violent words voided).',
         rankingRefresh: 'Refresh',
         rankingLoading: 'Loading...',
         ratioGolden: 'Golden · Aperiodic',
@@ -4375,7 +4376,10 @@
       if (hasSub(CLIENT_VIOLENCE_SUBSTRINGS) || hasExact(CLIENT_VIOLENCE_EXACT)) {
         return { ok: false, reason: 'INAPPROPRIATE_NAME', category: 'violence' };
       }
-      return { ok: true, name: cleaned };
+      if (!/^[A-Za-z]+$/.test(cleaned)) {
+        return { ok: false, reason: 'INVALID_CHARS' };
+      }
+      return { ok: true, name: cleaned.toUpperCase() };
     }
 
     let rankingCache = { dimension: 'all', totalCount: 0, scores: [], error: false };
@@ -4427,7 +4431,7 @@
       if (visible) {
         let savedName = '';
         try { savedName = localStorage.getItem(PLAYER_NAME_STORAGE_KEY) || ''; } catch (_) {}
-        const trimmedSaved = Array.from(savedName).slice(0, MAX_PLAYER_NAME_LEN).join('');
+        const trimmedSaved = savedName.replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, MAX_PLAYER_NAME_LEN);
         const safeSaved = validatePlayerNameClient(trimmedSaved).ok ? trimmedSaved : '';
         scoreNameInput.value = safeSaved;
         updateNameCounter();
@@ -4613,13 +4617,21 @@
         }
         if (check.reason === 'TOO_LONG') {
           showScoreSubmitMsg(
-            isEn ? `Maximum ${MAX_PLAYER_NAME_LEN} characters allowed.` : `名前は最大${MAX_PLAYER_NAME_LEN}文字以内にしてください。`,
+            isEn ? `Maximum ${MAX_PLAYER_NAME_LEN} letters (A–Z) allowed.` : `名前は半角アルファベット最大${MAX_PLAYER_NAME_LEN}文字以内にしてください。`,
             'info'
           );
           return;
         }
+        if (check.reason === 'INVALID_CHARS') {
+          showScoreSubmitMsg(
+            isEn ? 'Use English letters (A–Z) only.' : '半角アルファベット（A〜Z）のみ入力できます。',
+            'info'
+          );
+          scoreNameInput.focus();
+          return;
+        }
         showScoreSubmitMsg(
-          isEn ? `Enter a player name (1–${MAX_PLAYER_NAME_LEN} characters).` : `プレイヤー名を入力してください（1〜${MAX_PLAYER_NAME_LEN}文字）。`,
+          isEn ? `Enter 1–${MAX_PLAYER_NAME_LEN} letters (A–Z).` : `プレイヤー名を入力してください（英字1〜${MAX_PLAYER_NAME_LEN}文字）。`,
           'info'
         );
         scoreNameInput.focus();
@@ -4737,7 +4749,7 @@
         const key = el.getAttribute('data-i18n');
         if (key && dict[key] !== undefined) el.textContent = dict[key];
       });
-      scoreNameInput.placeholder = lang === 'en' ? 'AAA' : '3文字';
+      scoreNameInput.placeholder = 'AAA';
       if (lang === 'en') {
         elGuideItem1.innerHTML = '<strong class="text-[var(--foreground)]">Breakout Holes</strong>: Ball-sized cuts let you ricochet inside (×1.5)';
         elGuideItem2.innerHTML = '<strong class="text-[var(--foreground)]">4 Flippers</strong>: Lower 2 + Mid 2 ([P] Auto / [L] ML Mode)';
@@ -5278,12 +5290,25 @@
       btn.addEventListener('click', () => loadRanking(btn.dataset.rankDim));
     });
     scoreSubmitBox.addEventListener('submit', handleScoreSubmit);
-    scoreNameInput.addEventListener('input', () => {
-      const chars = Array.from(scoreNameInput.value || '');
-      if (chars.length > MAX_PLAYER_NAME_LEN) {
-        scoreNameInput.value = chars.slice(0, MAX_PLAYER_NAME_LEN).join('');
+    function sanitizeScoreNameField() {
+      const cleaned = (scoreNameInput.value || '')
+        .replace(/[^A-Za-z]/g, '')
+        .toUpperCase()
+        .slice(0, MAX_PLAYER_NAME_LEN);
+      if (scoreNameInput.value !== cleaned) {
+        scoreNameInput.value = cleaned;
       }
       updateNameCounter();
+    }
+    let isComposingName = false;
+    scoreNameInput.addEventListener('compositionstart', () => { isComposingName = true; });
+    scoreNameInput.addEventListener('compositionend', () => {
+      isComposingName = false;
+      sanitizeScoreNameField();
+    });
+    scoreNameInput.addEventListener('input', () => {
+      if (isComposingName) return;
+      sanitizeScoreNameField();
     });
     btnHelp.addEventListener('click', toggleHelp);
     btnLang.addEventListener('click', toggleLanguage);

@@ -160,8 +160,20 @@ async function handlePostScore(request, env) {
         {
           ok: false,
           reason: 'TOO_LONG',
-          messageJa: `名前は最大 ${MAX_NAME_LENGTH} 文字以内で入力してください。`,
-          messageEn: `Player name must be at most ${MAX_NAME_LENGTH} characters.`,
+          messageJa: `名前は半角アルファベット最大 ${MAX_NAME_LENGTH} 文字以内で入力してください。`,
+          messageEn: `Player name must be at most ${MAX_NAME_LENGTH} letters (A–Z).`,
+        },
+        400
+      );
+    }
+
+    if (nameCheck.reason === 'INVALID_CHARS') {
+      return jsonResponse(
+        {
+          ok: false,
+          reason: 'INVALID_CHARS',
+          messageJa: '名前は半角アルファベット（A〜Z）のみ入力できます。',
+          messageEn: 'Player name must contain English letters (A–Z) only.',
         },
         400
       );
@@ -171,8 +183,8 @@ async function handlePostScore(request, env) {
       {
         ok: false,
         reason: 'EMPTY',
-        messageJa: `プレイヤー名を入力してください（最大${MAX_NAME_LENGTH}文字）。`,
-        messageEn: `Please enter a player name (up to ${MAX_NAME_LENGTH} characters).`,
+        messageJa: `プレイヤー名を入力してください（英字最大${MAX_NAME_LENGTH}文字）。`,
+        messageEn: `Please enter a player name (up to ${MAX_NAME_LENGTH} letters A–Z).`,
       },
       400
     );
