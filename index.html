@@ -242,17 +242,17 @@
           <!-- Secondary Row: COMBO / BALLS (+Ball Save) / SYNC -->
           <div class="grid grid-cols-3 gap-1.5">
             <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] px-2 py-1"
-              data-tip="連続ヒット数と倍率：2.8秒以内に次の辺へ当てるとコンボが伸び、最大×8倍になります。"
-              data-tip-en="Combo & Multiplier: Hit another edge within 2.8s to chain combos up to ×8.">
+              data-tip="連続ヒット数と倍率：2.8秒以内に次の辺へ当てるとコンボが伸び、最大×4倍になります。"
+              data-tip-en="Combo & Multiplier: Hit another edge within 2.8s to chain combos up to ×4.">
               <div class="text-[10px] text-[var(--muted-foreground)] leading-tight">COMBO</div>
               <div id="hudCombo" class="font-mono text-xs font-semibold tabular-nums text-[var(--foreground)]">0 <span class="text-[11px] font-normal text-[var(--muted-foreground)]">×1</span></div>
             </div>
             <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] px-2 py-1"
-              data-tip="残りボール数：発射後8秒間は BALL SAVE で落下しても残機が減りません。"
-              data-tip-en="Balls Remaining: 8s Ball Saver protects your ball right after launch.">
+              data-tip="残りボール数：発射後5秒間は BALL SAVE で1球につき1回まで落下を救済します。"
+              data-tip-en="Balls Remaining: 5s Ball Saver rescues your ball up to once per ball after launch.">
               <div class="flex items-center justify-between text-[10px] text-[var(--muted-foreground)] leading-tight">
                 <span>BALLS</span>
-                <span id="hudBallSaveBadge" class="hidden font-mono font-semibold text-[10px]" style="color: #4ade80;">🛡 8s</span>
+                <span id="hudBallSaveBadge" class="hidden font-mono font-semibold text-[10px]" style="color: #4ade80;">🛡 5s</span>
               </div>
               <div id="hudBalls" class="font-mono text-xs font-semibold tabular-nums text-[var(--foreground)]">●●●</div>
             </div>
@@ -294,7 +294,7 @@
               </div>
 
               <p id="overlayDesc" class="text-[11px] leading-relaxed" style="color: #b4c2dc;" data-i18n="overlayTitleDesc">
-                辺に穴を開けて内部へ飛び込むと連続反射（×1.5）。発射後8秒はボールセーバー付き、SYNC 84%以上で共鳴ボーナス！
+                辺に穴を開けて内部へ飛び込むと連続反射（×1.5）。発射後5秒はボールセーバー付き（1球1回）、SYNC 84%以上で共鳴ボーナス！
               </p>
               <div id="overlayStats" class="hidden font-mono text-xs py-2 px-3 rounded-lg" style="background: rgba(255,255,255,0.06); color: #dce7ff;"></div>
 
@@ -1009,9 +1009,15 @@
     ];
 
     const BALL_R = 9;
-    const BALL_SAVE_DURATION = 8.0; // v1.1: 8-second Ball Saver after each launch
+    const BALL_SAVE_DURATION = 5.0; // v1.2: 5-second Ball Saver, max 1 rescue per ball
     const WAVE_CLEAR_RAW_THRESHOLD = 0.22; // Mapped to 0% displayed CUBE integrity
-    const HOLE_DIAMETER_PX = BALL_R * 4.8; // v1.1: generous satisfying hole carving
+    const HOLE_DIAMETER_PX = BALL_R * 4.8;
+    const DAMAGE_SCALE = 0.5;          // v1.2: global 0.5x carve scale (~2x effective CUBE HP)
+    const MAX_COMBO_MULT = 4;          // v1.2: cap COMBO score multiplier at ×4
+    const INTERIOR_MAX_DPS = 0.015;    // v1.2: max 1.5%/sec CUBE carve rate while inside cube
+    const WAVE_HP_GROWTH = 1.15;       // v1.2: +15% compound HP per WAVE
+    const SYNC_DAMAGE_BONUS = 0.25;    // v1.2: +25% damage on SYNC resonance burst
+    const INTERIOR_DIMINISH = [1.0, 1.0, 1.0, 1.0, 0.7, 0.5, 0.3]; // Hit 5+ diminishing returns
     const MAX_SPEED = 1160;
     const WALL_RESTITUTION = 0.8;
     const EDGE_COOLDOWN_SEC = 0.055; // 55ms brief cooldown to avoid double-hits on the cut rim
@@ -1168,45 +1174,7 @@
       return next.length === 0;
     }
 
-    // v1.1: Punch a generous hole at tHit along edge e, plus shatter-splash damage to adjacent vertex edges
-    // so 1 ball reliably carves 10–20%+ of a 4D Tesseract and Wave Clear feels brisk & rewarding!
-    function punchBallHole(edgeIdx, tHit, edgePixelLen) {
-      const dim = state.dimension;
-      const safeLen = Math.max(edgePixelLen, 28);
-      // Scale carving power with dimension edge count (2D:4e, 3D:12e, 4D:32e, 5D:80e)
-      const dimMult = dim === 5 ? 1.85 : (dim === 4 ? 1.45 : (dim === 3 ? 1.05 : 0.72));
-      const baseHalf = (HOLE_DIAMETER_PX * 0.5 * dimMult) / safeLen;
-      const halfT = clamp(baseHalf, dim >= 4 ? 0.34 : 0.18, 0.55);
-      const cutA = clamp(tHit - halfT, 0, 1);
-      const cutB = clamp(tHit + halfT, 0, 1);
-
-      const brokeEdge = carveIntervalFromEdge(edgeIdx, cutA, cutB);
-      let splashBreaks = 0;
-
-      // In 4D (32 edges) & 5D (80 edges), fracture energy ripples into adjacent edges sharing the nearest vertex
-      if (dim >= 4 && EDGES[edgeIdx]) {
-        const [ia, ib] = EDGES[edgeIdx];
-        const nearVert = tHit < 0.5 ? ia : ib;
-        const maxSplash = dim === 5 ? 4 : 2;
-        const splashWidth = dim === 5 ? 0.58 : 0.44;
-        for (let e = 0; e < EDGES.length && splashBreaks < maxSplash; e++) {
-          if (e === edgeIdx || edgeIntervals[e].length === 0) continue;
-          const [ea, eb] = EDGES[e];
-          if (ea === nearVert || eb === nearVert) {
-            const fromStart = ea === nearVert;
-            const sA = fromStart ? 0 : 1 - splashWidth;
-            const sB = fromStart ? splashWidth : 1;
-            carveIntervalFromEdge(e, sA, sB);
-            edgeGlows[e] = Math.max(edgeGlows[e], 0.65);
-            splashBreaks++;
-          }
-        }
-      }
-      return { cutA, cutB, brokeEdge, splashBreaks };
-    }
-
-    // Returns normalized 0.0..1.0 integrity where 0% triggers Wave Clear immediately
-    function getCubeIntegrity() {
+    function getRawEdgeFraction() {
       let total = 0;
       const n = EDGES.length;
       for (let e = 0; e < n; e++) {
@@ -1215,7 +1183,94 @@
           total += segs[i][1] - segs[i][0];
         }
       }
-      const raw = total / n;
+      return total / n;
+    }
+
+    // v1.2: Carve a ball-passable hole at tHit along edge e (with moderate splash) and return raw delta
+    function punchBallHole(edgeIdx, tHit, edgePixelLen) {
+      const dim = state.dimension;
+      const preRaw = getRawEdgeFraction();
+      const safeLen = Math.max(edgePixelLen, 28);
+      // Scale visual carving gently so wireframe longevity matches ~2x effective HP
+      const dimMult = dim === 5 ? 1.35 : (dim === 4 ? 1.05 : (dim === 3 ? 0.88 : 0.65));
+      const baseHalf = (HOLE_DIAMETER_PX * 0.5 * dimMult) / safeLen;
+      const halfT = clamp(baseHalf, dim >= 4 ? 0.22 : 0.14, 0.36);
+      const cutA = clamp(tHit - halfT, 0, 1);
+      const cutB = clamp(tHit + halfT, 0, 1);
+
+      const brokeEdge = carveIntervalFromEdge(edgeIdx, cutA, cutB);
+      let splashBreaks = 0;
+
+      // Moderate adjacent fracture ripple in 4D/5D
+      if (dim >= 4 && EDGES[edgeIdx]) {
+        const [ia, ib] = EDGES[edgeIdx];
+        const nearVert = tHit < 0.5 ? ia : ib;
+        const maxSplash = dim === 5 ? 2 : 1;
+        const splashWidth = dim === 5 ? 0.32 : 0.24;
+        for (let e = 0; e < EDGES.length && splashBreaks < maxSplash; e++) {
+          if (e === edgeIdx || edgeIntervals[e].length === 0) continue;
+          const [ea, eb] = EDGES[e];
+          if (ea === nearVert || eb === nearVert) {
+            const fromStart = ea === nearVert;
+            const sA = fromStart ? 0 : 1 - splashWidth;
+            const sB = fromStart ? splashWidth : 1;
+            carveIntervalFromEdge(e, sA, sB);
+            edgeGlows[e] = Math.max(edgeGlows[e], 0.55);
+            splashBreaks++;
+          }
+        }
+      }
+      const postRaw = getRawEdgeFraction();
+      const rawDelta = Math.max(0, preRaw - postRaw);
+      return { cutA, cutB, brokeEdge, splashBreaks, rawDelta, postRaw };
+    }
+
+    // v1.2: Apply CUBE integrity damage with DAMAGE_SCALE=0.5, interior diminishing returns,
+    // 1.5%/sec interior speed cap, SYNC +25% burst, and +15% compound WAVE HP scaling
+    function applyCubeDamage(cutInfo, inside, isSyncBurst) {
+      const rawDelta = cutInfo ? cutInfo.rawDelta : 0;
+      // Base displayed carve fraction from raw cut (with a small floor when chipping an intact segment)
+      const baseNormalized = Math.max(0.022, rawDelta / (1 - WAVE_CLEAR_RAW_THRESHOLD));
+
+      // 1. Global 0.5x carve scale (~2x effective HP)
+      let dmg = baseNormalized * DAMAGE_SCALE;
+
+      // 2. Interior chain diminishing returns: hits 1-4=100%, 5=70%, 6=50%, 7+=30%
+      if (inside) {
+        state.interiorHitCount++;
+        const idx = Math.min(state.interiorHitCount - 1, INTERIOR_DIMINISH.length - 1);
+        dmg *= INTERIOR_DIMINISH[idx];
+      }
+
+      // 4. SYNC resonance burst: +25% damage (CORE ×1.5 is score-only, NOT applied to damage)
+      if (isSyncBurst) {
+        dmg *= (1 + SYNC_DAMAGE_BONUS);
+      }
+
+      // 5. WAVE HP scaling: +15% compound HP per WAVE
+      const waveHpMult = Math.pow(WAVE_HP_GROWTH, Math.max(0, state.wave - 1));
+      dmg /= waveHpMult;
+
+      // 3. Interior dwell carve speed cap: max 1.5%/sec while inside cube (excess discarded)
+      if (inside) {
+        const maxBudget = Math.max(INTERIOR_MAX_DPS, state.interiorDwellSec * INTERIOR_MAX_DPS);
+        const remainingBudget = Math.max(0, maxBudget - state.interiorDamageApplied);
+        dmg = Math.min(dmg, remainingBudget);
+        state.interiorDamageApplied += dmg;
+      }
+
+      const prevInt = state.cubeIntegrity;
+      state.cubeIntegrity = clamp(state.cubeIntegrity - dmg, 0, 1);
+      // Safety: if wireframe is visually completely gone, finish the cube cleanly
+      if (cutInfo && cutInfo.postRaw <= 0.01) {
+        state.cubeIntegrity = 0;
+      }
+      return Math.max(0, prevInt - state.cubeIntegrity);
+    }
+
+    // Returns normalized 0.0..1.0 integrity where 0% triggers Wave Clear immediately
+    function getCubeIntegrity() {
+      const raw = getRawEdgeFraction();
       if (raw <= WAVE_CLEAR_RAW_THRESHOLD) return 0;
       return clamp((raw - WAVE_CLEAR_RAW_THRESHOLD) / (1 - WAVE_CLEAR_RAW_THRESHOLD), 0, 1);
     }
@@ -1774,13 +1829,18 @@
       theta2: 0.31,
       theta3: 0.22,
       syncLevel: 0,
+      syncEtaSec: 0,
       isSyncTime: false,
       syncApproaching: false,
       syncCuePlayed: false,
       resonanceCooldown: 0,
       resonanceFlash: 0,
       ballSaveTimer: 0,
+      ballSaveUsedThisBall: false,
       skillShotTimer: 0,
+      interiorHitCount: 0,
+      interiorDwellSec: 0,
+      interiorDamageApplied: 0,
 
       score: 0,
       bestScore: 0,
@@ -2817,6 +2877,9 @@
       edgeGlows.fill(0.85);
       state.cubeIntegrity = 1.0;
       state.reformTimer = 0;
+      state.interiorHitCount = 0;
+      state.interiorDwellSec = 0;
+      state.interiorDamageApplied = 0;
       const meta = DIM_META[state.dimension] || DIM_META[4];
       state.ripples.push({ x: MAIN_CX, y: HYPERCUBE_CY, r: 18, maxR: 220, alpha: 0.85, rgb: meta.rgb });
       if (announce) {
@@ -2865,6 +2928,30 @@
       const prevApproaching = state.syncApproaching;
       state.isSyncTime = state.syncLevel >= 0.84;
       state.syncApproaching = !state.isSyncTime && state.syncLevel >= 0.65;
+
+      // v1.2: Estimate seconds until next SYNC peak (>= 0.86) for readable countdown telegraph
+      if (state.isSyncTime) {
+        state.syncEtaSec = 0;
+      } else {
+        let eta = 4.5;
+        const w1 = preset.w1 * state.speedMult;
+        const w2 = dim >= 3 ? preset.w2 * state.speedMult : 0;
+        const w3 = is5D ? preset.w3 * state.speedMult : 0;
+        for (let step = 1; step <= 18; step++) {
+          const tAhead = step * 0.25;
+          const f1 = (Math.cos(2 * (state.theta1 + w1 * tAhead)) + 1) * 0.5;
+          const f2 = (Math.cos(2 * (state.theta2 + w2 * tAhead)) + 1) * 0.5;
+          let fRaw;
+          if (dim === 2) fRaw = f1;
+          else if (is5D) fRaw = f1 * 0.42 + f2 * 0.36 + ((Math.cos(2 * (state.theta3 + w3 * tAhead)) + 1) * 0.5) * 0.22;
+          else fRaw = f1 * 0.56 + f2 * 0.44;
+          if (Math.pow(fRaw, 1.15) >= 0.86) {
+            eta = tAhead;
+            break;
+          }
+        }
+        state.syncEtaSec = eta;
+      }
 
       // Play subtle rising harmonic telegraph chime when crossing into SYNC approaching zone
       if (state.started && !state.gameOver && state.syncApproaching && !prevApproaching && !state.syncCuePlayed && state.resonanceCooldown <= 0) {
@@ -3150,7 +3237,7 @@
       state.chargingLaunch = false;
       state.launchCharge = 0;
       state.zenRelaunchTimer = 0;
-      state.ballSaveTimer = (state.mode === 'arcade' && !state.mlMode) ? BALL_SAVE_DURATION : 0;
+      state.ballSaveTimer = (state.mode === 'arcade' && !state.mlMode && !state.ballSaveUsedThisBall) ? BALL_SAVE_DURATION : 0;
       state.skillShotTimer = 2.6;
       synth.triggerSoftPerc(180, 62, 0.14, 0.75);
     }
@@ -3176,7 +3263,11 @@
       state.reformTimer = 0;
       state.zenRelaunchTimer = 0;
       state.ballSaveTimer = 0;
+      state.ballSaveUsedThisBall = false;
       state.skillShotTimer = 0;
+      state.interiorHitCount = 0;
+      state.interiorDwellSec = 0;
+      state.interiorDamageApplied = 0;
       state.syncCuePlayed = false;
       state.ripples = [];
       state.flashes = [];
@@ -3693,6 +3784,15 @@
       b.insideCube = b.inPlay && isPointInConvexHull(b.x, b.y, cubeHull);
       const depthActive = b.insideCube && state.dimension >= 3;
 
+      // v1.2: Track continuous interior dwell time (reset diminishing & speed cap on exit)
+      if (b.insideCube) {
+        state.interiorDwellSec += dt;
+      } else if (wasInsideCube) {
+        state.interiorHitCount = 0;
+        state.interiorDwellSec = 0;
+        state.interiorDamageApplied = 0;
+      }
+
       // On entering the cube (3D/4D/5D), impart an initial depth velocity from entry momentum & cube rotation
       if (depthActive && !wasInsideCube) {
         const relX = (b.x - MAIN_CX) / 140;
@@ -4048,26 +4148,30 @@
                   }
                 }
 
-                // Punch a generous hole at tGlobal along edge e (with shatter splash in 4D/5D)!
+                // Carve visual hole & apply v1.2 balanced CUBE damage (0.5x scale, interior diminish & 1.5%/s cap, WAVE HP)
                 const cutInfo = punchBallHole(e, tGlobal, edgeLen);
+                const isSyncBurst = state.isSyncTime && state.resonanceCooldown <= 0;
+                const appliedDmg = applyCubeDamage(cutInfo, inside, isSyncBurst);
                 edgeCooldowns[e] = EDGE_COOLDOWN_SEC;
                 edgeGlows[e] = 1.0;
                 state.holesPunched++;
-                state.cubeIntegrity = getCubeIntegrity();
                 b.lastHitW = wHit;
                 b.lastHitV = vHit;
-                handleEdgeHit(hit.cx, hit.cy, hit.nx, hit.ny, wHit, Math.max(hit.impactSpeed, 150), inside, vHit, cutInfo);
+                handleEdgeHit(hit.cx, hit.cy, hit.nx, hit.ny, wHit, Math.max(hit.impactSpeed, 150), inside, vHit, cutInfo, appliedDmg);
                 break; // Move to next edge after punching hole on this edge
               }
             }
           }
         }
 
-        // 7. Open Drain Below Lower Flippers (with v1.1 8-second Ball Saver rescue!)
+        // 7. Open Drain Below Lower Flippers (with v1.2 5-second Ball Saver, max 1 rescue per ball!)
         if (b.inPlay && b.y > LOGICAL_H + BALL_R + 14) {
           state.combo = 0;
           state.comboTimer = 0;
           b.insideCube = false;
+          state.interiorHitCount = 0;
+          state.interiorDwellSec = 0;
+          state.interiorDamageApplied = 0;
           if (state.mlMode) {
             synth.triggerSoftPerc(125, 42, 0.15, 0);
             mlAgent.onEpisodeEnd(state.score);
@@ -4082,9 +4186,10 @@
             b.inPlay = false;
             b.trail = [];
             state.zenRelaunchTimer = 0.55;
-          } else if (state.ballSaveTimer > 0) {
-            // v1.1 Ball Saver rescues the ball without losing a life!
+          } else if (state.ballSaveTimer > 0 && !state.ballSaveUsedThisBall) {
+            // v1.2 Ball Saver rescues the ball at most ONCE per ball (never resets on same ball)
             state.ballSaveTimer = 0;
+            state.ballSaveUsedThisBall = true;
             b.inPlay = false;
             b.trail = [];
             state.zenRelaunchTimer = 0.45;
@@ -4093,7 +4198,7 @@
             state.popups.push({
               x: MAIN_CX, y: FLIPPER_Y - 26,
               text: '🛡 BALL SAVED!',
-              sub: state.lang === 'en' ? 'AUTO RELAUNCH' : '残機セーブ・再発射！',
+              sub: state.lang === 'en' ? 'AUTO RELAUNCH (1/1 USED)' : '残機セーブ・再発射（救済1回済）',
               rgb: [74, 222, 128],
               alpha: 1.0,
               vy: -36
@@ -4101,6 +4206,7 @@
           } else {
             synth.triggerSoftPerc(125, 42, 0.15, 0);
             state.ballsLeft--;
+            state.ballSaveUsedThisBall = false;
             if (state.ballsLeft <= 0) {
               triggerGameOver();
             } else {
@@ -4170,13 +4276,13 @@
       }
     }
 
-    function handleEdgeHit(cx, cy, nx, ny, wHit, impactSpeed, inside, vHit = 0, cutInfo = null) {
+    function handleEdgeHit(cx, cy, nx, ny, wHit, impactSpeed, inside, vHit = 0, cutInfo = null, appliedDmg = 0) {
       const telemetry = synth.triggerEdgeHit(cx, cy, wHit, impactSpeed, vHit);
 
-      // Update combo & score (×1.5 bonus when reflecting inside the Hypercube core!)
+      // Update combo & score (×1.5 CORE bonus applies to score only; COMBO mult capped at ×4 in v1.2)
       state.combo++;
       state.comboTimer = 2.8;
-      const mult = Math.min(8, 1 + Math.floor((state.combo - 1) / 3));
+      const mult = Math.min(MAX_COMBO_MULT, 1 + Math.floor((state.combo - 1) / 3));
       const depthBase = wHit > 0.25 ? 160 : (wHit < -0.25 ? 80 : 110);
       const insideMult = inside ? 1.5 : 1.0;
       let points = Math.round(depthBase * mult * insideMult);
@@ -4191,7 +4297,7 @@
         tags.push(`SKILL SHOT +${skillBonus}`);
       }
 
-      // v1.1 Edge Break bonus when an edge shatters completely
+      // v1.1 Edge Break bonus when an edge shatters completely (score only, not damage)
       const brokeEdge = Boolean(cutInfo && cutInfo.brokeEdge);
       if (brokeEdge) {
         const breakBonus = 200;
@@ -4207,6 +4313,8 @@
       if (state.mlMode) {
         mlAgent.addReward(inside ? 3.4 : 2.0);
       }
+
+      const dmgPct = appliedDmg * 100;
 
       // Wave Clear once displayed Hypercube integrity reaches 0%
       if (state.cubeIntegrity <= 0 && state.reformTimer <= 0) {
@@ -4225,14 +4333,15 @@
           state.popups.push({
             x: MAIN_CX, y: HYPERCUBE_CY - 16,
             text: `WAVE CLEAR! +${clearBonus.toLocaleString()}`,
-            sub: `${meta.name} → WAVE ${state.wave}`,
+            sub: `${meta.name} → WAVE ${state.wave} (HP ×${Math.pow(WAVE_HP_GROWTH, state.wave - 1).toFixed(2)})`,
             rgb: [255, 214, 138],
             alpha: 1.0,
-            vy: -32
+            vy: -32,
+            scale: 1.18
           });
         }
       } else if (state.isSyncTime && state.resonanceCooldown <= 0) {
-        // Sync Time Resonance Bonus!
+        // Sync Time Resonance Bonus (+25% damage burst in v1.2)
         specialEvent = true;
         state.resonanceCooldown = 3.2;
         state.resonanceFlash = 1.0;
@@ -4246,11 +4355,12 @@
           state.ripples.push({ x: cx, y: cy, r: 8, maxR: 130, alpha: 0.95, rgb: [255, 158, 74] });
           state.popups.push({
             x: MAIN_CX, y: HYPERCUBE_CY - 20,
-            text: `⚡ RESONANCE! +${resBonus.toLocaleString()}`,
-            sub: meta.resSub,
+            text: `⚡ RESONANCE! -${dmgPct.toFixed(1)}% CUBE`,
+            sub: `+${resBonus.toLocaleString()} · ${meta.resSub}`,
             rgb: [255, 214, 138],
             alpha: 1.0,
-            vy: -36
+            vy: -36,
+            scale: 1.16
           });
         }
       }
@@ -4262,7 +4372,7 @@
       }
 
       if (!synth.suppressAudio) {
-        // Visual hit pulse, crisp shard burst, flash, and informative score breakdown popup
+        // Visual hit pulse, crisp shard burst, flash, and v1.2 aggregated '-X.X% CUBE' popup
         const rgb = brokeEdge ? [255, 216, 132] : wToRGB(wHit, vHit);
         spawnHoleSparks(cx, cy, nx, ny, rgb, brokeEdge ? 20 : 14);
         state.flashes.push({ x: cx, y: cy, r: brokeEdge ? 10 : 6, alpha: 1.0 });
@@ -4275,18 +4385,39 @@
         });
 
         if (!specialEvent) {
-          const subLabel = tags.length > 0
-            ? `${tags.join(' · ')} (${telemetry.noteName})`
-            : telemetry.noteName;
-          state.popups.push({
-            x: clamp(cx, 66, DIVIDER_X - 66),
-            y: cy - 10,
-            text: `+${points.toLocaleString()}`,
-            sub: subLabel,
-            rgb,
-            alpha: 1.0,
-            vy: -34
-          });
+          // Aggregate chained hits into a single larger popup instead of overlapping multiple popups
+          const existing = state.combo >= 2
+            ? state.popups.find(p => p.isChainAgg && p.alpha > 0.25)
+            : null;
+          if (existing) {
+            existing.totalPoints += points;
+            existing.totalDmgPct += dmgPct;
+            existing.hits += 1;
+            existing.x = clamp(existing.x * 0.65 + cx * 0.35, 86, DIVIDER_X - 86);
+            existing.y = clamp(Math.min(existing.y, cy - 12), 92, HYPERCUBE_CY + 135);
+            existing.text = `-${existing.totalDmgPct.toFixed(1)}% CUBE`;
+            existing.sub = `+${existing.totalPoints.toLocaleString()} · ${existing.hits} CHAIN (${telemetry.noteName})`;
+            existing.rgb = brokeEdge ? [255, 216, 132] : [125, 240, 224];
+            existing.alpha = 1.05;
+            existing.vy = -18;
+            existing.scale = Math.min(1.42, 1.08 + existing.hits * 0.055);
+          } else {
+            const subLabel = `+${points.toLocaleString()}${tags.length > 0 ? ' · ' + tags.join(' · ') : ''} (${telemetry.noteName})`;
+            state.popups.push({
+              x: clamp(cx, 78, DIVIDER_X - 78),
+              y: cy - 10,
+              text: `-${dmgPct.toFixed(1)}% CUBE`,
+              sub: subLabel,
+              rgb,
+              alpha: 0.98,
+              vy: -30,
+              scale: 1.04,
+              isChainAgg: true,
+              totalPoints: points,
+              totalDmgPct: dmgPct,
+              hits: 1
+            });
+          }
         }
       }
 
@@ -4499,10 +4630,15 @@
         ctx.textAlign = 'center';
         if (state.isSyncTime) {
           ctx.fillStyle = `rgba(255, 214, 138, ${(0.78 + pulse * 0.22).toFixed(2)})`;
-          ctx.fillText('⚡ SYNC READY! HIT NOW ⚡', MAIN_CX, HYPERCUBE_CY - 168);
+          ctx.fillText('⚡ SYNC READY! HIT NOW (+25% DMG) ⚡', MAIN_CX, HYPERCUBE_CY - 168);
         } else {
+          const rem90 = Math.max(0, 90 - Math.round(state.syncLevel * 100));
+          const etaStr = state.syncEtaSec.toFixed(1);
           ctx.fillStyle = `rgba(125, 240, 224, ${(0.45 + prog * 0.4).toFixed(2)})`;
-          ctx.fillText(`SYNC CHARGING ${Math.round(state.syncLevel * 100)}%`, MAIN_CX, HYPERCUBE_CY - 168);
+          const chargeText = state.lang === 'en'
+            ? `SYNC IN ~${etaStr}s (${rem90}% TO 90%)`
+            : `SYNC 予告: 90%まであと${rem90}% (約${etaStr}秒)`;
+          ctx.fillText(chargeText, MAIN_CX, HYPERCUBE_CY - 168);
         }
         ctx.restore();
       }
@@ -4901,13 +5037,16 @@
       ctx.save();
       ctx.textAlign = 'center';
       for (const p of state.popups) {
-        ctx.fillStyle = `rgba(${p.rgb[0]},${p.rgb[1]},${p.rgb[2]},${Math.max(0, p.alpha)})`;
-        ctx.font = '700 13px ui-monospace, SFMono-Regular, Menlo, monospace';
+        const sc = p.scale || 1.0;
+        const mainPx = Math.round(13 * sc);
+        const subPx = Math.round(10 * Math.min(1.18, sc));
+        ctx.fillStyle = `rgba(${p.rgb[0]},${p.rgb[1]},${p.rgb[2]},${Math.max(0, Math.min(1, p.alpha))})`;
+        ctx.font = `700 ${mainPx}px ui-monospace, SFMono-Regular, Menlo, monospace`;
         ctx.fillText(p.text, p.x, p.y);
         if (p.sub) {
-          ctx.fillStyle = `rgba(235, 244, 255, ${Math.max(0, p.alpha * 0.8)})`;
-          ctx.font = '500 10px ui-monospace, SFMono-Regular, Menlo, monospace';
-          ctx.fillText(p.sub, p.x, p.y + 13);
+          ctx.fillStyle = `rgba(235, 244, 255, ${Math.max(0, Math.min(1, p.alpha) * 0.84)})`;
+          ctx.font = `500 ${subPx}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+          ctx.fillText(p.sub, p.x, p.y + Math.round(13 * Math.min(1.25, sc)));
         }
       }
       ctx.restore();
@@ -5101,7 +5240,7 @@
         labelTimbre: '音色 (10種)',
         hudGoalShort: '0%でWAVEクリア',
         overlayGoalLine: '🎯 キューブを削って 0% にすると WAVE クリア！',
-        overlayTitleDesc: '辺に穴を開けて内部へ飛び込むと連続反射（×1.5）。発射後8秒はボールセーバー付き、SYNC 84%以上で共鳴ボーナス！',
+        overlayTitleDesc: '辺に穴を開けて内部へ飛び込むと連続反射（×1.5）。発射後5秒はボールセーバー付き（1球1回）、SYNC 84%以上で共鳴ボーナス！',
         overlayMoreModes: '他のモード・次元を選ぶ（2D〜5D / 自動AI / 機械学習）',
         btnStart: '▶ スタート（おすすめ：4D Arcade）',
         btnStartAuto: '🤖 自動プレイ',
@@ -5147,7 +5286,7 @@
         labelTimbre: 'Timbre (10)',
         hudGoalShort: '0% = WAVE CLEAR',
         overlayGoalLine: '🎯 Carve the Hypercube down to 0% to clear the WAVE!',
-        overlayTitleDesc: 'Carve holes to ricochet inside (×1.5). Includes 8s Ball Saver after launch, lower bumpers & readable SYNC bonuses!',
+        overlayTitleDesc: 'Carve holes to ricochet inside (×1.5 score). Includes 5s Ball Saver (1× per ball), lower bumpers & SYNC countdown!',
         overlayMoreModes: 'More Modes & Dimensions (2D–5D / Pro AI / DQN ML)',
         btnStart: '▶ Start (Recommended: 4D Arcade)',
         btnStartAuto: '🤖 Auto-Play',
@@ -5834,7 +5973,7 @@
 
     function updateLiveHUD() {
       elScore.textContent = state.score.toLocaleString();
-      const mult = Math.min(8, 1 + Math.floor(Math.max(0, state.combo - 1) / 3));
+      const mult = Math.min(MAX_COMBO_MULT, 1 + Math.floor(Math.max(0, state.combo - 1) / 3));
       elCombo.innerHTML = `${state.combo} <span class="text-[11px] font-normal text-[var(--muted-foreground)]">×${mult}</span>`;
       const cubePct = Math.round(state.cubeIntegrity * 100);
       elEdges.textContent = `${cubePct}%`;
@@ -5858,7 +5997,14 @@
         if (showSave) elBallSaveBadge.textContent = `🛡 ${Math.ceil(state.ballSaveTimer)}s`;
       }
       const syncPct = Math.round(state.syncLevel * 100);
-      elSyncPct.textContent = state.isSyncTime ? `⚡${syncPct}%` : `${syncPct}%`;
+      const rem90 = Math.max(0, 90 - syncPct);
+      if (state.isSyncTime) {
+        elSyncPct.textContent = `⚡${syncPct}%`;
+      } else if (state.syncApproaching && state.resonanceCooldown <= 0) {
+        elSyncPct.textContent = `${syncPct}% (~${state.syncEtaSec.toFixed(1)}s)`;
+      } else {
+        elSyncPct.textContent = `${syncPct}% (-${rem90}%)`;
+      }
       elSyncPct.style.color = state.isSyncTime ? '#ffbe76' : (state.syncApproaching ? '#5eead4' : '');
       elSyncBar.style.width = `${syncPct}%`;
       elSyncBar.style.background = state.isSyncTime
