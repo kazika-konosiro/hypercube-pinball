@@ -603,7 +603,7 @@
             data-tip-en="Scales all 4 flippers (0.70×–1.25×). Shorter = wider drain gap (Hard), Longer = easier saves (Easy).">
             <div class="flex items-center justify-between text-xs">
               <label for="flipperLenSlider" class="text-[var(--muted-foreground)]" data-i18n="labelFlipperLen">フリッパー長さ (難易度)</label>
-              <span id="flipperLenReadout" class="font-mono tabular-nums text-[var(--foreground)]">1.10× EASY</span>
+              <span id="flipperLenReadout" class="font-mono tabular-nums text-[var(--foreground)]">1.10× EASY · 得点×0.90</span>
             </div>
             <input id="flipperLenSlider" type="range" min="0.70" max="1.25" step="0.05" value="1.10" class="w-full cursor-pointer" />
             <div class="flex justify-between text-[11px] font-mono text-[var(--muted-foreground)] leading-none">
@@ -3441,6 +3441,16 @@
       return def.len * state.flipperScale;
     }
 
+    // Score multiplier by flipper length (difficulty):
+    // 0.70 HARD -> 1.60x | 0.85 HARD -> 1.30x | 1.00 NORMAL -> 1.00x | 1.10 EASY -> 0.90x | 1.25 EASY -> 0.75x
+    function getDifficultyScoreMult() {
+      const s = state.flipperScale;
+      if (s <= 1.0) {
+        return Math.round((1.0 + (1.0 - s) * 2.0) * 100) / 100;
+      }
+      return Math.round((1.0 - (s - 1.0) * 1.0) * 100) / 100;
+    }
+
     function setAITechnique(en, ja, duration = 1.35) {
       state.ai.technique = en;
       state.ai.techniqueJa = ja;
@@ -4148,7 +4158,8 @@
           b.vy = -Math.cos(angleRad) * launchSpd;
           state.holeCooldown = 0.42;
           state.runHits++;
-          state.score += CENTER_HOLE.points;
+          const holePts = Math.round(CENTER_HOLE.points * getDifficultyScoreMult());
+          state.score += holePts;
           if (state.score > state.bestScore) {
             state.bestScore = state.score;
             try { localStorage.setItem('hypercube_pinball_best', String(state.bestScore)); } catch (_) {}
@@ -4161,7 +4172,7 @@
             state.popups.push({
               x: CENTER_HOLE.x,
               y: CENTER_HOLE.y - CENTER_HOLE.r - 12,
-              text: `🚀 LAUNCH! +${CENTER_HOLE.points}`,
+              text: `🚀 LAUNCH! +${holePts}`,
               sub: 'CENTER HOLE',
               rgb: [255, 210, 120],
               alpha: 1.0,
@@ -4342,7 +4353,8 @@
                 bp.cooldown = 0.09;
                 bp.glow = 1.0;
                 state.runHits++;
-                state.score += bp.points;
+                const bpPts = Math.round(bp.points * getDifficultyScoreMult());
+                state.score += bpPts;
                 if (state.score > state.bestScore) {
                   state.bestScore = state.score;
                   try { localStorage.setItem('hypercube_pinball_best', String(state.bestScore)); } catch (_) {}
@@ -4355,7 +4367,7 @@
                   state.popups.push({
                     x: clamp(bp.x, 54, DIVIDER_X - 54),
                     y: bp.y - bp.r - 6,
-                    text: `+${bp.points}`,
+                    text: `+${bpPts}`,
                     sub: 'BUMPER',
                     rgb: bp.rgb,
                     alpha: 0.95,
@@ -4394,7 +4406,7 @@
               sl.cooldown = 0.11;
               sl.glow = 1.0;
               b.vy = Math.min(b.vy, -320);
-              const pts = 75;
+              const pts = Math.round(75 * getDifficultyScoreMult());
               state.runHits++;
               state.score += pts;
               if (state.score > state.bestScore) {
@@ -4699,16 +4711,17 @@
       if (state.combo > state.runMaxCombo) state.runMaxCombo = state.combo;
       state.comboTimer = 2.8;
       const mult = Math.min(MAX_COMBO_MULT, 1 + Math.floor((state.combo - 1) / 3));
+      const diffMult = getDifficultyScoreMult();
       const depthBase = wHit > 0.25 ? 160 : (wHit < -0.25 ? 80 : 110);
       const insideMult = inside ? 1.5 : 1.0;
-      let points = Math.round(depthBase * mult * insideMult);
+      let points = Math.round(depthBase * mult * insideMult * diffMult);
       let specialEvent = false;
       const tags = [];
 
       // v1.1 Skill Shot bonus on first cube hit right after launch
       if (state.skillShotTimer > 0) {
         state.skillShotTimer = 0;
-        const skillBonus = 400;
+        const skillBonus = Math.round(400 * diffMult);
         points += skillBonus;
         tags.push(`SKILL SHOT +${skillBonus}`);
       }
@@ -4716,7 +4729,7 @@
       // v1.1 Edge Break bonus when an edge shatters completely (score only, not damage)
       const brokeEdge = Boolean(cutInfo && cutInfo.brokeEdge);
       if (brokeEdge) {
-        const breakBonus = 200;
+        const breakBonus = Math.round(200 * diffMult);
         points += breakBonus;
         tags.push('EDGE BREAK');
       }
@@ -4735,7 +4748,7 @@
       // Wave Clear once displayed Hypercube integrity reaches 0%
       if (state.cubeIntegrity <= 0 && state.reformTimer <= 0) {
         specialEvent = true;
-        const clearBonus = 2500 * state.wave;
+        const clearBonus = Math.round(2500 * state.wave * diffMult);
         points += clearBonus;
         state.wave++;
         state.reformTimer = 0.95;
@@ -4765,7 +4778,7 @@
         specialEvent = true;
         state.resonanceCooldown = 3.2;
         state.resonanceFlash = 1.0;
-        const resBonus = 1000 * mult;
+        const resBonus = Math.round(1000 * mult * diffMult);
         points += resBonus;
         if (state.mlMode) mlAgent.addReward(6.0);
         synth.triggerResonanceCadence();
@@ -7235,11 +7248,18 @@
       speedReadout.textContent = `${state.speedMult.toFixed(1)}×`;
     });
 
+    function updateFlipperLenReadout() {
+      const diffLabel = state.flipperScale <= 0.85 ? 'HARD' : (state.flipperScale >= 1.10 ? 'EASY' : 'NORMAL');
+      const scoreMult = getDifficultyScoreMult().toFixed(2);
+      const ptsPrefix = state.lang === 'en' ? 'PTS' : '得点';
+      flipperLenReadout.textContent = `${state.flipperScale.toFixed(2)}× ${diffLabel} · ${ptsPrefix}×${scoreMult}`;
+    }
+
     flipperLenSlider.addEventListener('input', () => {
       state.flipperScale = clamp(parseFloat(flipperLenSlider.value), 0.70, 1.25);
-      const diffLabel = state.flipperScale <= 0.85 ? 'HARD' : (state.flipperScale >= 1.10 ? 'EASY' : 'NORMAL');
-      flipperLenReadout.textContent = `${state.flipperScale.toFixed(2)}× ${diffLabel}`;
+      updateFlipperLenReadout();
     });
+    updateFlipperLenReadout();
 
     volumeSlider.addEventListener('input', () => {
       const v = parseInt(volumeSlider.value, 10);
