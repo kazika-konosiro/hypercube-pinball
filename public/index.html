@@ -1897,6 +1897,10 @@
       usedAssistThisRun: false,
       scoreSubmitted: false,
       scoreDisqualified: false,
+      sessionToken: '',
+      runHits: 0,
+      runMaxCombo: 0,
+      runStartMs: 0,
       rankDimension: 'all',
       lastSubmittedScoreId: null,
       combo: 0,
@@ -3321,6 +3325,10 @@
       state.usedAssistThisRun = state.autoPlay || state.mlMode;
       state.scoreSubmitted = false;
       state.scoreDisqualified = false;
+      state.sessionToken = '';
+      state.runHits = 0;
+      state.runMaxCombo = 0;
+      state.runStartMs = Date.now();
       state.combo = 0;
       state.comboTimer = 0;
       state.ballsLeft = 3;
@@ -3361,6 +3369,26 @@
       hideOverlay();
       resetBallToPlunger(mode === 'zen' || state.mlMode);
       syncUI();
+      requestGameSession();
+    }
+
+    async function requestGameSession() {
+      if (window.location.protocol === 'file:') return;
+      try {
+        const res = await fetch('/api/session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            mode: state.mode,
+            dimension: state.dimension,
+          }),
+        });
+        if (!res.ok) return;
+        const data = await res.json().catch(() => null);
+        if (data && data.ok && typeof data.sessionToken === 'string') {
+          state.sessionToken = data.sessionToken;
+        }
+      } catch (_) {}
     }
 
     function triggerGameOver() {
@@ -3876,6 +3904,7 @@
           b.vx = Math.sin(angleRad) * launchSpd;
           b.vy = -Math.cos(angleRad) * launchSpd;
           state.holeCooldown = 0.42;
+          state.runHits++;
           state.score += CENTER_HOLE.points;
           if (state.score > state.bestScore) {
             state.bestScore = state.score;
@@ -4069,6 +4098,7 @@
               if (bp.cooldown <= 0) {
                 bp.cooldown = 0.09;
                 bp.glow = 1.0;
+                state.runHits++;
                 state.score += bp.points;
                 if (state.score > state.bestScore) {
                   state.bestScore = state.score;
@@ -4122,6 +4152,7 @@
               sl.glow = 1.0;
               b.vy = Math.min(b.vy, -320);
               const pts = 75;
+              state.runHits++;
               state.score += pts;
               if (state.score > state.bestScore) {
                 state.bestScore = state.score;
@@ -4421,6 +4452,8 @@
 
       // Update combo & score (×1.5 CORE bonus applies to score only; COMBO mult capped at ×4 in v1.2)
       state.combo++;
+      state.runHits++;
+      if (state.combo > state.runMaxCombo) state.runMaxCombo = state.combo;
       state.comboTimer = 2.8;
       const mult = Math.min(MAX_COMBO_MULT, 1 + Math.floor((state.combo - 1) / 3));
       const depthBase = wHit > 0.25 ? 160 : (wHit < -0.25 ? 80 : 110);
@@ -5815,6 +5848,13 @@
             wave: state.wave,
             dimension: state.dimension,
             playType: state.usedAssistThisRun ? 'ai' : 'manual',
+            sessionToken: state.sessionToken,
+            telemetry: {
+              hits: state.runHits,
+              maxCombo: state.runMaxCombo,
+              holesPunched: state.holesPunched,
+              durationMs: Math.max(0, Date.now() - (state.runStartMs || Date.now())),
+            },
           }),
         });
         const data = await res.json().catch(() => ({}));
