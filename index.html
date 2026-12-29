@@ -763,6 +763,39 @@
               </button>
             </div>
           </div>
+
+          <!-- Pre-trained Pinball Learning Sets & CUDA JSON Weight I/O -->
+          <div class="pt-1.5 mt-1 border-t border-[var(--border)] space-y-1.5">
+            <div class="flex items-center gap-1"
+              data-tip="事前学習済みモデル（OpenSourceピンボールRL知見に基づく3種プリセット）を読み込みます。"
+              data-tip-en="Load pre-trained 12→24→16→8 pinball policy presets inspired by open-source pinball RL.">
+              <select id="mlPresetSelect" aria-label="ML Model Preset"
+                class="flex-1 min-w-0 px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-[11px] truncate cursor-pointer">
+                <option value="pro_dqfd">🎯 Pro DQfD (バランス型)</option>
+                <option value="konidaris_skill">⚡ Skill-Chaining (攻撃・内部突入型)</option>
+                <option value="defensive_saver">🛡️ Defensive Saver (堅実・落下防止型)</option>
+              </select>
+              <button id="btnMLLoadPreset" type="button"
+                class="px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] font-medium text-[var(--foreground)] whitespace-nowrap"
+                data-i18n="btnMLLoadPreset">適用</button>
+            </div>
+            <div class="flex items-center justify-between gap-1">
+              <div class="flex items-center gap-1">
+                <button id="btnMLImport" type="button"
+                  class="px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] font-medium text-[var(--foreground)]"
+                  data-tip="PyTorch CUDAスクリプト（RTX 4060 Ti等）で学習・出力したJSON重みを読み込みます。"
+                  data-tip-en="Import JSON weights trained locally with PyTorch CUDA (scripts/train_dqn_cuda.py)."
+                  data-i18n="btnMLImport">📥 CUDA/JSON読込</button>
+                <button id="btnMLExport" type="button"
+                  class="px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                  data-tip="現在のDQN+MLP重み（848パラメータ）をJSONファイルとして書き出します。"
+                  data-tip-en="Export current DQN+MLP weights (848 params) as JSON for backup or CUDA fine-tuning."
+                  data-i18n="btnMLExport">📤 書出</button>
+                <input id="mlImportFile" type="file" accept=".json,application/json" class="hidden" />
+              </div>
+              <span id="mlModelStatus" class="text-[10px] font-mono text-[var(--muted-foreground)] truncate max-w-[115px]">Cookie</span>
+            </div>
+          </div>
         </div>
 
       </aside>
@@ -2835,6 +2868,66 @@
             this.savedMLActive = Boolean(data.mlMode);
           }
         } catch (_) {}
+      }
+
+      exportJSON(name = 'Hypercube Browser DQN') {
+        const w = this._cloneNet(this.onlineNet);
+        const r4 = (arr) => Array.from(arr, (v) => Math.round(v * 10000) / 10000);
+        return {
+          version: 'hc_dqn_v2',
+          alg: 'dqn_mlp',
+          architecture: [this.IN, this.H1, this.H2, this.OUT],
+          activation: 'leaky_relu_0.05',
+          name,
+          episode: this.episode,
+          bestEpScore: this.bestEpScore,
+          exportedAt: new Date().toISOString(),
+          weights: {
+            W1: w.W1.map(r4),
+            b1: r4(w.b1),
+            W2: w.W2.map(r4),
+            b2: r4(w.b2),
+            W3: w.W3.map(r4),
+            b3: r4(w.b3),
+          }
+        };
+      }
+
+      importJSON(data) {
+        const w = data && data.weights ? data.weights : data;
+        const validMat = (m, rows, cols) =>
+          Array.isArray(m) && m.length === rows &&
+          m.every((r) => Array.isArray(r) && r.length === cols && r.every((v) => typeof v === 'number' && Number.isFinite(v)));
+        const validVec = (v, len) =>
+          Array.isArray(v) && v.length === len && v.every((n) => typeof n === 'number' && Number.isFinite(n));
+
+        if (
+          !w ||
+          !validMat(w.W1, this.H1, this.IN) || !validVec(w.b1, this.H1) ||
+          !validMat(w.W2, this.H2, this.H1) || !validVec(w.b2, this.H2) ||
+          !validMat(w.W3, this.OUT, this.H2) || !validVec(w.b3, this.OUT)
+        ) {
+          throw new Error('Invalid weight shape (expected 12->24->16->8)');
+        }
+
+        this._applyWeights(w, 1.0, 0);
+        this.bestWeights = this._cloneNet(this.onlineNet);
+        if (data && Number.isFinite(Number(data.episode))) {
+          this.episode = Math.max(1, Math.round(Number(data.episode)));
+        }
+        if (data && Number.isFinite(Number(data.bestEpScore))) {
+          this.bestEpScore = Math.max(0, Math.round(Number(data.bestEpScore)));
+        }
+        this.replay = [];
+        this.replayIdx = 0;
+        this.poorStreak = 0;
+        this.clearTraces();
+        this.save();
+        return {
+          name: (data && typeof data.name === 'string' && data.name.trim()) ? data.name.trim() : 'Imported DQN',
+          episode: this.episode,
+          bestEpScore: this.bestEpScore
+        };
       }
 
       drawViz(vizCanvas) {
@@ -5607,6 +5700,12 @@
     const elMLAvgScore = document.getElementById('mlAvgScore');
     const btnMLImitate = document.getElementById('btnMLImitate');
     const btnMLReset = document.getElementById('btnMLReset');
+    const mlPresetSelect = document.getElementById('mlPresetSelect');
+    const btnMLLoadPreset = document.getElementById('btnMLLoadPreset');
+    const btnMLImport = document.getElementById('btnMLImport');
+    const btnMLExport = document.getElementById('btnMLExport');
+    const mlImportFile = document.getElementById('mlImportFile');
+    const mlModelStatus = document.getElementById('mlModelStatus');
 
     const elDimPanelTitle = document.getElementById('dimPanelTitle');
     const elDepthLabel = document.getElementById('depthLabel');
@@ -5712,6 +5811,9 @@
         btnRestart: 'リスタート',
         mlCookieSaved: '🍪保存',
         btnMLReset: '↺ 初期化',
+        btnMLLoadPreset: '適用',
+        btnMLImport: '📥 CUDA/JSON読込',
+        btnMLExport: '📤 書出',
         helpTitle: 'Hypercube Pinball ヘルプ & 設定ガイド',
         helpSub: '各設定項目にマウスカーソルを合わせるだけでも簡単な説明が表示されます。',
         helpClose: '✕ 閉じる'
@@ -5759,6 +5861,9 @@
         btnRestart: 'Restart',
         mlCookieSaved: '🍪Saved',
         btnMLReset: '↺ Reset',
+        btnMLLoadPreset: 'Load',
+        btnMLImport: '📥 Import JSON',
+        btnMLExport: '📤 Export',
         helpTitle: 'Hypercube Pinball Help & Settings Guide',
         helpSub: 'Hover over any setting or button at any time for a quick inline tooltip.',
         helpClose: '✕ Close'
@@ -6832,8 +6937,76 @@
         reformHypercube(false);
         resetBallToPlunger(false);
       }
+      if (mlModelStatus) mlModelStatus.textContent = 'Reset';
       syncUI();
     });
+
+    if (btnMLLoadPreset && mlPresetSelect) {
+      btnMLLoadPreset.addEventListener('click', async () => {
+        const presetId = mlPresetSelect.value;
+        if (!presetId) return;
+        const origLabel = btnMLLoadPreset.textContent;
+        btnMLLoadPreset.disabled = true;
+        btnMLLoadPreset.textContent = '...';
+        try {
+          const res = await fetch(`/models/${encodeURIComponent(presetId)}.json`, { cache: 'no-cache' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const info = mlAgent.importJSON(data);
+          if (mlModelStatus) mlModelStatus.textContent = `✓ ${presetId}`;
+          addFloatingPopup(MAIN_CX, 320, `🧠 ${info.name.slice(0, 26)}`, '#5eead4');
+          syncUI();
+        } catch (err) {
+          if (mlModelStatus) mlModelStatus.textContent = 'Load Err';
+          console.warn('Failed to load ML preset:', err);
+        } finally {
+          btnMLLoadPreset.disabled = false;
+          btnMLLoadPreset.textContent = origLabel;
+        }
+      });
+    }
+
+    if (btnMLImport && mlImportFile) {
+      btnMLImport.addEventListener('click', () => {
+        mlImportFile.value = '';
+        mlImportFile.click();
+      });
+      mlImportFile.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const data = JSON.parse(text);
+          const info = mlAgent.importJSON(data);
+          if (mlModelStatus) mlModelStatus.textContent = `✓ ${file.name.slice(0, 14)}`;
+          addFloatingPopup(MAIN_CX, 320, `📥 ${info.name.slice(0, 24)}`, '#5eead4');
+          syncUI();
+        } catch (err) {
+          if (mlModelStatus) mlModelStatus.textContent = 'Invalid JSON';
+          alert(
+            state.lang === 'en'
+              ? `Failed to import DQN weights JSON: ${err.message}`
+              : `DQN重みJSONの読み込みに失敗しました: ${err.message}`
+          );
+        }
+      });
+    }
+
+    if (btnMLExport) {
+      btnMLExport.addEventListener('click', () => {
+        const payload = mlAgent.exportJSON(`Hypercube DQN EP#${mlAgent.episode}`);
+        const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `hypercube_dqn_ep${mlAgent.episode}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        if (mlModelStatus) mlModelStatus.textContent = '📤 Exported';
+      });
+    }
 
     btnModeArcade.addEventListener('click', () => {
       if (state.mode !== 'arcade' || state.gameOver) startNewGame('arcade', state.autoPlay, state.mlMode);

@@ -1,0 +1,7 @@
+# PyTorch CUDA 12.x requirements for NVIDIA RTX 4060 Ti (8GB)
+# Install PyTorch with CUDA 12.4 support first:
+#   pip install torch --index-url https://download.pytorch.org/whl/cu124
+# Then install numpy:
+#   pip install -r scripts/requirements-cuda.txt
+torch>=2.2.0
+numpy>=1.26.0

@@ -39,3 +39,37 @@ npm run db:migrate:local
 npm run dev
 # ブラウザで http://localhost:8787/ を開く
 ```
+
+## PyTorch (CUDA) によるローカル GPU 学習 & プリセットモデル
+
+ブラウザ上の `🧠 DQN + MLP Lab` と完全同一アーキテクチャ（`12 → 24 → 16 → 8` / `LeakyReLU(0.05)` / 848パラメータ）を、ローカルの NVIDIA GPU（例: **RTX 4060 Ti 8GB**）で高速に並列学習し、JSON 重みとしてブラウザに読み込めます。
+
+### 1. CUDA 環境セットアップ & 学習実行
+
+```bash
+# PyTorch (CUDA 12.4) をインストール
+pip install torch --index-url https://download.pytorch.org/whl/cu124
+pip install -r scripts/requirements-cuda.txt
+
+# 512並列環境で Double DQN + DQfD を GPU 学習し、ブラウザ用 JSON を出力
+python scripts/train_dqn_cuda.py \
+  --device cuda \
+  --preset balanced \
+  --steps 250000 \
+  --out hypercube_cuda_dqn.json
+```
+
+- `--preset`: `balanced`（バランス型） / `aggressive`（攻撃・内部突入型） / `defensive`（落下防止型）
+- `--import-weights <file.json>`: ブラウザから書き出した JSON 重みを引き継いで CUDA で追加学習できます。
+- 出力された `.json` は、ブラウザの `🧠 ML` モード → `🧠 DQN + MLP Lab` の **`📥 CUDA/JSON読込`** ボタンから即座に適用できます。
+
+### 2. 事前学習済みプリセットモデル（`public/models/`）
+
+`🧠 DQN + MLP Lab` のプルダウンから、以下の事前学習済みモデルをワンクリックで切り替えられます。
+
+- `pro_dqfd.json`: **Pro DQfD (バランス型)** — クレードル・狙い撃ちのバランス重視
+- `konidaris_skill.json`: **Skill-Chaining (攻撃・内部突入型)** — Konidaris & Barto の *Pinball Domain* におけるスキル連鎖の知見に着想を得た積極的コア突入ポリシー
+- `defensive_saver.json`: **Defensive Saver (堅実・落下防止型)** — 空振り抑制とドレイン防衛重視
+
+> **Note（既存のオープンソースピンボール学習セットについて）**: 公開されているピンボール RL プロジェクト（[luizth/pinball-env](https://github.com/luizth/pinball-env) / [pfnet/pfrl](https://github.com/pfnet/pfrl) の Atari VideoPinball / [Azure/3DPinballAI](https://github.com/Azure/3DPinballAI) 等）は入力が 84×84 画像や 2D 質点座標であり、本ゲームの 12 次元特徴量・4 フリッパー（8 離散行動）MLP にそのまま重み転用できないため、本ゲーム専用の特徴量・行動空間に合わせて事前学習した 3 種のプリセットを同梱しています。
+
