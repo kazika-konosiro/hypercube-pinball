@@ -398,8 +398,22 @@
           </div>
         </div>
 
+        <!-- Always-Visible In-Play Instrument Icon Bar (switch timbres mid-game on PC & mobile) -->
+        <div id="quickTimbreBar" class="w-full max-w-[420px] mt-1.5 flex items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--card)] p-1" role="group" aria-label="Instrument Timbre Icons">
+          <button type="button" data-timbre="piano" aria-label="Piano" class="timbre-btn seg-btn flex-1 h-8 rounded-lg border border-transparent flex items-center justify-center text-base leading-none cursor-pointer" data-tip="🎹 ピアノ" data-tip-en="🎹 Piano">🎹</button>
+          <button type="button" data-timbre="guitar" aria-label="Guitar" class="timbre-btn seg-btn flex-1 h-8 rounded-lg border border-transparent flex items-center justify-center text-base leading-none cursor-pointer" data-tip="🎸 ギター" data-tip-en="🎸 Guitar">🎸</button>
+          <button type="button" data-timbre="whistle" aria-label="Tin Whistle" class="timbre-btn seg-btn flex-1 h-8 rounded-lg border border-transparent flex items-center justify-center text-base leading-none cursor-pointer" data-tip="🪈 ティンホイッスル" data-tip-en="🪈 Tin Whistle">🪈</button>
+          <button type="button" data-timbre="koto" aria-label="Koto" class="timbre-btn seg-btn flex-1 h-8 rounded-lg border border-transparent flex items-center justify-center text-base leading-none cursor-pointer" data-tip="🪕 箏" data-tip-en="🪕 Koto">🪕</button>
+          <button type="button" data-timbre="shoegaze" aria-label="Shoegaze" class="timbre-btn seg-btn flex-1 h-8 rounded-lg border border-transparent flex items-center justify-center text-base leading-none cursor-pointer" data-tip="🌌 シューゲイザー" data-tip-en="🌌 Shoegaze">🌌</button>
+          <button type="button" data-timbre="fm_synth" aria-label="FM Synth" class="timbre-btn seg-btn flex-1 h-8 rounded-lg border border-transparent flex items-center justify-center text-base leading-none cursor-pointer" data-tip="✨ FMシンセ" data-tip-en="✨ FM Synth">✨</button>
+          <button type="button" data-timbre="marimba" aria-label="Marimba" class="timbre-btn seg-btn flex-1 h-8 rounded-lg border border-transparent flex items-center justify-center text-base leading-none cursor-pointer" data-tip="🥁 マリンバ" data-tip-en="🥁 Marimba">🥁</button>
+          <button type="button" data-timbre="glass" aria-label="Glass Harp" class="timbre-btn seg-btn flex-1 h-8 rounded-lg border border-transparent flex items-center justify-center text-base leading-none cursor-pointer" data-tip="🥂 グラスハープ" data-tip-en="🥂 Glass Harp">🥂</button>
+          <button type="button" data-timbre="chiptune" aria-label="Chiptune" class="timbre-btn seg-btn flex-1 h-8 rounded-lg border border-transparent flex items-center justify-center text-base leading-none cursor-pointer" data-tip="👾 チップチューン" data-tip-en="👾 Chiptune">👾</button>
+          <button type="button" data-timbre="analog" aria-label="Analog Lead" class="timbre-btn seg-btn flex-1 h-8 rounded-lg border border-transparent flex items-center justify-center text-base leading-none cursor-pointer" data-tip="🎛 アナログリード" data-tip-en="🎛 Analog Lead">🎛</button>
+        </div>
+
         <!-- Tactile Control Strip (Auto-hidden on touch-capable devices) -->
-        <div id="tactileControlStrip" class="w-full max-w-[420px] grid grid-cols-[1fr_auto_1fr] gap-2 mt-2">
+        <div id="tactileControlStrip" class="w-full max-w-[420px] grid grid-cols-[1fr_auto_1fr] gap-2 mt-1.5">
           <button id="btnFlipLeft" type="button"
             class="flipper-btn py-2.5 px-3 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs sm:text-sm font-semibold text-[var(--foreground)] flex items-center justify-center gap-1.5"
             data-tip="左の下段＋中段フリッパーを同時に動かします（キー：A / ← / Z）。"
@@ -755,6 +769,16 @@
         </div>
       </aside>
     </main>
+
+    <!-- Compact License & Credits Footer -->
+    <footer class="mt-2 pt-2 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-[10px] text-[var(--muted-foreground)]">
+      <span>
+        Libraries: <strong class="text-[var(--foreground)]">Tailwind CSS</strong> (MIT) · <strong class="text-[var(--foreground)]">Cloudflare Workers / D1</strong> (Apache-2.0 / MIT) · Fonts: OS System Fonts (No external webfonts) · Audio: Web Audio API Procedural Synth (Original / No external SFX)
+      </span>
+      <button id="btnOpenLicenses" type="button" class="underline hover:text-[var(--foreground)] cursor-pointer shrink-0">
+        📜 Licenses / ライセンス詳細
+      </button>
+    </footer>
   </div>
 
   <!-- Cloud High Score Ranking Modal (Top 20) -->
@@ -860,6 +884,15 @@
             <li><strong class="text-[var(--foreground)]">加速 &amp; 模倣 &amp; Cookie保存</strong>：<code class="font-mono">4× / 16×</code> で高速訓練、<code class="font-mono">🎓 模倣</code> でプロAIから DQfD マージン学習。重み・エピソード・設定は <strong class="text-[var(--foreground)]">Cookie に自動保存</strong>され、次回アクセス時も途中から再開できます。</li>
           </ul>
         </section>
+
+        <section id="helpLicenseJa" class="sm:col-span-2 rounded-xl border border-[var(--border)] p-3 space-y-1.5">
+          <h3 class="font-semibold text-[var(--foreground)]">5. ライセンス・クレジット（ライブラリ・フォント・効果音）</h3>
+          <ul class="space-y-1 list-disc pl-4">
+            <li><strong class="text-[var(--foreground)]">ライブラリ</strong>：<code class="font-mono text-[var(--foreground)]">Tailwind CSS</code>（© Tailwind Labs, Inc. / <strong class="text-[var(--foreground)]">MIT License</strong>）、<code class="font-mono text-[var(--foreground)]">Cloudflare Workers / D1 / Wrangler</code>（© Cloudflare, Inc. / <strong class="text-[var(--foreground)]">Apache-2.0 / MIT License</strong>）。ゲーム物理・2D〜5D透視投影・Double DQN+MLP は外部ライブラリ不使用（Vanilla JS + HTML5 Canvas 2D 独自実装）。</li>
+            <li><strong class="text-[var(--foreground)]">フォント</strong>：外部 Web フォントは使用していません。ご利用端末の OS 標準システムフォント（<code class="font-mono">system-ui</code> / <code class="font-mono">ui-monospace</code> / <code class="font-mono">SFMono-Regular</code> / <code class="font-mono">Menlo</code>）および OS 標準絵文字フォントを使用しています。</li>
+            <li><strong class="text-[var(--foreground)]">効果音・楽器音</strong>：外部音源ファイル（MP3/WAV等）は一切使用していません。10種の楽器音・打音・共鳴和音はすべてブラウザ標準の <strong class="text-[var(--foreground)]">Web Audio API</strong> によるリアルタイム独自合成（プロシージャル音源・外部ライセンス不要）です。</li>
+          </ul>
+        </section>
       </div>
 
       <!-- English Help Body -->
@@ -898,6 +931,15 @@
             <li><strong class="text-[var(--foreground)]">🤖 Auto (Pro Pinball AI)</strong>: Uses real pinball mastery techniques—Cradle &amp; Aim, Drop/Live Catch, Dead Bounce, Ski Pass, Stage Flipping, and Slap Save.</li>
             <li><strong class="text-[var(--foreground)]">🧠 ML (DQN + MLP)</strong>: A 12→24→16→8 2-hidden-layer MLP <strong class="text-[var(--foreground)]">Double DQN</strong> with Experience Replay, Target Network, and Huber loss learns Q-values across 8 discrete flipper actions.</li>
             <li><strong class="text-[var(--foreground)]">Turbo, Imitation &amp; Cookie Save</strong>: Train at <code class="font-mono">4× / 16×</code> speed or enable <code class="font-mono">🎓 Imitate</code> (DQfD large-margin warm-start). Weights, episodes &amp; settings <strong class="text-[var(--foreground)]">auto-save to Cookies</strong> so you can resume right where you left off.</li>
+          </ul>
+        </section>
+
+        <section id="helpLicenseEn" class="sm:col-span-2 rounded-xl border border-[var(--border)] p-3 space-y-1.5">
+          <h3 class="font-semibold text-[var(--foreground)]">5. Licenses &amp; Credits (Libraries, Fonts &amp; Audio)</h3>
+          <ul class="space-y-1 list-disc pl-4">
+            <li><strong class="text-[var(--foreground)]">Libraries</strong>: <code class="font-mono text-[var(--foreground)]">Tailwind CSS</code> (© Tailwind Labs, Inc. / <strong class="text-[var(--foreground)]">MIT License</strong>), <code class="font-mono text-[var(--foreground)]">Cloudflare Workers / D1 / Wrangler</code> (© Cloudflare, Inc. / <strong class="text-[var(--foreground)]">Apache-2.0 / MIT License</strong>). Physics, 2D–5D projection, and Double DQN+MLP are written in pure Vanilla JS + HTML5 Canvas 2D with zero runtime library dependencies.</li>
+            <li><strong class="text-[var(--foreground)]">Fonts</strong>: No external web fonts are loaded. Uses OS built-in system fonts (<code class="font-mono">system-ui</code>, <code class="font-mono">ui-monospace</code>, <code class="font-mono">SFMono-Regular</code>, <code class="font-mono">Menlo</code>) and OS emoji fonts.</li>
+            <li><strong class="text-[var(--foreground)]">Sound Effects &amp; Instruments</strong>: Zero external audio files (MP3/WAV/OGG). All 10 instrument timbres, percussion, and resonance chords are synthesized in real time via the browser's <strong class="text-[var(--foreground)]">Web Audio API</strong> (original procedural audio).</li>
           </ul>
         </section>
       </div>
@@ -979,12 +1021,14 @@
       { ax: DIVIDER_X,   ay: 482, bx: FLIPPER_MID_R_X, by: FLIPPER_MID_Y, restitution: 0.75 }
     ];
 
-    // v1.1 Lower Playfield Pop Bumpers (rescue center drains & keep action lively)
+    // Lower Playfield Pop Bumpers (left & right) + Center Upward Launch Hole
     const LOWER_BUMPERS = [
       { id: 'bumperL', x: 164, y: 504, r: 16, kick: 440, points: 100, rgb: [96, 175, 255], glow: 0, cooldown: 0 },
-      { id: 'bumperR', x: 320, y: 504, r: 16, kick: 440, points: 100, rgb: [96, 175, 255], glow: 0, cooldown: 0 },
-      { id: 'bumperC', x: 242, y: 568, r: 13, kick: 475, points: 120, rgb: [255, 172, 86], glow: 0, cooldown: 0 }
+      { id: 'bumperR', x: 320, y: 504, r: 16, kick: 440, points: 100, rgb: [96, 175, 255], glow: 0, cooldown: 0 }
     ];
+    const CENTER_HOLE = {
+      x: 242, y: 568, r: 16, launchVy: -1020, points: 150, rgb: [255, 172, 86], glow: 0
+    };
 
     // v1.1 Lower Triangular Slingshots (parallel to apron with >=30.5px clearance everywhere so ball never jams)
     const SLINGSHOTS = [
@@ -1841,6 +1885,8 @@
       interiorHitCount: 0,
       interiorDwellSec: 0,
       interiorDamageApplied: 0,
+      holeCaptureTimer: 0,
+      holeCooldown: 0,
 
       score: 0,
       bestScore: 0,
@@ -3220,6 +3266,8 @@
       state.launchCharge = 0;
       state.autoLaunchTarget = 0.86 + Math.random() * 0.13;
       state.zenRelaunchTimer = 0;
+      state.holeCaptureTimer = 0;
+      state.holeCooldown = 0;
       resetAIState();
       if (autoLaunch) {
         launchBall(0.92);
@@ -3734,6 +3782,8 @@
         if (sl.glow > 0) sl.glow = Math.max(0, sl.glow - dt * 4.5);
         if (sl.cooldown > 0) sl.cooldown = Math.max(0, sl.cooldown - dt);
       }
+      if (CENTER_HOLE.glow > 0) CENTER_HOLE.glow = Math.max(0, CENTER_HOLE.glow - dt * 3.8);
+      if (state.holeCooldown > 0) state.holeCooldown = Math.max(0, state.holeCooldown - dt);
 
       // Zen / Ball-Save auto-relaunch countdown
       if (state.zenRelaunchTimer > 0) {
@@ -3776,6 +3826,48 @@
         b.y = PLUNGER_FLOOR_Y - BALL_R - 14 + state.launchCharge * 12;
         b.vx = 0;
         b.vy = 0;
+        return;
+      }
+
+      // Center Launch Hole capture & high-speed upward blast!
+      if (state.holeCaptureTimer > 0) {
+        b.x += (CENTER_HOLE.x - b.x) * Math.min(1, dt * 20);
+        b.y += (CENTER_HOLE.y - b.y) * Math.min(1, dt * 20);
+        b.vx = 0;
+        b.vy = 0;
+        b.z = 0;
+        b.vz = 0;
+        CENTER_HOLE.glow = 1.0;
+        state.holeCaptureTimer -= dt;
+        if (state.holeCaptureTimer <= 0) {
+          // Blast straight upward with exhilarating speed!
+          b.x = CENTER_HOLE.x;
+          b.y = CENTER_HOLE.y - CENTER_HOLE.r - BALL_R * 0.4;
+          b.vx = (Math.random() - 0.5) * 145;
+          b.vy = CENTER_HOLE.launchVy;
+          state.holeCooldown = 0.42;
+          state.score += CENTER_HOLE.points;
+          if (state.score > state.bestScore) {
+            state.bestScore = state.score;
+            try { localStorage.setItem('hypercube_pinball_best', String(state.bestScore)); } catch (_) {}
+          }
+          if (state.mlMode) mlAgent.addReward(1.6);
+          synth.triggerSoftPerc(240, 880, 0.16, 0);
+          if (!synth.suppressAudio) {
+            spawnHoleSparks(CENTER_HOLE.x, CENTER_HOLE.y - CENTER_HOLE.r, 0, -1, [255, 210, 120], 18);
+            state.ripples.push({ x: CENTER_HOLE.x, y: CENTER_HOLE.y, r: CENTER_HOLE.r, maxR: 72, alpha: 0.95, rgb: [255, 196, 108] });
+            state.popups.push({
+              x: CENTER_HOLE.x,
+              y: CENTER_HOLE.y - CENTER_HOLE.r - 12,
+              text: `🚀 LAUNCH! +${CENTER_HOLE.points}`,
+              sub: 'CENTER HOLE',
+              rgb: [255, 210, 120],
+              alpha: 1.0,
+              vy: -42,
+              scale: 1.12
+            });
+          }
+        }
         return;
       }
 
@@ -3968,6 +4060,24 @@
                   });
                 }
               }
+            }
+          }
+
+          // 4B2. Center Launch Hole (ball drops in -> charges briefly -> blasts straight upward!)
+          if (state.holeCooldown <= 0 && state.holeCaptureTimer <= 0) {
+            const hdx = b.x - CENTER_HOLE.x;
+            const hdy = b.y - CENTER_HOLE.y;
+            const hDist = Math.hypot(hdx, hdy);
+            if (hDist < CENTER_HOLE.r + BALL_R * 0.42) {
+              state.holeCaptureTimer = 0.24;
+              b.vx = 0;
+              b.vy = 0;
+              CENTER_HOLE.glow = 1.0;
+              synth.triggerSoftPerc(540, 260, 0.08, 0);
+              if (!synth.suppressAudio) {
+                state.ripples.push({ x: CENTER_HOLE.x, y: CENTER_HOLE.y, r: CENTER_HOLE.r + 8, maxR: 42, alpha: 0.75, rgb: [94, 234, 212] });
+              }
+              break;
             }
           }
 
@@ -4663,6 +4773,60 @@
         ctx.beginPath();
         ctx.arc(bp.x, bp.y, bp.r * 0.46, 0, Math.PI * 2);
         ctx.fillStyle = glow > 0.1 ? '#ffffff' : `rgba(${r},${g},${bCol},0.55)`;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Center Upward Launch Hole (dark vortex well + pulsing upward arrow)
+      {
+        const ch = CENTER_HOLE;
+        const g = ch.glow;
+        const tNow = performance.now() * 0.003;
+        const pulse = 0.5 + 0.5 * Math.sin(tNow * 2.2);
+        ctx.save();
+        // Outer glow halo
+        const pitGrad = ctx.createRadialGradient(ch.x, ch.y, 2, ch.x, ch.y, ch.r + 4);
+        pitGrad.addColorStop(0, '#02040a');
+        pitGrad.addColorStop(0.68, '#081020');
+        pitGrad.addColorStop(1, g > 0.05 ? `rgba(255, 196, 108, ${(0.4 + g * 0.5).toFixed(2)})` : 'rgba(94, 234, 212, 0.22)');
+        ctx.beginPath();
+        ctx.arc(ch.x, ch.y, ch.r + 2, 0, Math.PI * 2);
+        ctx.fillStyle = pitGrad;
+        ctx.fill();
+
+        // Outer rim ring
+        ctx.beginPath();
+        ctx.arc(ch.x, ch.y, ch.r, 0, Math.PI * 2);
+        ctx.lineWidth = 2.4 + g * 1.8;
+        ctx.strokeStyle = g > 0.08
+          ? `rgba(255, 206, 120, ${(0.75 + g * 0.25).toFixed(2)})`
+          : `rgba(94, 234, 212, ${(0.55 + pulse * 0.3).toFixed(2)})`;
+        ctx.shadowColor = g > 0.08 ? '#ffbe76' : '#5eead4';
+        ctx.shadowBlur = 10 + g * 12;
+        ctx.stroke();
+
+        // Rotating inner vortex dashed ring
+        ctx.shadowBlur = 0;
+        ctx.save();
+        ctx.translate(ch.x, ch.y);
+        ctx.rotate(tNow);
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.arc(0, 0, ch.r * 0.64, 0, Math.PI * 2);
+        ctx.lineWidth = 1.3;
+        ctx.strokeStyle = g > 0.08 ? 'rgba(255, 224, 150, 0.85)' : 'rgba(255, 178, 92, 0.55)';
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // Upward launch chevron (▲)
+        const arrowOff = -1.5 - pulse * 2.2 - g * 3;
+        ctx.beginPath();
+        ctx.moveTo(ch.x, ch.y - 5 + arrowOff);
+        ctx.lineTo(ch.x - 5.5, ch.y + 3.5 + arrowOff);
+        ctx.lineTo(ch.x + 5.5, ch.y + 3.5 + arrowOff);
+        ctx.closePath();
+        ctx.fillStyle = g > 0.08 ? '#ffffff' : `rgba(255, 206, 130, ${(0.62 + pulse * 0.35).toFixed(2)})`;
         ctx.fill();
         ctx.restore();
       }
@@ -6476,12 +6640,15 @@
       });
     }
 
-    // Smartphone Accelerometer Shake-to-Nudge (devicemotion, Android + iOS 13+ permission)
+    // Smartphone Accelerometer Shake-to-Nudge (robust Android + iOS 13+ permission & dual-signal detection)
     const SHAKE_NUDGE_STORAGE_KEY = 'hypercube_pinball_shake_nudge';
     let shakeSensorAttached = false;
-    let shakePermissionRequested = false;
+    let shakeSensorVerified = false;
+    let shakePermissionInFlight = false;
+    let shakePermissionDenied = false;
     let lastShakeMs = 0;
     let gravEstX = 0, gravEstY = 0, gravEstZ = 0, gravInit = false;
+    let prevAgX = 0, prevAgY = 0, prevAgZ = 0, prevAgInit = false;
 
     try {
       const savedShake = localStorage.getItem(SHAKE_NUDGE_STORAGE_KEY);
@@ -6490,44 +6657,87 @@
       }
     } catch (_) {}
 
+    function updateShakeStatusLabel() {
+      if (!shakeSensorStateLabel) return;
+      if (!state.shakeNudgeEnabled) {
+        shakeSensorStateLabel.textContent = 'OFF';
+        return;
+      }
+      const needsIOSPerm = typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function';
+      if (needsIOSPerm && !shakeSensorAttached) {
+        shakeSensorStateLabel.textContent = shakePermissionDenied ? 'DENIED' : (state.lang === 'en' ? 'TAP TO ALLOW' : '要許可');
+      } else {
+        shakeSensorStateLabel.textContent = shakeSensorVerified ? 'ON ✓' : 'ON';
+      }
+    }
+
     function onDeviceMotionShake(e) {
+      if (!shakeSensorVerified) {
+        shakeSensorVerified = true;
+        updateShakeStatusLabel();
+      }
       if (!state.shakeNudgeEnabled) return;
       if (!state.started || state.gameOver || state.ballReadyToLaunch || !state.ball.inPlay) return;
       const now = performance.now();
-      if (now - lastShakeMs < 550) return;
+      if (now - lastShakeMs < 480) return;
 
-      let lx = 0, ly = 0, lz = 0;
+      let linearMag = 0;
+      let deltaMag = 0;
+      let dirRawX = 0;
+
+      // 1. Linear acceleration (ignore if sensor reports constant 0,0,0)
       const acc = e.acceleration;
       if (acc && (acc.x !== null || acc.y !== null || acc.z !== null)) {
-        lx = acc.x || 0;
-        ly = acc.y || 0;
-        lz = acc.z || 0;
-      } else if (e.accelerationIncludingGravity) {
-        const ag = e.accelerationIncludingGravity;
+        const ax = acc.x || 0, ay = acc.y || 0, az = acc.z || 0;
+        const m = Math.hypot(ax, ay, az);
+        if (m > 0.05) {
+          linearMag = m;
+          dirRawX = ax;
+        }
+      }
+
+      // 2. Always also evaluate accelerationIncludingGravity (high-pass + frame-to-frame delta)
+      //    so devices whose e.acceleration is null or stuck at 0 still detect shakes reliably!
+      const ag = e.accelerationIncludingGravity;
+      if (ag && (ag.x !== null || ag.y !== null || ag.z !== null)) {
         const rx = ag.x || 0, ry = ag.y || 0, rz = ag.z || 0;
         if (!gravInit) {
           gravEstX = rx; gravEstY = ry; gravEstZ = rz;
           gravInit = true;
-          return;
+        } else {
+          gravEstX = 0.80 * gravEstX + 0.20 * rx;
+          gravEstY = 0.80 * gravEstY + 0.20 * ry;
+          gravEstZ = 0.80 * gravEstZ + 0.20 * rz;
+          const hpX = rx - gravEstX;
+          const hpY = ry - gravEstY;
+          const hpZ = rz - gravEstZ;
+          const hpMag = Math.hypot(hpX, hpY, hpZ);
+          if (hpMag > linearMag) {
+            linearMag = hpMag;
+            dirRawX = hpX;
+          }
         }
-        // High-pass filter to remove steady gravity vector
-        gravEstX = 0.84 * gravEstX + 0.16 * rx;
-        gravEstY = 0.84 * gravEstY + 0.16 * ry;
-        gravEstZ = 0.84 * gravEstZ + 0.16 * rz;
-        lx = rx - gravEstX;
-        ly = ry - gravEstY;
-        lz = rz - gravEstZ;
-      } else {
-        return;
+        if (!prevAgInit) {
+          prevAgX = rx; prevAgY = ry; prevAgZ = rz;
+          prevAgInit = true;
+        } else {
+          const dx = rx - prevAgX;
+          const dy = ry - prevAgY;
+          const dz = rz - prevAgZ;
+          deltaMag = Math.hypot(dx, dy, dz);
+          if (Math.abs(dx) > Math.abs(dirRawX)) dirRawX = dx;
+          prevAgX = rx; prevAgY = ry; prevAgZ = rz;
+        }
       }
 
-      const mag = Math.hypot(lx, ly, lz);
-      // Require a deliberate strong phone shake (~1.8G linear acceleration) so normal taps never false-trigger
-      const SHAKE_THRESHOLD = 17.5;
-      if (mag >= SHAKE_THRESHOLD) {
+      // Responsive shake threshold (~1.05G linear or ~11.5 m/s² sudden delta jerk)
+      const LINEAR_THRESHOLD = 10.5;
+      const DELTA_THRESHOLD = 11.5;
+      if (linearMag >= LINEAR_THRESHOLD || deltaMag >= DELTA_THRESHOLD) {
         lastShakeMs = now;
-        const dirX = Math.abs(lx) > 3.0 ? clamp(lx / 16, -1.2, 1.2) : 0;
-        const intensity = clamp(mag / 20, 0.95, 1.35);
+        const peak = Math.max(linearMag, deltaMag);
+        const dirX = Math.abs(dirRawX) > 2.2 ? clamp(dirRawX / 12, -1.2, 1.2) : 0;
+        const intensity = clamp(peak / 14, 0.95, 1.35);
         triggerTableNudge(dirX, intensity, 'shake');
       }
     }
@@ -6536,19 +6746,33 @@
       if (shakeSensorAttached || typeof window === 'undefined' || !('DeviceMotionEvent' in window)) return;
       window.addEventListener('devicemotion', onDeviceMotionShake, { passive: true });
       shakeSensorAttached = true;
+      updateShakeStatusLabel();
     }
 
     function ensureShakeSensorOnGesture() {
       if (!state.shakeNudgeEnabled || shakeSensorAttached) return;
       if (typeof DeviceMotionEvent === 'undefined') return;
       if (typeof DeviceMotionEvent.requestPermission === 'function') {
-        if (shakePermissionRequested) return;
-        shakePermissionRequested = true;
-        DeviceMotionEvent.requestPermission()
-          .then(res => {
-            if (res === 'granted') attachShakeListener();
-          })
-          .catch(() => {});
+        if (shakePermissionInFlight) return;
+        shakePermissionInFlight = true;
+        try {
+          DeviceMotionEvent.requestPermission()
+            .then(res => {
+              shakePermissionInFlight = false;
+              if (res === 'granted') {
+                shakePermissionDenied = false;
+                attachShakeListener();
+              } else {
+                shakePermissionDenied = true;
+                updateShakeStatusLabel();
+              }
+            })
+            .catch(() => {
+              shakePermissionInFlight = false;
+            });
+        } catch (_) {
+          shakePermissionInFlight = false;
+        }
       } else {
         attachShakeListener();
       }
@@ -6559,22 +6783,43 @@
       attachShakeListener();
     }
 
-    // Also request iOS motion permission cleanly on first Start or canvas tap
+    // Request iOS motion permission cleanly inside valid click / touchend user gestures
     btnStartOverlay.addEventListener('click', ensureShakeSensorOnGesture);
-    canvas.addEventListener('pointerdown', ensureShakeSensorOnGesture, { passive: true });
+    btnNewGame.addEventListener('click', ensureShakeSensorOnGesture);
+    window.addEventListener('touchend', ensureShakeSensorOnGesture, { passive: true });
 
     if (btnToggleShakeSensor) {
       btnToggleShakeSensor.addEventListener('click', () => {
+        const needsIOSPerm = typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function';
+        // If iOS permission hasn't been granted yet, tapping the menu button requests permission instead of turning OFF
+        if (state.shakeNudgeEnabled && needsIOSPerm && !shakeSensorAttached) {
+          shakePermissionDenied = false;
+          ensureShakeSensorOnGesture();
+          syncUI();
+          updateShakeStatusLabel();
+          return;
+        }
         state.shakeNudgeEnabled = !state.shakeNudgeEnabled;
         try { localStorage.setItem(SHAKE_NUDGE_STORAGE_KEY, state.shakeNudgeEnabled ? '1' : '0'); } catch (_) {}
         if (state.shakeNudgeEnabled) {
-          shakePermissionRequested = false;
+          shakePermissionDenied = false;
           ensureShakeSensorOnGesture();
         }
         syncUI();
+        updateShakeStatusLabel();
         closeHeaderMenu();
       });
     }
+
+    const btnOpenLicenses = document.getElementById('btnOpenLicenses');
+    if (btnOpenLicenses) {
+      btnOpenLicenses.addEventListener('click', () => {
+        openHelp();
+        const licEl = document.getElementById(state.lang === 'en' ? 'helpLicenseEn' : 'helpLicenseJa');
+        if (licEl) setTimeout(() => licEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 40);
+      });
+    }
+    updateShakeStatusLabel();
 
     speedSlider.addEventListener('input', () => {
       state.speedMult = parseFloat(speedSlider.value);
