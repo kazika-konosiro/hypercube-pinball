@@ -963,9 +963,10 @@
     ];
 
     // Static slanted guide walls (mid-flipper funnels + lower apron)
+    const APRON_TOP_Y = 636;
     const STATIC_SEGMENTS = [
-      { ax: LEFT_WALL_X, ay: 620, bx: FLIPPER_L_X,     by: FLIPPER_Y,     restitution: 0.72 },
-      { ax: DIVIDER_X,   ay: 620, bx: FLIPPER_R_X,     by: FLIPPER_Y,     restitution: 0.72 },
+      { ax: LEFT_WALL_X, ay: APRON_TOP_Y, bx: FLIPPER_L_X,     by: FLIPPER_Y,     restitution: 0.72 },
+      { ax: DIVIDER_X,   ay: APRON_TOP_Y, bx: FLIPPER_R_X,     by: FLIPPER_Y,     restitution: 0.72 },
       // Mid-level side guide funnels feeding smoothly onto mid flippers
       { ax: LEFT_WALL_X, ay: 482, bx: FLIPPER_MID_L_X, by: FLIPPER_MID_Y, restitution: 0.75 },
       { ax: DIVIDER_X,   ay: 482, bx: FLIPPER_MID_R_X, by: FLIPPER_MID_Y, restitution: 0.75 }
@@ -978,23 +979,23 @@
       { id: 'bumperC', x: 242, y: 568, r: 13, kick: 475, points: 120, rgb: [255, 172, 86], glow: 0, cooldown: 0 }
     ];
 
-    // v1.1 Lower Triangular Slingshots (active inner kicker face rebounds ball upward)
+    // v1.1 Lower Triangular Slingshots (parallel to apron with >=30.5px clearance everywhere so ball never jams)
     const SLINGSHOTS = [
       {
         id: 'slingL',
-        pts: [{ x: 64, y: 576 }, { x: 64, y: 636 }, { x: 120, y: 652 }],
-        kicker: { ax: 64, ay: 576, bx: 120, by: 652 },
-        backA:  { ax: 64, ay: 576, bx: 64,  by: 636 },
-        backB:  { ax: 64, ay: 636, bx: 120, by: 652 },
+        pts: [{ x: 70, y: 584 }, { x: 70, y: 622 }, { x: 124, y: 650 }],
+        kicker: { ax: 70, ay: 584, bx: 124, by: 650 },
+        backA:  { ax: 70, ay: 584, bx: 70,  by: 622 },
+        backB:  { ax: 70, ay: 622, bx: 124, by: 650 },
         glow: 0,
         cooldown: 0
       },
       {
         id: 'slingR',
-        pts: [{ x: 420, y: 576 }, { x: 420, y: 636 }, { x: 364, y: 652 }],
-        kicker: { ax: 420, ay: 576, bx: 364, by: 652 },
-        backA:  { ax: 420, ay: 576, bx: 420, by: 636 },
-        backB:  { ax: 420, ay: 636, bx: 364, by: 652 },
+        pts: [{ x: 414, y: 584 }, { x: 414, y: 622 }, { x: 360, y: 650 }],
+        kicker: { ax: 414, ay: 584, bx: 360, by: 650 },
+        backA:  { ax: 414, ay: 584, bx: 414, by: 622 },
+        backB:  { ax: 414, ay: 622, bx: 360, by: 650 },
         glow: 0,
         cooldown: 0
       }
@@ -3714,9 +3715,9 @@
           }
         }
 
-        // 2. Left & right vertical walls (left wall stops at lower apron y=620)
+        // 2. Left & right vertical walls (left wall stops at lower apron APRON_TOP_Y)
         if (b.y >= DOME_CY - 4) {
-          if (b.y <= 624 && b.x < LEFT_WALL_X + BALL_R) {
+          if (b.y <= APRON_TOP_Y + 4 && b.x < LEFT_WALL_X + BALL_R) {
             b.x = LEFT_WALL_X + BALL_R;
             if (b.vx < 0) {
               const spd = Math.abs(b.vx);
@@ -4036,17 +4037,33 @@
         }
       }
 
-      // Gentle anti-stall watchdog
+      // Position-aware anti-stall watchdog (catches both stalled and micro-vibrating wedged balls)
       const currentSpeed = Math.hypot(b.vx, b.vy);
-      if (b.inPlay && currentSpeed < 35) {
-        b.stuckTimer += dt;
-        if (b.stuckTimer > 1.2) {
-          b.vy -= 260;
-          b.vx += (Math.random() - 0.5) * 220;
+      if (b.inPlay) {
+        if (b.stuckAnchorX === undefined) {
+          b.stuckAnchorX = b.x;
+          b.stuckAnchorY = b.y;
+        }
+        const movedFromAnchor = Math.hypot(b.x - b.stuckAnchorX, b.y - b.stuckAnchorY);
+        if (currentSpeed < 40 || movedFromAnchor < 14) {
+          b.stuckTimer += dt;
+          if (b.stuckTimer > 1.15) {
+            const inwardDir = b.x < MAIN_CX ? 1 : -1;
+            b.vy = Math.min(b.vy - 300, -280);
+            b.vx += inwardDir * 170 + (Math.random() - 0.5) * 90;
+            b.stuckTimer = 0;
+            b.stuckAnchorX = b.x;
+            b.stuckAnchorY = b.y;
+          }
+        } else {
           b.stuckTimer = 0;
+          b.stuckAnchorX = b.x;
+          b.stuckAnchorY = b.y;
         }
       } else {
         b.stuckTimer = 0;
+        b.stuckAnchorX = b.x;
+        b.stuckAnchorY = b.y;
       }
 
       // Record motion trail
@@ -4346,7 +4363,7 @@
       ctx.lineCap = 'round';
 
       ctx.beginPath();
-      ctx.moveTo(LEFT_WALL_X, 620);
+      ctx.moveTo(LEFT_WALL_X, APRON_TOP_Y);
       ctx.lineTo(LEFT_WALL_X, DOME_CY);
       ctx.arc(DOME_CX, DOME_CY, DOME_R, Math.PI, 0, false);
       ctx.lineTo(RIGHT_OUTER_X, PLUNGER_FLOOR_Y);
