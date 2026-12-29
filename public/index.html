@@ -137,6 +137,9 @@
             <button id="btnModeArcade" type="button" class="seg-btn px-2 py-0.5 rounded-md font-medium cursor-pointer"
               data-tip="Arcadeモード：残機3ボールでハイスコアを狙う標準ルールです。"
               data-tip-en="Arcade Mode: Standard 3-ball high-score challenge.">Arcade</button>
+            <button id="btnModeEvolution" type="button" class="seg-btn px-2 py-0.5 rounded-md font-medium cursor-pointer"
+              data-tip="2D→5D進化モード：WAVE1(2D)→WAVE2(3D)→WAVE3(4D)→WAVE4+(5D)とクリアごとに次元が進化します。"
+              data-tip-en="2D→5D Evolution Mode: Progresses 2D → 3D → 4D → 5D on every WAVE Clear!">2D→5D</button>
             <button id="btnModeZen" type="button" class="seg-btn px-2 py-0.5 rounded-md font-medium cursor-pointer"
               data-tip="Zenモード：残機∞。落下しても自動で再発射され、生成音楽をゆったり楽しめます。"
               data-tip-en="Zen Mode: Infinite balls with auto-relaunch for relaxed generative music play.">Zen</button>
@@ -325,12 +328,17 @@
                 <div id="scoreSubmitMsg" class="hidden text-[11px] font-medium leading-snug rounded-lg px-2 py-1.5"></div>
               </form>
 
-              <!-- Primary Recommended CTA -->
-              <div class="pt-0.5">
+              <!-- Primary Recommended CTA & 2D→5D Evolution CTA -->
+              <div class="pt-0.5 space-y-1.5">
                 <button id="btnStartOverlay" type="button"
                   class="w-full px-4 py-2.5 rounded-xl text-sm font-bold cursor-pointer transition-transform active:scale-95 shadow-lg"
                   style="background: #ff9e4a; color: #080c14;" data-i18n="btnStart">
                   ▶ スタート（おすすめ：4D Arcade）
+                </button>
+                <button id="btnStartEvoOverlay" type="button"
+                  class="w-full px-4 py-2 rounded-xl text-xs font-bold cursor-pointer transition-transform active:scale-95"
+                  style="background: linear-gradient(90deg, rgba(74,125,255,0.28), rgba(94,234,212,0.24), rgba(255,158,74,0.28)); color: #eaf4ff; border: 1px solid rgba(125,240,224,0.45);" data-i18n="btnStartEvo">
+                  ✨ 2D→5D 次元進化モードで遊ぶ
                 </button>
               </div>
 
@@ -2918,6 +2926,16 @@
     }
 
     function reformHypercube(announce = false) {
+      let evolvedFrom = null;
+      if (state.mode === 'evolution') {
+        const targetDim = Math.min(5, 1 + state.wave);
+        if (state.dimension !== targetDim) {
+          evolvedFrom = state.dimension;
+          state.dimension = targetDim;
+          initGeometryForDimension(targetDim);
+          updateHypercube(0, true);
+        }
+      }
       resetAllEdgeIntervals();
       edgeCooldowns.fill(0);
       edgeGlows.fill(0.85);
@@ -2931,13 +2949,15 @@
       if (announce) {
         state.popups.push({
           x: MAIN_CX, y: HYPERCUBE_CY - 12,
-          text: `WAVE ${state.wave}`,
-          sub: `${meta.name} REFORMED`,
-          rgb: [255, 214, 148],
+          text: evolvedFrom ? `✨ ${evolvedFrom}D → ${state.dimension}D` : `WAVE ${state.wave}`,
+          sub: evolvedFrom ? `${meta.name} UNLOCKED` : `${meta.name} REFORMED`,
+          rgb: evolvedFrom ? [125, 240, 224] : [255, 214, 148],
           alpha: 1.0,
-          vy: -26
+          vy: -26,
+          scale: evolvedFrom ? 1.2 : 1.05
         });
       }
+      if (evolvedFrom) syncUI();
     }
 
     function updateHypercube(dt, isInit = false) {
@@ -3285,7 +3305,7 @@
       state.chargingLaunch = false;
       state.launchCharge = 0;
       state.zenRelaunchTimer = 0;
-      state.ballSaveTimer = (state.mode === 'arcade' && !state.mlMode && !state.ballSaveUsedThisBall) ? BALL_SAVE_DURATION : 0;
+      state.ballSaveTimer = (state.mode !== 'zen' && !state.mlMode && !state.ballSaveUsedThisBall) ? BALL_SAVE_DURATION : 0;
       state.skillShotTimer = 2.6;
       synth.triggerSoftPerc(180, 62, 0.14, 0.75);
     }
@@ -3295,6 +3315,10 @@
       state.mode = mode;
       state.mlMode = Boolean(enableML);
       state.autoPlay = state.mlMode ? false : Boolean(enableAuto);
+      if (state.mode === 'evolution' && state.dimension !== 2) {
+        state.dimension = 2;
+        initGeometryForDimension(2);
+      }
       state.started = true;
       state.gameOver = false;
       state.score = 0;
@@ -4437,17 +4461,21 @@
         if (state.mlMode) mlAgent.addReward(12.0);
         synth.triggerResonanceCadence();
         if (!synth.suppressAudio) {
-          const meta = DIM_META[state.dimension] || DIM_META[4];
-          state.ripples.push({ x: MAIN_CX, y: HYPERCUBE_CY, r: 22, maxR: 280, alpha: 1.0, rgb: [255, 224, 160] });
-          spawnHoleSparks(MAIN_CX, HYPERCUBE_CY, 0, -1, [255, 214, 138], 26);
+          const nextDim = state.mode === 'evolution' ? Math.min(5, 1 + state.wave) : state.dimension;
+          const isEvolving = state.mode === 'evolution' && nextDim !== state.dimension;
+          const nextMeta = DIM_META[nextDim] || DIM_META[4];
+          state.ripples.push({ x: MAIN_CX, y: HYPERCUBE_CY, r: 22, maxR: 280, alpha: 1.0, rgb: isEvolving ? [125, 240, 224] : [255, 224, 160] });
+          spawnHoleSparks(MAIN_CX, HYPERCUBE_CY, 0, -1, isEvolving ? [125, 240, 224] : [255, 214, 138], 26);
           state.popups.push({
             x: MAIN_CX, y: HYPERCUBE_CY - 16,
-            text: `WAVE CLEAR! +${clearBonus.toLocaleString()}`,
-            sub: `${meta.name} → WAVE ${state.wave} (HP ×${Math.pow(WAVE_HP_GROWTH, state.wave - 1).toFixed(2)})`,
-            rgb: [255, 214, 138],
+            text: isEvolving ? `EVOLUTION! ${state.dimension}D → ${nextDim}D` : `WAVE CLEAR! +${clearBonus.toLocaleString()}`,
+            sub: isEvolving
+              ? `+${clearBonus.toLocaleString()} · ${nextMeta.name} (W${state.wave})`
+              : `${nextMeta.name} → WAVE ${state.wave} (HP ×${Math.pow(WAVE_HP_GROWTH, state.wave - 1).toFixed(2)})`,
+            rgb: isEvolving ? [125, 240, 224] : [255, 214, 138],
             alpha: 1.0,
             vy: -32,
-            scale: 1.18
+            scale: 1.2
           });
         }
       } else if (state.isSyncTime && state.resonanceCooldown <= 0) {
@@ -4869,7 +4897,7 @@
       ctx.fillStyle = drainGrad;
       ctx.fillRect(LEFT_WALL_X, FLIPPER_Y + 12, DIVIDER_X - LEFT_WALL_X - 2, LOGICAL_H - FLIPPER_Y - 12);
 
-      if (state.ballSaveTimer > 0 && state.mode === 'arcade' && !state.mlMode) {
+      if (state.ballSaveTimer > 0 && state.mode !== 'zen' && !state.mlMode) {
         const blink = state.ballSaveTimer < 2.5 ? (Math.sin(performance.now() * 0.025) > 0 ? 1 : 0.25) : 0.92;
         ctx.save();
         ctx.strokeStyle = `rgba(74, 222, 128, ${blink.toFixed(2)})`;
@@ -5306,7 +5334,9 @@
     const btnStartMLOverlay = document.getElementById('btnStartMLOverlay');
 
     const btnModeArcade = document.getElementById('btnModeArcade');
+    const btnModeEvolution = document.getElementById('btnModeEvolution');
     const btnModeZen = document.getElementById('btnModeZen');
+    const btnStartEvoOverlay = document.getElementById('btnStartEvoOverlay');
     const btnAutoPlay = document.getElementById('btnAutoPlay');
     const elAutoPlayLabel = document.getElementById('autoPlayLabel');
     const btnMLMode = document.getElementById('btnMLMode');
@@ -5407,6 +5437,7 @@
         overlayTitleDesc: '辺に穴を開けて内部へ飛び込むと連続反射（×1.5）。発射後5秒はボールセーバー付き（1球1回）、SYNC 84%以上で共鳴ボーナス！',
         overlayMoreModes: '他のモード・次元を選ぶ（2D〜5D / 自動AI / 機械学習）',
         btnStart: '▶ スタート（おすすめ：4D Arcade）',
+        btnStartEvo: '✨ 2D→5D 次元進化モードで遊ぶ',
         btnStartAuto: '🤖 自動プレイ',
         overlayShortcuts: '[A/←] 左 ・ [D/→] 右 ・ [Space] 発射／台揺らし ・ スマホ振りで台揺らし',
         scoreEntryLabel: '🏆 ハイスコア登録 (英字3文字 A–Z)',
@@ -5453,6 +5484,7 @@
         overlayTitleDesc: 'Carve holes to ricochet inside (×1.5 score). Includes 5s Ball Saver (1× per ball), lower bumpers & SYNC countdown!',
         overlayMoreModes: 'More Modes & Dimensions (2D–5D / Pro AI / DQN ML)',
         btnStart: '▶ Start (Recommended: 4D Arcade)',
+        btnStartEvo: '✨ Play 2D→5D Evolution Mode',
         btnStartAuto: '🤖 Auto-Play',
         overlayShortcuts: '[A/←] Left · [D/→] Right · [Space] Launch/Nudge · Shake phone to Nudge',
         scoreEntryLabel: '🏆 HIGH SCORE ENTRY (3 LETTERS A–Z)',
@@ -5985,6 +6017,7 @@
       const isEn = state.lang === 'en';
       // Mode buttons
       styleActiveButton(btnModeArcade, state.mode === 'arcade');
+      if (btnModeEvolution) styleActiveButton(btnModeEvolution, state.mode === 'evolution');
       styleActiveButton(btnModeZen, state.mode === 'zen');
 
       // 2D / 3D / 4D / 5D Dimension buttons & labels (Start Menu + Sidebar synced)
@@ -6147,7 +6180,7 @@
           ? 'linear-gradient(90deg, #ff7a3d, #ffd166)'
           : 'linear-gradient(90deg, #ff9e4a, #5eead4)';
       }
-      elWave.textContent = `W${state.wave}`;
+      elWave.textContent = state.mode === 'evolution' ? `W${state.wave}·${state.dimension}D` : `W${state.wave}`;
       if (state.mlMode) {
         elBalls.textContent = `E${mlAgent.episode}`;
       } else if (state.mode === 'zen') {
@@ -6156,7 +6189,7 @@
         elBalls.textContent = '●'.repeat(Math.max(0, state.ballsLeft)) || '—';
       }
       if (elBallSaveBadge) {
-        const showSave = state.ballSaveTimer > 0 && state.mode === 'arcade' && !state.mlMode && state.started && !state.gameOver;
+        const showSave = state.ballSaveTimer > 0 && state.mode !== 'zen' && !state.mlMode && state.started && !state.gameOver;
         elBallSaveBadge.classList.toggle('hidden', !showSave);
         if (showSave) elBallSaveBadge.textContent = `🛡 ${Math.ceil(state.ballSaveTimer)}s`;
       }
@@ -6449,7 +6482,13 @@
       });
     });
 
-    btnStartOverlay.addEventListener('click', () => startNewGame(state.mode, false, false));
+    btnStartOverlay.addEventListener('click', () => startNewGame(state.mode === 'evolution' ? 'arcade' : state.mode, false, false));
+    if (btnStartEvoOverlay) {
+      btnStartEvoOverlay.addEventListener('click', () => {
+        ensureShakeSensorOnGesture();
+        startNewGame('evolution', false, false);
+      });
+    }
     btnStartAutoOverlay.addEventListener('click', () => startNewGame(state.mode, true, false));
     btnStartMLOverlay.addEventListener('click', () => {
       startNewGame(state.mode, false, true);
@@ -6531,9 +6570,17 @@
 
     btnModeArcade.addEventListener('click', () => {
       if (state.mode !== 'arcade' || state.gameOver) startNewGame('arcade', state.autoPlay, state.mlMode);
+      closeHeaderMenu();
     });
+    if (btnModeEvolution) {
+      btnModeEvolution.addEventListener('click', () => {
+        if (state.mode !== 'evolution' || state.gameOver) startNewGame('evolution', state.autoPlay, state.mlMode);
+        closeHeaderMenu();
+      });
+    }
     btnModeZen.addEventListener('click', () => {
       if (state.mode !== 'zen' || state.gameOver) startNewGame('zen', state.autoPlay, state.mlMode);
+      closeHeaderMenu();
     });
 
     btnMute.addEventListener('click', () => {
