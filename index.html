@@ -173,13 +173,20 @@
           </button>
         </div>
 
-        <div class="pt-1 border-t border-[var(--border)]">
+        <div class="pt-1 border-t border-[var(--border)] space-y-1.5">
           <button id="btnToggleTouchBtns" type="button" aria-pressed="true"
             class="w-full inline-flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-medium text-[var(--foreground)] cursor-pointer"
             data-tip="下部のフリッパー／発射ボタンの表示ON/OFFを切り替えます（タッチ対応端末では初期非表示）。"
             data-tip-en="Show/hide bottom flipper & launch buttons (hidden by default on touch devices).">
             <span data-i18n="menuFlipperBtns">操作ボタン表示</span>
             <span id="touchBtnsStateLabel" class="font-mono text-[11px] text-[var(--muted-foreground)]">ON</span>
+          </button>
+          <button id="btnToggleShakeSensor" type="button" aria-pressed="true"
+            class="w-full inline-flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-medium text-[var(--foreground)] cursor-pointer"
+            data-tip="スマホを大きく振ったときの加速度センサー台揺らし（NUDGE）のON/OFFを切り替えます。iOSでは初回許可が必要です。"
+            data-tip-en="Toggle smartphone shake-sensor table nudge (requests motion permission on iOS).">
+            <span data-i18n="menuShakeNudge">📱 シェイク台揺らし</span>
+            <span id="shakeSensorStateLabel" class="font-mono text-[11px] text-[var(--muted-foreground)]">ON</span>
           </button>
         </div>
 
@@ -822,7 +829,7 @@
           <ul class="space-y-1 list-disc pl-4">
             <li><strong class="text-[var(--foreground)]">部分穴あき＆内部反射</strong>：ボールが辺に当たるとボール大の穴が開き、内部へ飛び込むと残りの辺で連続反射（スコア <strong class="text-[var(--foreground)]">×1.5</strong>）。</li>
             <li><strong class="text-[var(--foreground)]">共鳴（Sync Time）</strong>：全頂点が対称姿勢へ近づく（SYNC 84%↑）瞬間に当てると和音カデンツ＋大ボーナス。</li>
-            <li><strong class="text-[var(--foreground)]">操作キー</strong>：<code class="font-mono text-[var(--foreground)]">A / ←</code> 左×2フリッパー、<code class="font-mono text-[var(--foreground)]">D / →</code> 右×2フリッパー、<code class="font-mono text-[var(--foreground)]">Space</code> 発射／台揺らし、<code class="font-mono text-[var(--foreground)]">P</code> 自動プレイ、<code class="font-mono text-[var(--foreground)]">L</code> 機械学習、<code class="font-mono text-[var(--foreground)]">M</code> ミュート、<code class="font-mono text-[var(--foreground)]">R</code> 姿勢リセット、<code class="font-mono text-[var(--foreground)]">H</code> ヘルプ。</li>
+            <li><strong class="text-[var(--foreground)]">操作キー</strong>：<code class="font-mono text-[var(--foreground)]">A / ←</code> 左×2フリッパー、<code class="font-mono text-[var(--foreground)]">D / →</code> 右×2フリッパー、<code class="font-mono text-[var(--foreground)]">Space</code> 発射／台揺らし（スマホは本体を大きく振って台揺らし）、<code class="font-mono text-[var(--foreground)]">P</code> 自動プレイ、<code class="font-mono text-[var(--foreground)]">L</code> 機械学習、<code class="font-mono text-[var(--foreground)]">M</code> ミュート、<code class="font-mono text-[var(--foreground)]">R</code> 姿勢リセット、<code class="font-mono text-[var(--foreground)]">H</code> ヘルプ。</li>
           </ul>
         </section>
 
@@ -862,7 +869,7 @@
           <ul class="space-y-1 list-disc pl-4">
             <li><strong class="text-[var(--foreground)]">Breakout Holes &amp; Core Ricochets</strong>: Hitting an edge carves a ball-sized opening; entering the hypercube interior chains continuous line reflections for a <strong class="text-[var(--foreground)]">×1.5</strong> score bonus.</li>
             <li><strong class="text-[var(--foreground)]">Resonance (Sync Time)</strong>: Hit any edge when vertices align near symmetry (SYNC ≥ 84%) to trigger a harmonic chord cadence &amp; big bonus.</li>
-            <li><strong class="text-[var(--foreground)]">Shortcuts</strong>: <code class="font-mono text-[var(--foreground)]">A / ←</code> Left ×2 Flippers, <code class="font-mono text-[var(--foreground)]">D / →</code> Right ×2 Flippers, <code class="font-mono text-[var(--foreground)]">Space</code> Launch / Nudge, <code class="font-mono text-[var(--foreground)]">P</code> Auto-Play, <code class="font-mono text-[var(--foreground)]">L</code> ML Mode, <code class="font-mono text-[var(--foreground)]">M</code> Mute, <code class="font-mono text-[var(--foreground)]">R</code> Reset Pose, <code class="font-mono text-[var(--foreground)]">H</code> Help.</li>
+            <li><strong class="text-[var(--foreground)]">Shortcuts</strong>: <code class="font-mono text-[var(--foreground)]">A / ←</code> Left ×2 Flippers, <code class="font-mono text-[var(--foreground)]">D / →</code> Right ×2 Flippers, <code class="font-mono text-[var(--foreground)]">Space</code> Launch / Table Nudge (shake phone hard on mobile), <code class="font-mono text-[var(--foreground)]">P</code> Auto-Play, <code class="font-mono text-[var(--foreground)]">L</code> ML Mode, <code class="font-mono text-[var(--foreground)]">M</code> Mute, <code class="font-mono text-[var(--foreground)]">R</code> Reset Pose, <code class="font-mono text-[var(--foreground)]">H</code> Help.</li>
           </ul>
         </section>
 
@@ -1758,6 +1765,8 @@
       speedMult: 1.0,
       flipperScale: 1.10,        // 0.70 (HARD) .. 1.00 (NORMAL) .. 1.10 (default) .. 1.25 (EASY)
       showControlButtons: true,  // Auto-hidden on touch-capable devices; toggleable in menu
+      shakeNudgeEnabled: true,   // Smartphone accelerometer shake nudge
+      nudgeCooldown: 0,
       started: false,
       gameOver: false,
 
@@ -3241,6 +3250,7 @@
       const ai = state.ai;
       if (ai.techniqueTimer > 0) ai.techniqueTimer = Math.max(0, ai.techniqueTimer - dt);
       if (ai.slapCooldown > 0) ai.slapCooldown = Math.max(0, ai.slapCooldown - dt);
+      if (state.nudgeCooldown > 0) state.nudgeCooldown = Math.max(0, state.nudgeCooldown - dt);
       ai.shakeX *= Math.pow(0.001, dt);
       ai.shakeY *= Math.pow(0.001, dt);
       if (Math.abs(ai.shakeX) < 0.08) ai.shakeX = 0;
@@ -5054,6 +5064,8 @@
     const tactileControlStrip = document.getElementById('tactileControlStrip');
     const btnToggleTouchBtns = document.getElementById('btnToggleTouchBtns');
     const touchBtnsStateLabel = document.getElementById('touchBtnsStateLabel');
+    const btnToggleShakeSensor = document.getElementById('btnToggleShakeSensor');
+    const shakeSensorStateLabel = document.getElementById('shakeSensorStateLabel');
     const elTimbreBadge = document.getElementById('hudTimbreBadge');
     const btnHeaderMenu = document.getElementById('btnHeaderMenu');
     const headerMenuDropdown = document.getElementById('headerMenuDropdown');
@@ -5084,6 +5096,7 @@
         btnMenu: 'メニュー',
         menuModeLabel: 'モード',
         menuFlipperBtns: '操作ボタン表示',
+        menuShakeNudge: '📱 シェイク台揺らし',
         btnSettings: '詳細設定',
         labelTimbre: '音色 (10種)',
         hudGoalShort: '0%でWAVEクリア',
@@ -5092,7 +5105,7 @@
         overlayMoreModes: '他のモード・次元を選ぶ（2D〜5D / 自動AI / 機械学習）',
         btnStart: '▶ スタート（おすすめ：4D Arcade）',
         btnStartAuto: '🤖 自動プレイ',
-        overlayShortcuts: '[A/←] 左 ・ [D/→] 右 ・ [Space] 発射 ・ [T] ランキング ・ [H] ヘルプ',
+        overlayShortcuts: '[A/←] 左 ・ [D/→] 右 ・ [Space] 発射／台揺らし ・ スマホ振りで台揺らし',
         scoreEntryLabel: '🏆 ハイスコア登録 (英字3文字 A–Z)',
         btnSubmitScore: '登録',
         scoreFilterNote: '※半角アルファベット（A–Z）1〜3文字で入力してください。',
@@ -5129,6 +5142,7 @@
         btnMenu: 'Menu',
         menuModeLabel: 'Mode',
         menuFlipperBtns: 'Control Buttons',
+        menuShakeNudge: '📱 Shake Nudge',
         btnSettings: 'Controls',
         labelTimbre: 'Timbre (10)',
         hudGoalShort: '0% = WAVE CLEAR',
@@ -5137,7 +5151,7 @@
         overlayMoreModes: 'More Modes & Dimensions (2D–5D / Pro AI / DQN ML)',
         btnStart: '▶ Start (Recommended: 4D Arcade)',
         btnStartAuto: '🤖 Auto-Play',
-        overlayShortcuts: '[A/←] Left · [D/→] Right · [Space] Launch · [T] Ranking · [H] Help',
+        overlayShortcuts: '[A/←] Left · [D/→] Right · [Space] Launch/Nudge · Shake phone to Nudge',
         scoreEntryLabel: '🏆 HIGH SCORE ENTRY (3 LETTERS A–Z)',
         btnSubmitScore: 'SAVE',
         scoreFilterNote: 'Enter 1–3 English letters (A–Z).',
@@ -5785,6 +5799,12 @@
       if (touchBtnsStateLabel) {
         touchBtnsStateLabel.textContent = state.showControlButtons ? 'ON' : 'OFF';
       }
+      if (btnToggleShakeSensor) {
+        btnToggleShakeSensor.setAttribute('aria-pressed', String(state.shakeNudgeEnabled));
+      }
+      if (shakeSensorStateLabel) {
+        shakeSensorStateLabel.textContent = state.shakeNudgeEnabled ? 'ON' : 'OFF';
+      }
 
       // Mute state
       elMuteIcon.textContent = synth.muted ? '🔇' : '🔊';
@@ -5928,8 +5948,59 @@
       syncUI();
     }
 
+    function triggerTableNudge(dirX = 0, intensity = 1.0, source = 'key') {
+      if (!state.started || state.gameOver || state.ballReadyToLaunch || !state.ball.inPlay) return false;
+      if (state.nudgeCooldown > 0) return false;
+      synth.init();
+      const b = state.ball;
+      const clampedInt = clamp(intensity, 0.75, 1.4);
+      state.nudgeCooldown = source === 'shake' ? 0.55 : 0.38;
+
+      if (state.mode === 'zen') {
+        // Gentle musical energy pulse in Zen mode
+        b.vy -= 260 * clampedInt;
+        b.vx += (dirX !== 0 ? dirX * 160 : (Math.random() - 0.5) * 180) * clampedInt;
+      } else {
+        // Tactile pinball table nudge in Arcade mode
+        const nudgeX = dirX !== 0
+          ? dirX * 155 * clampedInt
+          : (Math.random() - 0.5) * 145 * clampedInt;
+        const nudgeY = -(120 * clampedInt);
+        b.vx += nudgeX;
+        b.vy += nudgeY;
+        if (b.insideCube && state.dimension >= 3) {
+          b.vz = clamp((b.vz || 0) + (Math.random() - 0.5) * 0.9, -2.6, 2.6);
+        }
+        // Visual playfield cabinet jolt (decays smoothly in updateAutoPlay)
+        const joltSign = dirX !== 0 ? -Math.sign(dirX) : (nudgeX >= 0 ? -1 : 1);
+        state.ai.shakeX = joltSign * (6.5 * clampedInt);
+        state.ai.shakeY = -(4.5 * clampedInt);
+      }
+
+      if (!synth.suppressAudio) {
+        const pan = clamp((b.x - MAIN_CX) / 220, -0.8, 0.8);
+        synth.triggerSoftPerc(118, 48, 0.14, pan);
+        state.ripples.push({
+          x: b.x, y: b.y, r: BALL_R + 2, maxR: 38, alpha: 0.55,
+          rgb: source === 'shake' ? [94, 234, 212] : [255, 198, 130]
+        });
+        state.popups.push({
+          x: clamp(b.x, 72, DIVIDER_X - 72),
+          y: Math.max(76, b.y - 18),
+          text: source === 'shake' ? 'SHAKE NUDGE!' : 'NUDGE!',
+          sub: '',
+          rgb: source === 'shake' ? [94, 234, 212] : [255, 198, 130],
+          alpha: 0.92,
+          vy: -36
+        });
+      }
+      try { if (navigator.vibrate) navigator.vibrate(28); } catch (_) {}
+      return true;
+    }
+
     function handleLaunchPress() {
       synth.init();
+      ensureShakeSensorOnGesture();
       if (!state.started || state.gameOver) {
         startNewGame(state.mode, state.autoPlay, state.mlMode);
         return;
@@ -5937,14 +6008,8 @@
       if (state.ballReadyToLaunch) {
         state.chargingLaunch = true;
         state.launchHoldStart = performance.now();
-      } else if (state.mode === 'zen') {
-        // Gentle musical energy pulse in Zen mode
-        state.ball.vy -= 260;
-        state.ball.vx += (Math.random() - 0.5) * 180;
       } else {
-        // Light table nudge in Arcade mode
-        state.ball.vx += (Math.random() - 0.5) * 90;
-        state.ball.vy -= 65;
+        triggerTableNudge(0, 1.0, 'key');
       }
     }
 
@@ -6260,6 +6325,106 @@
       btnToggleTouchBtns.addEventListener('click', () => {
         state.showControlButtons = !state.showControlButtons;
         try { localStorage.setItem(CTRL_BTNS_STORAGE_KEY, state.showControlButtons ? '1' : '0'); } catch (_) {}
+        syncUI();
+        closeHeaderMenu();
+      });
+    }
+
+    // Smartphone Accelerometer Shake-to-Nudge (devicemotion, Android + iOS 13+ permission)
+    const SHAKE_NUDGE_STORAGE_KEY = 'hypercube_pinball_shake_nudge';
+    let shakeSensorAttached = false;
+    let shakePermissionRequested = false;
+    let lastShakeMs = 0;
+    let gravEstX = 0, gravEstY = 0, gravEstZ = 0, gravInit = false;
+
+    try {
+      const savedShake = localStorage.getItem(SHAKE_NUDGE_STORAGE_KEY);
+      if (savedShake === '0' || savedShake === '1') {
+        state.shakeNudgeEnabled = savedShake === '1';
+      }
+    } catch (_) {}
+
+    function onDeviceMotionShake(e) {
+      if (!state.shakeNudgeEnabled) return;
+      if (!state.started || state.gameOver || state.ballReadyToLaunch || !state.ball.inPlay) return;
+      const now = performance.now();
+      if (now - lastShakeMs < 550) return;
+
+      let lx = 0, ly = 0, lz = 0;
+      const acc = e.acceleration;
+      if (acc && (acc.x !== null || acc.y !== null || acc.z !== null)) {
+        lx = acc.x || 0;
+        ly = acc.y || 0;
+        lz = acc.z || 0;
+      } else if (e.accelerationIncludingGravity) {
+        const ag = e.accelerationIncludingGravity;
+        const rx = ag.x || 0, ry = ag.y || 0, rz = ag.z || 0;
+        if (!gravInit) {
+          gravEstX = rx; gravEstY = ry; gravEstZ = rz;
+          gravInit = true;
+          return;
+        }
+        // High-pass filter to remove steady gravity vector
+        gravEstX = 0.84 * gravEstX + 0.16 * rx;
+        gravEstY = 0.84 * gravEstY + 0.16 * ry;
+        gravEstZ = 0.84 * gravEstZ + 0.16 * rz;
+        lx = rx - gravEstX;
+        ly = ry - gravEstY;
+        lz = rz - gravEstZ;
+      } else {
+        return;
+      }
+
+      const mag = Math.hypot(lx, ly, lz);
+      // Require a deliberate strong phone shake (~1.8G linear acceleration) so normal taps never false-trigger
+      const SHAKE_THRESHOLD = 17.5;
+      if (mag >= SHAKE_THRESHOLD) {
+        lastShakeMs = now;
+        const dirX = Math.abs(lx) > 3.0 ? clamp(lx / 16, -1.2, 1.2) : 0;
+        const intensity = clamp(mag / 20, 0.95, 1.35);
+        triggerTableNudge(dirX, intensity, 'shake');
+      }
+    }
+
+    function attachShakeListener() {
+      if (shakeSensorAttached || typeof window === 'undefined' || !('DeviceMotionEvent' in window)) return;
+      window.addEventListener('devicemotion', onDeviceMotionShake, { passive: true });
+      shakeSensorAttached = true;
+    }
+
+    function ensureShakeSensorOnGesture() {
+      if (!state.shakeNudgeEnabled || shakeSensorAttached) return;
+      if (typeof DeviceMotionEvent === 'undefined') return;
+      if (typeof DeviceMotionEvent.requestPermission === 'function') {
+        if (shakePermissionRequested) return;
+        shakePermissionRequested = true;
+        DeviceMotionEvent.requestPermission()
+          .then(res => {
+            if (res === 'granted') attachShakeListener();
+          })
+          .catch(() => {});
+      } else {
+        attachShakeListener();
+      }
+    }
+
+    // Auto-attach immediately on Android / browsers that don't require an iOS permission prompt
+    if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission !== 'function') {
+      attachShakeListener();
+    }
+
+    // Also request iOS motion permission cleanly on first Start or canvas tap
+    btnStartOverlay.addEventListener('click', ensureShakeSensorOnGesture);
+    canvas.addEventListener('pointerdown', ensureShakeSensorOnGesture, { passive: true });
+
+    if (btnToggleShakeSensor) {
+      btnToggleShakeSensor.addEventListener('click', () => {
+        state.shakeNudgeEnabled = !state.shakeNudgeEnabled;
+        try { localStorage.setItem(SHAKE_NUDGE_STORAGE_KEY, state.shakeNudgeEnabled ? '1' : '0'); } catch (_) {}
+        if (state.shakeNudgeEnabled) {
+          shakePermissionRequested = false;
+          ensureShakeSensorOnGesture();
+        }
         syncUI();
         closeHeaderMenu();
       });
