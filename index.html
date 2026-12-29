@@ -82,13 +82,85 @@
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen">
   <div class="max-w-4xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3">
     <!-- Compact Non-Overflowing Header (v1.1) -->
+    <!-- Unified 10-Instrument Vector Icon Sprite Sheet (consistent 20x20 line-art style) -->
+    <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+      <!-- 1. Piano: Grand keyboard keys -->
+      <symbol id="ico-piano" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2.5" y="4" width="15" height="12" rx="2"/>
+        <path d="M6.2 4v7.2M10 4v12M13.8 4v7.2"/>
+        <rect x="5" y="4" width="2.4" height="6.8" rx="0.5" fill="currentColor" stroke="none"/>
+        <rect x="12.6" y="4" width="2.4" height="6.8" rx="0.5" fill="currentColor" stroke="none"/>
+      </symbol>
+      <!-- 2. Guitar: Acoustic guitar body, soundhole & neck -->
+      <symbol id="ico-guitar" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12.5 7.5L16.8 3.2M15.4 2.4l2.2 2.2"/>
+        <path d="M11.6 8.4c1.3 1.3 1.4 3.3.2 4.5-.8.8-2 .9-2.8 1.7-.9.9-1 2.3-2.1 3-1.4.9-3.4.5-4.3-.8-.9-1.3-.7-3.1.4-4.2.9-.9 2.2-1 3.1-1.9.8-.8.9-2 1.7-2.8 1.1-1.1 2.7-.8 3.8.5z"/>
+        <circle cx="8.2" cy="11.8" r="1.2" fill="currentColor" stroke="none"/>
+      </symbol>
+      <!-- 3. Tin Whistle: Vertical fipple flute with mouthpiece & finger holes -->
+      <symbol id="ico-whistle" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M13.8 2.6l2.8 2.8-10.2 10.2-2.8-2.8L13.8 2.6z"/>
+        <path d="M12.3 4.1l2.8 2.8"/>
+        <circle cx="11.2" cy="8.2" r="0.85" fill="currentColor" stroke="none"/>
+        <circle cx="9.2" cy="10.2" r="0.85" fill="currentColor" stroke="none"/>
+        <circle cx="7.2" cy="12.2" r="0.85" fill="currentColor" stroke="none"/>
+      </symbol>
+      <!-- 4. Koto: Horizontal Japanese koto body, strings & bridges (柱) -->
+      <symbol id="ico-koto" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2 8.2C2 7 3 6.2 4.5 6.2h11c1.5 0 2.5.8 2.5 2v3.6c0 1.2-1 2-2.5 2h-11C3 13.8 2 13 2 11.8V8.2z"/>
+        <path d="M3.5 8.6h13M3.5 11.4h13" stroke-width="1.1"/>
+        <path d="M6.8 7.5l1.1 2.2M10 7.5l1.1 2.2M13.2 7.5l1.1 2.2" stroke-width="1.4"/>
+      </symbol>
+      <!-- 5. Shoegaze: Electric guitar + shimmering reverb/fuzz waves -->
+      <symbol id="ico-shoegaze" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2.5 10c1.4-3.6 3.1-3.6 4.5 0s3.1 3.6 4.5 0 3.1-3.6 4.5 0"/>
+        <path d="M3.5 13.8c1.6-1.8 3.2-1.8 4.8 0s3.2 1.8 4.8 0 2.4-1.2 3.4 0" opacity="0.65" stroke-width="1.2"/>
+        <path d="M3.5 6.2c1.6-1.8 3.2-1.8 4.8 0s3.2 1.8 4.8 0 2.4-1.2 3.4 0" opacity="0.65" stroke-width="1.2"/>
+      </symbol>
+      <!-- 6. FM Synth: Carrier + Modulator FM waveform inside synth module -->
+      <symbol id="ico-fm_synth" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2.5" y="4" width="15" height="12" rx="2.2"/>
+        <path d="M4.5 10c1-4 2.2-4 3.2 0s1.6 4 2.3 0 1.4-4 2.3 0 2.2 4 3.2 0"/>
+      </symbol>
+      <!-- 7. Marimba: Graduated wooden tone bars & two mallets -->
+      <symbol id="ico-marimba" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="6" width="2.6" height="10.5" rx="0.8"/>
+        <rect x="7" y="7.5" width="2.6" height="9" rx="0.8"/>
+        <rect x="11" y="9" width="2.6" height="7.5" rx="0.8"/>
+        <rect x="15" y="10.5" width="2.4" height="6" rx="0.8"/>
+        <path d="M9.5 3.2l4.8 3.4"/>
+        <circle cx="14.8" cy="6.8" r="1.2" fill="currentColor" stroke="none"/>
+      </symbol>
+      <!-- 8. Glass Harp: Singing wine glasses with resonance arc -->
+      <symbol id="ico-glass" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4.5 5h5v3.2a2.5 2.5 0 0 1-5 0V5zM7 10.7v5.3M5 16h4"/>
+        <path d="M11.5 6.8h4.5v2.7a2.25 2.25 0 0 1-4.5 0V6.8zM13.75 11.8V16M12 16h3.5"/>
+        <path d="M6 2.8c1.5-.8 3.5-.8 5 0" stroke-width="1.2"/>
+      </symbol>
+      <!-- 9. Chiptune: 8-bit square wave + microchip pins -->
+      <symbol id="ico-chiptune" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3.5" y="4.5" width="13" height="11" rx="1.8"/>
+        <path d="M5.5 11.5h2.2V8h2.6v3.5h2.2V8h2"/>
+        <path d="M7 2.5v2M13 2.5v2M7 15.5v2M13 15.5v2" stroke-width="1.3"/>
+      </symbol>
+      <!-- 10. Analog Lead: Sawtooth wave + analog filter knobs -->
+      <symbol id="ico-analog" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2.5" y="3.5" width="15" height="13" rx="2"/>
+        <path d="M5 10.5l3.2-4v4l3.2-4v4"/>
+        <circle cx="14.5" cy="8.5" r="1.3"/>
+        <circle cx="7" cy="13.8" r="1" fill="currentColor" stroke="none"/>
+        <circle cx="11" cy="13.8" r="1" fill="currentColor" stroke="none"/>
+        <circle cx="14.5" cy="13.8" r="1" fill="currentColor" stroke="none"/>
+      </symbol>
+    </svg>
+
     <header class="relative flex items-center justify-between gap-2 pb-2 mb-2.5 border-b border-[var(--border)]">
       <div class="flex items-center gap-1.5 min-w-0">
         <h1 class="text-sm sm:text-base font-semibold tracking-tight text-[var(--foreground)] truncate">
           Hypercube Pinball
         </h1>
         <span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-semibold shrink-0"
-          style="background: rgba(255, 158, 74, 0.16); color: #ffbe76;">v1.1</span>
+          style="background: rgba(255, 158, 74, 0.16); color: #ffbe76;">v1.2</span>
       </div>
 
       <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
@@ -403,16 +475,16 @@
 
         <!-- Always-Visible In-Play Instrument Icon Bar (switch timbres mid-game on PC & mobile) -->
         <div id="quickTimbreBar" class="w-full max-w-[420px] mt-1.5 flex items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--card)] p-1" role="group" aria-label="Instrument Timbre Icons">
-          <button type="button" data-timbre="piano" aria-label="Piano" class="timbre-btn seg-btn flex-1 h-8 rounded-lg border border-transparent flex items-center justify-center text-base leading-none cursor-pointer" data-tip="🎹 ピアノ" data-tip-en="🎹 Piano">🎹</button>
-          <button type="button" data-timbre="guitar" aria-label="Guitar" class="timbre-btn seg-btn flex-1 h-8 rounded-lg border border-transparent flex items-center justify-center text-base leading-none cursor-pointer" data-tip="🎸 ギター" data-tip-en="🎸 Guitar">🎸</button>
-          <button type="button" data-timbre="whistle" aria-label="Tin Whistle" class="timbre-btn seg-btn flex-1 h-8 rounded-lg border border-transparent flex items-center justify-center text-base leading-none cursor-pointer" data-tip="🪈 ティンホイッスル" data-tip-en="🪈 Tin Whistle">🪈</button>
-          <button type="button" data-timbre="koto" aria-label="Koto" class="timbre-btn seg-btn flex-1 h-8 rounded-lg border border-transparent flex items-center justify-center text-base leading-none cursor-pointer" data-tip="🪕 箏" data-tip-en="🪕 Koto">🪕</button>
-          <button type="button" data-timbre="shoegaze" aria-label="Shoegaze" class="timbre-btn seg-btn flex-1 h-8 rounded-lg border border-transparent flex items-center justify-center text-base leading-none cursor-pointer" data-tip="🌌 シューゲイザー" data-tip-en="🌌 Shoegaze">🌌</button>
-          <button type="button" data-timbre="fm_synth" aria-label="FM Synth" class="timbre-btn seg-btn flex-1 h-8 rounded-lg border border-transparent flex items-center justify-center text-base leading-none cursor-pointer" data-tip="✨ FMシンセ" data-tip-en="✨ FM Synth">✨</button>
-          <button type="button" data-timbre="marimba" aria-label="Marimba" class="timbre-btn seg-btn flex-1 h-8 rounded-lg border border-transparent flex items-center justify-center text-base leading-none cursor-pointer" data-tip="🥁 マリンバ" data-tip-en="🥁 Marimba">🥁</button>
-          <button type="button" data-timbre="glass" aria-label="Glass Harp" class="timbre-btn seg-btn flex-1 h-8 rounded-lg border border-transparent flex items-center justify-center text-base leading-none cursor-pointer" data-tip="🥂 グラスハープ" data-tip-en="🥂 Glass Harp">🥂</button>
-          <button type="button" data-timbre="chiptune" aria-label="Chiptune" class="timbre-btn seg-btn flex-1 h-8 rounded-lg border border-transparent flex items-center justify-center text-base leading-none cursor-pointer" data-tip="👾 チップチューン" data-tip-en="👾 Chiptune">👾</button>
-          <button type="button" data-timbre="analog" aria-label="Analog Lead" class="timbre-btn seg-btn flex-1 h-8 rounded-lg border border-transparent flex items-center justify-center text-base leading-none cursor-pointer" data-tip="🎛 アナログリード" data-tip-en="🎛 Analog Lead">🎛</button>
+          <button type="button" data-timbre="piano" aria-label="Piano" class="timbre-btn seg-btn flex-1 h-8 rounded-lg border border-transparent flex items-center justify-center cursor-pointer" data-tip="ピアノ (Grand Piano)" data-tip-en="Piano (Grand Piano)"><svg class="w-4 h-4"><use href="#ico-piano"></use></svg></button>
+          <button type="button" data-timbre="guitar" aria-label="Guitar" class="timbre-btn seg-btn flex-1 h-8 rounded-lg border border-transparent flex items-center justify-center cursor-pointer" data-tip="ギター (Steel Guitar)" data-tip-en="Guitar (Steel Guitar)"><svg class="w-4 h-4"><use href="#ico-guitar"></use></svg></button>
+          <button type="button" data-timbre="whistle" aria-label="Tin Whistle" class="timbre-btn seg-btn flex-1 h-8 rounded-lg border border-transparent flex items-center justify-center cursor-pointer" data-tip="ティンホイッスル (Tin Whistle)" data-tip-en="Tin Whistle"><svg class="w-4 h-4"><use href="#ico-whistle"></use></svg></button>
+          <button type="button" data-timbre="koto" aria-label="Koto" class="timbre-btn seg-btn flex-1 h-8 rounded-lg border border-transparent flex items-center justify-center cursor-pointer" data-tip="箏 (Japanese Koto)" data-tip-en="Koto"><svg class="w-4 h-4"><use href="#ico-koto"></use></svg></button>
+          <button type="button" data-timbre="shoegaze" aria-label="Shoegaze" class="timbre-btn seg-btn flex-1 h-8 rounded-lg border border-transparent flex items-center justify-center cursor-pointer" data-tip="シューゲイザー (Shoegaze Guitar)" data-tip-en="Shoegaze"><svg class="w-4 h-4"><use href="#ico-shoegaze"></use></svg></button>
+          <button type="button" data-timbre="fm_synth" aria-label="FM Synth" class="timbre-btn seg-btn flex-1 h-8 rounded-lg border border-transparent flex items-center justify-center cursor-pointer" data-tip="FMシンセ (FM E.Piano)" data-tip-en="FM Synth"><svg class="w-4 h-4"><use href="#ico-fm_synth"></use></svg></button>
+          <button type="button" data-timbre="marimba" aria-label="Marimba" class="timbre-btn seg-btn flex-1 h-8 rounded-lg border border-transparent flex items-center justify-center cursor-pointer" data-tip="マリンバ (Marimba)" data-tip-en="Marimba"><svg class="w-4 h-4"><use href="#ico-marimba"></use></svg></button>
+          <button type="button" data-timbre="glass" aria-label="Glass Harp" class="timbre-btn seg-btn flex-1 h-8 rounded-lg border border-transparent flex items-center justify-center cursor-pointer" data-tip="グラスハープ (Glass Harp)" data-tip-en="Glass Harp"><svg class="w-4 h-4"><use href="#ico-glass"></use></svg></button>
+          <button type="button" data-timbre="chiptune" aria-label="Chiptune" class="timbre-btn seg-btn flex-1 h-8 rounded-lg border border-transparent flex items-center justify-center cursor-pointer" data-tip="チップチューン (Chiptune)" data-tip-en="Chiptune"><svg class="w-4 h-4"><use href="#ico-chiptune"></use></svg></button>
+          <button type="button" data-timbre="analog" aria-label="Analog Lead" class="timbre-btn seg-btn flex-1 h-8 rounded-lg border border-transparent flex items-center justify-center cursor-pointer" data-tip="アナログリード (Analog Lead)" data-tip-en="Analog Lead"><svg class="w-4 h-4"><use href="#ico-analog"></use></svg></button>
         </div>
 
         <!-- Tactile Control Strip (Auto-hidden on touch-capable devices) -->
@@ -573,19 +645,19 @@
           <div class="pt-1.5 space-y-1 border-t border-[var(--border)]">
             <div class="flex items-center justify-between text-xs">
               <span class="text-[var(--muted-foreground)]" data-i18n="labelTimbre">音色 (10種)</span>
-              <span id="hudTimbreBadge" class="font-mono text-[11px] text-[var(--foreground)]">🎹 ピアノ</span>
+              <span id="hudTimbreBadge" class="inline-flex items-center gap-1 font-mono text-[11px] text-[var(--foreground)]">ピアノ</span>
             </div>
             <div class="grid grid-cols-2 gap-1 text-[11px]" id="timbreButtons" role="group" aria-label="Select Timbre">
-              <button type="button" data-timbre="piano" class="timbre-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] text-left font-medium cursor-pointer truncate">🎹 <span data-timbre-label="piano">ピアノ</span></button>
-              <button type="button" data-timbre="guitar" class="timbre-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] text-left font-medium cursor-pointer truncate">🎸 <span data-timbre-label="guitar">ギター</span></button>
-              <button type="button" data-timbre="whistle" class="timbre-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] text-left font-medium cursor-pointer truncate">🪈 <span data-timbre-label="whistle">ティンホイッスル</span></button>
-              <button type="button" data-timbre="koto" class="timbre-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] text-left font-medium cursor-pointer truncate">🪕 <span data-timbre-label="koto">箏</span></button>
-              <button type="button" data-timbre="shoegaze" class="timbre-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] text-left font-medium cursor-pointer truncate">🌌 <span data-timbre-label="shoegaze">シューゲイザー</span></button>
-              <button type="button" data-timbre="fm_synth" class="timbre-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] text-left font-medium cursor-pointer truncate">✨ <span data-timbre-label="fm_synth">FMシンセ</span></button>
-              <button type="button" data-timbre="marimba" class="timbre-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] text-left font-medium cursor-pointer truncate">🥁 <span data-timbre-label="marimba">マリンバ</span></button>
-              <button type="button" data-timbre="glass" class="timbre-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] text-left font-medium cursor-pointer truncate">🥂 <span data-timbre-label="glass">グラスハープ</span></button>
-              <button type="button" data-timbre="chiptune" class="timbre-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] text-left font-medium cursor-pointer truncate">👾 <span data-timbre-label="chiptune">チップチューン</span></button>
-              <button type="button" data-timbre="analog" class="timbre-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] text-left font-medium cursor-pointer truncate">🎛 <span data-timbre-label="analog">アナログリード</span></button>
+              <button type="button" data-timbre="piano" class="timbre-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] inline-flex items-center gap-1.5 font-medium cursor-pointer truncate"><svg class="w-3.5 h-3.5 shrink-0"><use href="#ico-piano"></use></svg><span class="truncate" data-timbre-label="piano">ピアノ</span></button>
+              <button type="button" data-timbre="guitar" class="timbre-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] inline-flex items-center gap-1.5 font-medium cursor-pointer truncate"><svg class="w-3.5 h-3.5 shrink-0"><use href="#ico-guitar"></use></svg><span class="truncate" data-timbre-label="guitar">ギター</span></button>
+              <button type="button" data-timbre="whistle" class="timbre-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] inline-flex items-center gap-1.5 font-medium cursor-pointer truncate"><svg class="w-3.5 h-3.5 shrink-0"><use href="#ico-whistle"></use></svg><span class="truncate" data-timbre-label="whistle">ティンホイッスル</span></button>
+              <button type="button" data-timbre="koto" class="timbre-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] inline-flex items-center gap-1.5 font-medium cursor-pointer truncate"><svg class="w-3.5 h-3.5 shrink-0"><use href="#ico-koto"></use></svg><span class="truncate" data-timbre-label="koto">箏</span></button>
+              <button type="button" data-timbre="shoegaze" class="timbre-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] inline-flex items-center gap-1.5 font-medium cursor-pointer truncate"><svg class="w-3.5 h-3.5 shrink-0"><use href="#ico-shoegaze"></use></svg><span class="truncate" data-timbre-label="shoegaze">シューゲイザー</span></button>
+              <button type="button" data-timbre="fm_synth" class="timbre-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] inline-flex items-center gap-1.5 font-medium cursor-pointer truncate"><svg class="w-3.5 h-3.5 shrink-0"><use href="#ico-fm_synth"></use></svg><span class="truncate" data-timbre-label="fm_synth">FMシンセ</span></button>
+              <button type="button" data-timbre="marimba" class="timbre-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] inline-flex items-center gap-1.5 font-medium cursor-pointer truncate"><svg class="w-3.5 h-3.5 shrink-0"><use href="#ico-marimba"></use></svg><span class="truncate" data-timbre-label="marimba">マリンバ</span></button>
+              <button type="button" data-timbre="glass" class="timbre-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] inline-flex items-center gap-1.5 font-medium cursor-pointer truncate"><svg class="w-3.5 h-3.5 shrink-0"><use href="#ico-glass"></use></svg><span class="truncate" data-timbre-label="glass">グラスハープ</span></button>
+              <button type="button" data-timbre="chiptune" class="timbre-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] inline-flex items-center gap-1.5 font-medium cursor-pointer truncate"><svg class="w-3.5 h-3.5 shrink-0"><use href="#ico-chiptune"></use></svg><span class="truncate" data-timbre-label="chiptune">チップチューン</span></button>
+              <button type="button" data-timbre="analog" class="timbre-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] inline-flex items-center gap-1.5 font-medium cursor-pointer truncate"><svg class="w-3.5 h-3.5 shrink-0"><use href="#ico-analog"></use></svg><span class="truncate" data-timbre-label="analog">アナログリード</span></button>
             </div>
           </div>
 
@@ -772,16 +844,6 @@
         </div>
       </aside>
     </main>
-
-    <!-- Compact License & Credits Footer -->
-    <footer class="mt-2 pt-2 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-[10px] text-[var(--muted-foreground)]">
-      <span>
-        Libraries: <strong class="text-[var(--foreground)]">Tailwind CSS</strong> (MIT) · <strong class="text-[var(--foreground)]">Cloudflare Workers / D1</strong> (Apache-2.0 / MIT) · Fonts: OS System Fonts (No external webfonts) · Audio: Web Audio API Procedural Synth (Original / No external SFX)
-      </span>
-      <button id="btnOpenLicenses" type="button" class="underline hover:text-[var(--foreground)] cursor-pointer shrink-0">
-        📜 Licenses / ライセンス詳細
-      </button>
-    </footer>
   </div>
 
   <!-- Cloud High Score Ranking Modal (Top 20) -->
@@ -849,6 +911,55 @@
         </button>
       </div>
 
+      <!-- Visual Illustrated Controls Guide (PC + Smartphone) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <!-- PC Controls Diagram -->
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-2.5">
+          <div class="text-[11px] font-semibold text-[var(--foreground)] mb-1.5 flex items-center justify-between">
+            <span>💻 PC 操作 / Keyboard</span>
+            <span class="font-mono text-[10px] text-[var(--muted-foreground)]">A·D / ←·→ / Space</span>
+          </div>
+          <svg viewBox="0 0 260 112" class="w-full h-auto block" role="img" aria-label="PC Controls Diagram">
+            <rect x="2" y="2" width="256" height="108" rx="10" fill="#080c14" stroke="#1f2b42" stroke-width="1.2"/>
+            <rect x="14" y="16" width="66" height="34" rx="7" fill="#141e33" stroke="#4a7dff" stroke-width="1.5"/>
+            <text x="47" y="31" text-anchor="middle" fill="#eaf2ff" font-size="11" font-weight="700" font-family="monospace">A / ←</text>
+            <text x="47" y="44" text-anchor="middle" fill="#8fb7ff" font-size="8.5">左フリッパー×2</text>
+            <rect x="180" y="16" width="66" height="34" rx="7" fill="#141e33" stroke="#4a7dff" stroke-width="1.5"/>
+            <text x="213" y="31" text-anchor="middle" fill="#eaf2ff" font-size="11" font-weight="700" font-family="monospace">D / →</text>
+            <text x="213" y="44" text-anchor="middle" fill="#8fb7ff" font-size="8.5">右フリッパー×2</text>
+            <polygon points="130,14 150,24 146,44 114,44 110,24" fill="none" stroke="#ff9e4a" stroke-width="1.4"/>
+            <circle cx="130" cy="31" r="4" fill="#5eead4"/>
+            <text x="130" y="57" text-anchor="middle" fill="#ffbe76" font-size="8">0%でWAVEクリア</text>
+            <rect x="34" y="66" width="192" height="32" rx="7" fill="#1c1612" stroke="#ff9e4a" stroke-width="1.5"/>
+            <text x="130" y="81" text-anchor="middle" fill="#ffd9a8" font-size="11" font-weight="700" font-family="monospace">SPACE</text>
+            <text x="130" y="93" text-anchor="middle" fill="#ffbe76" font-size="8.5">待機中: 長押し発射 ／ プレイ中: 台揺らし(NUDGE)</text>
+          </svg>
+        </div>
+
+        <!-- Smartphone Controls Diagram -->
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-2.5">
+          <div class="text-[11px] font-semibold text-[var(--foreground)] mb-1.5 flex items-center justify-between">
+            <span>📱 スマホ操作 / Touch &amp; Shake</span>
+            <span class="font-mono text-[10px] text-[var(--muted-foreground)]">Tap / Shake</span>
+          </div>
+          <svg viewBox="0 0 260 112" class="w-full h-auto block" role="img" aria-label="Smartphone Controls Diagram">
+            <rect x="2" y="2" width="256" height="108" rx="10" fill="#080c14" stroke="#1f2b42" stroke-width="1.2"/>
+            <rect x="20" y="12" width="112" height="88" rx="10" fill="#0e1526" stroke="#5eead4" stroke-width="1.4"/>
+            <rect x="24" y="16" width="50" height="80" rx="6" fill="rgba(74,125,255,0.16)" stroke="rgba(74,125,255,0.5)" stroke-dasharray="3 2"/>
+            <rect x="78" y="16" width="50" height="80" rx="6" fill="rgba(255,158,74,0.16)" stroke="rgba(255,158,74,0.5)" stroke-dasharray="3 2"/>
+            <text x="49" y="50" text-anchor="middle" fill="#a8c9ff" font-size="9" font-weight="700">左タップ</text>
+            <text x="49" y="63" text-anchor="middle" fill="#8fa3c4" font-size="7.5">左フリッパー</text>
+            <text x="103" y="50" text-anchor="middle" fill="#ffd29d" font-size="9" font-weight="700">右タップ</text>
+            <text x="103" y="63" text-anchor="middle" fill="#8fa3c4" font-size="7.5">右フリッパー</text>
+            <text x="76" y="88" text-anchor="middle" fill="#5eead4" font-size="7.5">発射待ち: どこでもタップ</text>
+            <path d="M158 34c-6 8-6 22 0 30M234 34c6 8 6 22 0 30" fill="none" stroke="#ff9e4a" stroke-width="1.6" stroke-linecap="round"/>
+            <rect x="174" y="22" width="44" height="54" rx="6" fill="#141e33" stroke="#ffbe76" stroke-width="1.5" transform="rotate(-8 196 49)"/>
+            <text x="196" y="52" text-anchor="middle" fill="#ffd9a8" font-size="8.5" font-weight="700">SHAKE!</text>
+            <text x="196" y="92" text-anchor="middle" fill="#ffbe76" font-size="8.5">本体を振って台揺らし</text>
+          </svg>
+        </div>
+      </div>
+
       <!-- Japanese Help Body -->
       <div id="helpContentJa" class="grid grid-cols-1 sm:grid-cols-2 gap-3 leading-relaxed text-[var(--muted-foreground)]">
         <section class="rounded-xl border border-[var(--border)] p-3 space-y-1.5">
@@ -889,11 +1000,11 @@
         </section>
 
         <section id="helpLicenseJa" class="sm:col-span-2 rounded-xl border border-[var(--border)] p-3 space-y-1.5">
-          <h3 class="font-semibold text-[var(--foreground)]">5. ライセンス・クレジット（ライブラリ・フォント・効果音）</h3>
+          <h3 class="font-semibold text-[var(--foreground)]">5. ライセンス・クレジット（音源・ライブラリ・フォント）</h3>
           <ul class="space-y-1 list-disc pl-4">
-            <li><strong class="text-[var(--foreground)]">ライブラリ</strong>：<code class="font-mono text-[var(--foreground)]">Tailwind CSS</code>（© Tailwind Labs, Inc. / <strong class="text-[var(--foreground)]">MIT License</strong>）、<code class="font-mono text-[var(--foreground)]">Cloudflare Workers / D1 / Wrangler</code>（© Cloudflare, Inc. / <strong class="text-[var(--foreground)]">Apache-2.0 / MIT License</strong>）。ゲーム物理・2D〜5D透視投影・Double DQN+MLP は外部ライブラリ不使用（Vanilla JS + HTML5 Canvas 2D 独自実装）。</li>
-            <li><strong class="text-[var(--foreground)]">フォント</strong>：外部 Web フォントは使用していません。ご利用端末の OS 標準システムフォント（<code class="font-mono">system-ui</code> / <code class="font-mono">ui-monospace</code> / <code class="font-mono">SFMono-Regular</code> / <code class="font-mono">Menlo</code>）および OS 標準絵文字フォントを使用しています。</li>
-            <li><strong class="text-[var(--foreground)]">効果音・楽器音</strong>：外部音源ファイル（MP3/WAV等）は一切使用していません。10種の楽器音・打音・共鳴和音はすべてブラウザ標準の <strong class="text-[var(--foreground)]">Web Audio API</strong> によるリアルタイム独自合成（プロシージャル音源・外部ライセンス不要）です。</li>
+            <li><strong class="text-[var(--foreground)]">楽器音源（SoundFont）</strong>：<code class="font-mono text-[var(--foreground)]">FluidR3_GM</code>（Frank Wen / pre-rendered by Benjamin Gleitzman, <code class="font-mono">gleitz/midi-js-soundfonts</code> via jsDelivr）— <strong class="text-[var(--foreground)]">Creative Commons Attribution 3.0 (CC BY 3.0)</strong>。打音・オフライン時のフォールバック合成にはブラウザ標準の Web Audio API を使用しています。</li>
+            <li><strong class="text-[var(--foreground)]">ライブラリ</strong>：<code class="font-mono text-[var(--foreground)]">Tailwind CSS</code>（© Tailwind Labs, Inc. / <strong class="text-[var(--foreground)]">MIT License</strong>）、<code class="font-mono text-[var(--foreground)]">Cloudflare Workers / D1 / Wrangler</code>（© Cloudflare, Inc. / <strong class="text-[var(--foreground)]">Apache-2.0 / MIT License</strong>）。ゲーム物理・2D〜5D透視投影・Double DQN+MLP・SVG楽器アイコンは独自実装です。</li>
+            <li><strong class="text-[var(--foreground)]">フォント</strong>：外部 Web フォント不使用。ご利用端末の OS 標準システムフォント（<code class="font-mono">system-ui</code> / <code class="font-mono">ui-monospace</code> / <code class="font-mono">SFMono-Regular</code> / <code class="font-mono">Menlo</code>）を使用しています。</li>
           </ul>
         </section>
       </div>
@@ -938,11 +1049,11 @@
         </section>
 
         <section id="helpLicenseEn" class="sm:col-span-2 rounded-xl border border-[var(--border)] p-3 space-y-1.5">
-          <h3 class="font-semibold text-[var(--foreground)]">5. Licenses &amp; Credits (Libraries, Fonts &amp; Audio)</h3>
+          <h3 class="font-semibold text-[var(--foreground)]">5. Licenses &amp; Credits (SoundFont, Libraries &amp; Fonts)</h3>
           <ul class="space-y-1 list-disc pl-4">
-            <li><strong class="text-[var(--foreground)]">Libraries</strong>: <code class="font-mono text-[var(--foreground)]">Tailwind CSS</code> (© Tailwind Labs, Inc. / <strong class="text-[var(--foreground)]">MIT License</strong>), <code class="font-mono text-[var(--foreground)]">Cloudflare Workers / D1 / Wrangler</code> (© Cloudflare, Inc. / <strong class="text-[var(--foreground)]">Apache-2.0 / MIT License</strong>). Physics, 2D–5D projection, and Double DQN+MLP are written in pure Vanilla JS + HTML5 Canvas 2D with zero runtime library dependencies.</li>
-            <li><strong class="text-[var(--foreground)]">Fonts</strong>: No external web fonts are loaded. Uses OS built-in system fonts (<code class="font-mono">system-ui</code>, <code class="font-mono">ui-monospace</code>, <code class="font-mono">SFMono-Regular</code>, <code class="font-mono">Menlo</code>) and OS emoji fonts.</li>
-            <li><strong class="text-[var(--foreground)]">Sound Effects &amp; Instruments</strong>: Zero external audio files (MP3/WAV/OGG). All 10 instrument timbres, percussion, and resonance chords are synthesized in real time via the browser's <strong class="text-[var(--foreground)]">Web Audio API</strong> (original procedural audio).</li>
+            <li><strong class="text-[var(--foreground)]">Instrument Samples (SoundFont)</strong>: <code class="font-mono text-[var(--foreground)]">FluidR3_GM</code> (Frank Wen / pre-rendered by Benjamin Gleitzman, <code class="font-mono">gleitz/midi-js-soundfonts</code> via jsDelivr) — <strong class="text-[var(--foreground)]">Creative Commons Attribution 3.0 (CC BY 3.0)</strong>. Percussion and offline fallback use native Web Audio API synthesis.</li>
+            <li><strong class="text-[var(--foreground)]">Libraries</strong>: <code class="font-mono text-[var(--foreground)]">Tailwind CSS</code> (© Tailwind Labs, Inc. / <strong class="text-[var(--foreground)]">MIT License</strong>), <code class="font-mono text-[var(--foreground)]">Cloudflare Workers / D1 / Wrangler</code> (© Cloudflare, Inc. / <strong class="text-[var(--foreground)]">Apache-2.0 / MIT License</strong>). Physics, 2D–5D projection, Double DQN+MLP, and SVG instrument icons are original implementations.</li>
+            <li><strong class="text-[var(--foreground)]">Fonts</strong>: No external web fonts loaded; uses OS built-in system fonts (<code class="font-mono">system-ui</code>, <code class="font-mono">ui-monospace</code>, <code class="font-mono">SFMono-Regular</code>, <code class="font-mono">Menlo</code>).</li>
           </ul>
         </section>
       </div>
@@ -1353,19 +1464,28 @@
     }
 
     // =========================================================================
-    // 3. WEB AUDIO API GENERATIVE SYNTHESIZER (10 PROCEDURAL TIMBRES)
+    // 3. WEB AUDIO API GENERATIVE SYNTHESIZER (REAL FLUIDR3_GM SAMPLES + FALLBACK)
     // =========================================================================
+    const SOUNDFONT_BASE = 'https://cdn.jsdelivr.net/gh/gleitz/midi-js-soundfonts@gh-pages/FluidR3_GM';
+    const SAMPLE_ANCHORS = [
+      { note: 'C3', midi: 48 },
+      { note: 'G3', midi: 55 },
+      { note: 'C4', midi: 60 },
+      { note: 'G4', midi: 67 },
+      { note: 'C5', midi: 72 },
+      { note: 'G5', midi: 79 },
+    ];
     const TIMBRES = {
-      piano:    { ja: 'ピアノ',       en: 'Piano',       icon: '🎹' },
-      guitar:   { ja: 'ギター',       en: 'Guitar',      icon: '🎸' },
-      whistle:  { ja: 'ティンホイッスル', en: 'Tin Whistle', icon: '🪈' },
-      koto:     { ja: '箏',          en: 'Koto',        icon: '🪕' },
-      shoegaze: { ja: 'シューゲイザー', en: 'Shoegaze',    icon: '🌌' },
-      fm_synth: { ja: 'FMシンセ',     en: 'FM Synth',    icon: '✨' },
-      marimba:  { ja: 'マリンバ',     en: 'Marimba',     icon: '🥁' },
-      glass:    { ja: 'グラスハープ',  en: 'Glass Harp',  icon: '🥂' },
-      chiptune: { ja: 'チップチューン', en: 'Chiptune',    icon: '👾' },
-      analog:   { ja: 'アナログリード', en: 'Analog Lead', icon: '🎛' },
+      piano:    { ja: 'ピアノ',       en: 'Piano',       sf: 'acoustic_grand_piano' },
+      guitar:   { ja: 'ギター',       en: 'Guitar',      sf: 'acoustic_guitar_steel' },
+      whistle:  { ja: 'ティンホイッスル', en: 'Tin Whistle', sf: 'recorder' },
+      koto:     { ja: '箏',          en: 'Koto',        sf: 'koto' },
+      shoegaze: { ja: 'シューゲイザー', en: 'Shoegaze',    sf: 'electric_guitar_clean' },
+      fm_synth: { ja: 'FMシンセ',     en: 'FM Synth',    sf: 'electric_piano_2' },
+      marimba:  { ja: 'マリンバ',     en: 'Marimba',     sf: 'marimba' },
+      glass:    { ja: 'グラスハープ',  en: 'Glass Harp',  sf: 'fx_3_crystal' },
+      chiptune: { ja: 'チップチューン', en: 'Chiptune',    sf: 'lead_1_square' },
+      analog:   { ja: 'アナログリード', en: 'Analog Lead', sf: 'lead_2_sawtooth' },
     };
 
     class HypercubeSynth {
@@ -1379,6 +1499,7 @@
         this.delayR = null;
         this.delaySend = null;
         this.noiseBuffer = null;
+        this.sampleBanks = {};
         this.muted = false;
         this.volume = 0.75;
         this.activeVoices = 0;
@@ -1388,11 +1509,36 @@
         this.initialized = false;
       }
 
+      preloadTimbre(key) {
+        const meta = TIMBRES[key];
+        if (!meta || !meta.sf || !this.ctx) return Promise.resolve();
+        if (this.sampleBanks[key]) return this.sampleBanks[key].promise;
+        const bank = { notes: [], ready: false, promise: null };
+        this.sampleBanks[key] = bank;
+        bank.promise = Promise.all(
+          SAMPLE_ANCHORS.map(async (anc) => {
+            try {
+              const url = `${SOUNDFONT_BASE}/${meta.sf}-mp3/${anc.note}.mp3`;
+              const res = await fetch(url);
+              if (!res.ok) return;
+              const arr = await res.arrayBuffer();
+              const buf = await this.ctx.decodeAudioData(arr);
+              bank.notes.push({ midi: anc.midi, buffer: buf });
+            } catch (_) {}
+          })
+        ).then(() => {
+          bank.notes.sort((a, b) => a.midi - b.midi);
+          bank.ready = bank.notes.length > 0;
+        });
+        return bank.promise;
+      }
+
       init() {
         if (this.initialized) {
           if (this.ctx && this.ctx.state === 'suspended') {
             this.ctx.resume();
           }
+          this.preloadTimbre(this.timbreKey);
           return;
         }
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1466,6 +1612,7 @@
         this.reverbNode.connect(this.compressor);
 
         this.initialized = true;
+        this.preloadTimbre(this.timbreKey);
       }
 
       _createReverbImpulse(ctx, duration, decay) {
@@ -1501,11 +1648,23 @@
 
       playPreview() {
         this.init();
-        if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
+        if (this.muted || !this.ctx) return;
+        const key = this.timbreKey;
         const scale = SCALES[this.scaleKey] || SCALES.pentatonic;
         const midIdx = Math.min(scale.notes.length - 1, Math.floor(scale.notes.length * 0.55));
         const freq = midiToFreq(scale.notes[midIdx]);
-        this._spawnVoice(this.ctx.currentTime, freq, 0, 0.75, 3600, 0.75, 0.9, 0);
+        const bank = this.sampleBanks[key];
+        if (bank && bank.ready) {
+          if (this.ctx.state === 'running') {
+            this._spawnVoice(this.ctx.currentTime, freq, 0, 0.75, 4200, 0.75, 0.9, 0);
+          }
+        } else {
+          this.preloadTimbre(key).then(() => {
+            if (!this.muted && this.ctx && this.ctx.state === 'running' && this.timbreKey === key) {
+              this._spawnVoice(this.ctx.currentTime, freq, 0, 0.75, 4200, 0.75, 0.9, 0);
+            }
+          });
+        }
       }
 
       // Main sonification trigger from 4D/5D edge collision
@@ -1546,6 +1705,90 @@
       _spawnVoice(startTime, freq, pan, w01, lpfCutoff, impactNorm, gainScale, vNorm = 0) {
         const ctx = this.ctx;
         const timbre = this.timbreKey || 'piano';
+
+        // Prefer real FluidR3_GM studio-sampled instrument audio when loaded (with instant procedural fallback)
+        const bank = this.sampleBanks[timbre];
+        if (!bank) {
+          this.preloadTimbre(timbre);
+        } else if (bank.notes.length > 0) {
+          const midi = 69 + 12 * Math.log2(Math.max(40, freq) / 440);
+          let best = bank.notes[0];
+          let bestDiff = Math.abs(midi - best.midi);
+          for (let i = 1; i < bank.notes.length; i++) {
+            const d = Math.abs(midi - bank.notes[i].midi);
+            if (d < bestDiff) { best = bank.notes[i]; bestDiff = d; }
+          }
+          const rate = Math.pow(2, (midi - best.midi) / 12);
+          this.activeVoices++;
+
+          const filter = ctx.createBiquadFilter();
+          const amp = ctx.createGain();
+          const panner = ctx.createStereoPanner();
+          const revSend = ctx.createGain();
+          const delSend = ctx.createGain();
+          const isShoegaze = timbre === 'shoegaze';
+          const isLong = isShoegaze || timbre === 'glass' || timbre === 'piano' || timbre === 'koto';
+          const dur = isShoegaze ? 2.1 : (isLong ? 1.55 : 0.95);
+          const peakGain = (0.20 + 0.24 * w01) * (0.55 + 0.45 * impactNorm) * gainScale;
+
+          filter.type = 'lowpass';
+          filter.Q.setValueAtTime(isShoegaze ? 1.8 : 0.9, startTime);
+          filter.frequency.setValueAtTime(Math.min(16000, lpfCutoff * (isShoegaze ? 1.15 : 1.7)), startTime);
+
+          const src = ctx.createBufferSource();
+          src.buffer = best.buffer;
+          src.playbackRate.setValueAtTime(rate, startTime);
+          src.connect(filter);
+
+          const extraNodes = [];
+          if (isShoegaze) {
+            // Dreamy shoegaze chorus + octave shimmer layer on top of real electric guitar sample
+            const src2 = ctx.createBufferSource();
+            src2.buffer = best.buffer;
+            src2.playbackRate.setValueAtTime(rate * Math.pow(2, 8 / 1200), startTime);
+            const g2 = ctx.createGain();
+            g2.gain.setValueAtTime(0.62, startTime);
+            src2.connect(g2);
+            g2.connect(filter);
+            src2.start(startTime);
+            src2.stop(startTime + dur + 0.08);
+            extraNodes.push(src2, g2);
+          }
+
+          amp.gain.setValueAtTime(0.0001, startTime);
+          amp.gain.linearRampToValueAtTime(peakGain, startTime + (isShoegaze ? 0.045 : 0.004));
+          amp.gain.setValueAtTime(peakGain, startTime + Math.max(0.08, dur * 0.45));
+          amp.gain.exponentialRampToValueAtTime(0.0001, startTime + dur);
+
+          panner.pan.setValueAtTime(clamp(pan, -0.95, 0.95), startTime);
+          revSend.gain.setValueAtTime(isShoegaze ? 0.88 : (0.28 + impactNorm * 0.35), startTime);
+          delSend.gain.setValueAtTime(isShoegaze ? 0.56 : 0.22, startTime);
+
+          filter.connect(amp);
+          amp.connect(panner);
+          panner.connect(this.compressor);
+          panner.connect(revSend);
+          revSend.connect(this.reverbSend);
+          panner.connect(delSend);
+          delSend.connect(this.delaySend);
+
+          src.start(startTime);
+          src.stop(startTime + dur + 0.06);
+          src.onended = () => {
+            this.activeVoices = Math.max(0, this.activeVoices - 1);
+            try {
+              src.disconnect();
+              for (const n of extraNodes) n.disconnect();
+              filter.disconnect();
+              amp.disconnect();
+              panner.disconnect();
+              revSend.disconnect();
+              delSend.disconnect();
+            } catch (_) {}
+          };
+          return;
+        }
+
         this.activeVoices++;
 
         const filter = ctx.createBiquadFilter();
@@ -6204,7 +6447,8 @@
       });
       const curTimbre = TIMBRES[synth.timbreKey] || TIMBRES.piano;
       if (elTimbreBadge) {
-        elTimbreBadge.textContent = `${curTimbre.icon} ${isEn ? curTimbre.en : curTimbre.ja}`;
+        const tKey = TIMBRES[synth.timbreKey] ? synth.timbreKey : 'piano';
+        elTimbreBadge.innerHTML = `<svg class="w-3.5 h-3.5 shrink-0" aria-hidden="true"><use href="#ico-${tKey}"></use></svg><span>${isEn ? curTimbre.en : curTimbre.ja}</span>`;
       }
 
       // Control buttons visibility (auto-hidden on touch-capable devices)
@@ -6984,14 +7228,6 @@
       });
     }
 
-    const btnOpenLicenses = document.getElementById('btnOpenLicenses');
-    if (btnOpenLicenses) {
-      btnOpenLicenses.addEventListener('click', () => {
-        openHelp();
-        const licEl = document.getElementById(state.lang === 'en' ? 'helpLicenseEn' : 'helpLicenseJa');
-        if (licEl) setTimeout(() => licEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 40);
-      });
-    }
     updateShakeStatusLabel();
 
     speedSlider.addEventListener('input', () => {
