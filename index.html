@@ -6954,7 +6954,15 @@
           const data = await res.json();
           const info = mlAgent.importJSON(data);
           if (mlModelStatus) mlModelStatus.textContent = `✓ ${presetId}`;
-          addFloatingPopup(MAIN_CX, 320, `🧠 ${info.name.slice(0, 26)}`, '#5eead4');
+          state.popups.push({
+            x: MAIN_CX,
+            y: 320,
+            text: `🧠 ${info.name.slice(0, 26)}`,
+            sub: '',
+            rgb: [94, 234, 212],
+            alpha: 0.95,
+            vy: -32
+          });
           syncUI();
         } catch (err) {
           if (mlModelStatus) mlModelStatus.textContent = 'Load Err';
@@ -6979,7 +6987,15 @@
           const data = JSON.parse(text);
           const info = mlAgent.importJSON(data);
           if (mlModelStatus) mlModelStatus.textContent = `✓ ${file.name.slice(0, 14)}`;
-          addFloatingPopup(MAIN_CX, 320, `📥 ${info.name.slice(0, 24)}`, '#5eead4');
+          state.popups.push({
+            x: MAIN_CX,
+            y: 320,
+            text: `📥 ${info.name.slice(0, 24)}`,
+            sub: `EP #${info.episode}`,
+            rgb: [94, 234, 212],
+            alpha: 0.95,
+            vy: -32
+          });
           syncUI();
         } catch (err) {
           if (mlModelStatus) mlModelStatus.textContent = 'Invalid JSON';
