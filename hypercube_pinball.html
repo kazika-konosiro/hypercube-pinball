@@ -641,26 +641,6 @@
               data-tip-en="Hirajoshi: Traditional Japanese koto-inspired pentatonic scale.">Hirajoshi</button>
           </div>
 
-          <!-- 10-Timbre Instrument Selector -->
-          <div class="pt-1.5 space-y-1 border-t border-[var(--border)]">
-            <div class="flex items-center justify-between text-xs">
-              <span class="text-[var(--muted-foreground)]" data-i18n="labelTimbre">音色 (10種)</span>
-              <span id="hudTimbreBadge" class="inline-flex items-center gap-1 font-mono text-[11px] text-[var(--foreground)]">ピアノ</span>
-            </div>
-            <div class="grid grid-cols-2 gap-1 text-[11px]" id="timbreButtons" role="group" aria-label="Select Timbre">
-              <button type="button" data-timbre="piano" class="timbre-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] inline-flex items-center gap-1.5 font-medium cursor-pointer truncate"><svg class="w-3.5 h-3.5 shrink-0"><use href="#ico-piano"></use></svg><span class="truncate" data-timbre-label="piano">ピアノ</span></button>
-              <button type="button" data-timbre="guitar" class="timbre-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] inline-flex items-center gap-1.5 font-medium cursor-pointer truncate"><svg class="w-3.5 h-3.5 shrink-0"><use href="#ico-guitar"></use></svg><span class="truncate" data-timbre-label="guitar">ギター</span></button>
-              <button type="button" data-timbre="whistle" class="timbre-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] inline-flex items-center gap-1.5 font-medium cursor-pointer truncate"><svg class="w-3.5 h-3.5 shrink-0"><use href="#ico-whistle"></use></svg><span class="truncate" data-timbre-label="whistle">ティンホイッスル</span></button>
-              <button type="button" data-timbre="koto" class="timbre-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] inline-flex items-center gap-1.5 font-medium cursor-pointer truncate"><svg class="w-3.5 h-3.5 shrink-0"><use href="#ico-koto"></use></svg><span class="truncate" data-timbre-label="koto">箏</span></button>
-              <button type="button" data-timbre="shoegaze" class="timbre-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] inline-flex items-center gap-1.5 font-medium cursor-pointer truncate"><svg class="w-3.5 h-3.5 shrink-0"><use href="#ico-shoegaze"></use></svg><span class="truncate" data-timbre-label="shoegaze">シューゲイザー</span></button>
-              <button type="button" data-timbre="fm_synth" class="timbre-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] inline-flex items-center gap-1.5 font-medium cursor-pointer truncate"><svg class="w-3.5 h-3.5 shrink-0"><use href="#ico-fm_synth"></use></svg><span class="truncate" data-timbre-label="fm_synth">FMシンセ</span></button>
-              <button type="button" data-timbre="marimba" class="timbre-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] inline-flex items-center gap-1.5 font-medium cursor-pointer truncate"><svg class="w-3.5 h-3.5 shrink-0"><use href="#ico-marimba"></use></svg><span class="truncate" data-timbre-label="marimba">マリンバ</span></button>
-              <button type="button" data-timbre="glass" class="timbre-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] inline-flex items-center gap-1.5 font-medium cursor-pointer truncate"><svg class="w-3.5 h-3.5 shrink-0"><use href="#ico-glass"></use></svg><span class="truncate" data-timbre-label="glass">グラスハープ</span></button>
-              <button type="button" data-timbre="chiptune" class="timbre-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] inline-flex items-center gap-1.5 font-medium cursor-pointer truncate"><svg class="w-3.5 h-3.5 shrink-0"><use href="#ico-chiptune"></use></svg><span class="truncate" data-timbre-label="chiptune">チップチューン</span></button>
-              <button type="button" data-timbre="analog" class="timbre-btn seg-btn px-2 py-1 rounded-lg border border-[var(--border)] inline-flex items-center gap-1.5 font-medium cursor-pointer truncate"><svg class="w-3.5 h-3.5 shrink-0"><use href="#ico-analog"></use></svg><span class="truncate" data-timbre-label="analog">アナログリード</span></button>
-            </div>
-          </div>
-
           <!-- Master Volume -->
           <div class="space-y-0.5"
             data-tip="シンセサイザー全体の出力音量を調整します（0%〜100%）。"
@@ -712,30 +692,7 @@
           </div>
         </div>
 
-        <!-- Rules & Mapping Summary (shown when ML mode is OFF) -->
-        <div id="guideCard" class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-2.5 space-y-1.5 text-xs">
-          <div class="flex items-center justify-between">
-            <h2 class="font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
-              Game &amp; Audio Guide
-            </h2>
-            <button id="btnNewGame" type="button" class="text-[var(--link)] hover:underline font-medium" data-i18n="btnRestart"
-              data-tip="現在のモードで最初からゲームをやり直します。"
-              data-tip-en="Restart the current game from scratch.">
-              リスタート
-            </button>
-          </div>
-          <ul class="space-y-0.5 text-[var(--muted-foreground)] leading-snug">
-            <li id="guideItem1"><strong class="text-[var(--foreground)]">部分穴あき</strong>：ボール大の穴が開き内部で連続反射（×1.5）</li>
-            <li id="guideItem2"><strong class="text-[var(--foreground)]">4フリッパー</strong>：下段2＋中段2連動（[P]自動 / [L]機械学習）</li>
-            <li id="guideItem3"><strong class="text-[var(--foreground)]">音響＆共鳴</strong>：Y→音高 / X→パン / W→音色・同期で和音</li>
-          </ul>
-          <div class="pt-1 border-t border-[var(--border)] flex items-center justify-between text-[var(--muted-foreground)]">
-            <span>BEST SCORE</span>
-            <span id="hudBest" class="font-mono font-semibold text-[var(--foreground)] tabular-nums">0</span>
-          </div>
-        </div>
-
-        <!-- Neural ML Lab Card (shown in place of Guide card when ML mode is ON) -->
+        <!-- Neural ML Lab Card (shown when ML mode is ON) -->
         <div id="mlLabCard" class="hidden rounded-xl border border-[var(--border)] bg-[var(--card)] p-2.5 space-y-1.5 text-xs">
           <div class="flex items-center justify-between gap-2">
             <h2 class="font-semibold uppercase tracking-wider" style="color: #5eead4;"
@@ -808,40 +765,6 @@
           </div>
         </div>
 
-        <!-- Cloud Shared High Score Ranking Card -->
-        <div id="rankingCard" class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-2.5 space-y-2 text-xs">
-          <div class="flex items-center justify-between gap-1.5">
-            <h2 class="font-semibold uppercase tracking-wider text-[var(--muted-foreground)] flex items-center gap-1">
-              <span aria-hidden="true">🏆</span>
-              <span data-i18n="rankingCardTitle">Cloud Ranking</span>
-            </h2>
-            <div class="flex items-center gap-1.5">
-              <button id="btnRefreshRank" type="button"
-                class="px-1.5 py-0.5 rounded border border-[var(--border)] hover:bg-[var(--accent)] text-[11px] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"
-                data-tip="最新ランキングを再読み込みします。"
-                data-tip-en="Refresh cloud leaderboard.">
-                ↻
-              </button>
-              <button id="btnOpenRankModal" type="button"
-                class="text-[var(--link)] hover:underline font-medium text-[11px] cursor-pointer"
-                data-i18n="rankingViewAll">
-                Top 20
-              </button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-5 gap-1 text-[11px]" role="group" aria-label="Ranking Dimension Filter">
-            <button type="button" data-rank-dim="all" class="rank-dim-btn seg-btn py-0.5 rounded-md border border-[var(--border)] font-mono cursor-pointer">ALL</button>
-            <button type="button" data-rank-dim="2" class="rank-dim-btn seg-btn py-0.5 rounded-md border border-[var(--border)] font-mono cursor-pointer">2D</button>
-            <button type="button" data-rank-dim="3" class="rank-dim-btn seg-btn py-0.5 rounded-md border border-[var(--border)] font-mono cursor-pointer">3D</button>
-            <button type="button" data-rank-dim="4" class="rank-dim-btn seg-btn py-0.5 rounded-md border border-[var(--border)] font-mono cursor-pointer">4D</button>
-            <button type="button" data-rank-dim="5" class="rank-dim-btn seg-btn py-0.5 rounded-md border border-[var(--border)] font-mono cursor-pointer">5D</button>
-          </div>
-
-          <div id="sidebarRankingList" class="space-y-1 font-mono text-[11px]">
-            <div class="py-2 text-center text-[var(--muted-foreground)]" data-i18n="rankingLoading">読み込み中...</div>
-          </div>
-        </div>
       </aside>
     </main>
   </div>
@@ -5954,7 +5877,7 @@
 
       if (rankingLoading && scores.length === 0) {
         const msg = `<div class="py-2 text-center text-[var(--muted-foreground)]">${isEn ? 'Loading...' : '読み込み中...'}</div>`;
-        sidebarRankingList.innerHTML = msg;
+        if (sidebarRankingList) sidebarRankingList.innerHTML = msg;
         modalRankingList.innerHTML = msg;
         return;
       }
@@ -5965,7 +5888,7 @@
             ? 'Cloud ranking is available when served on Cloudflare Workers.'
             : 'クラウドランキングに接続できません（公開URLまたはローカルサーバー経由で利用できます）。'
         }</div>`;
-        sidebarRankingList.innerHTML = msg;
+        if (sidebarRankingList) sidebarRankingList.innerHTML = msg;
         modalRankingList.innerHTML = msg;
         return;
       }
@@ -5974,7 +5897,7 @@
         const msg = `<div class="py-2 text-center text-[var(--muted-foreground)]">${
           isEn ? 'No scores yet. Be the first!' : 'まだ記録がありません。最初の1位を目指そう！'
         }</div>`;
-        sidebarRankingList.innerHTML = msg;
+        if (sidebarRankingList) sidebarRankingList.innerHTML = msg;
         modalRankingList.innerHTML = msg;
         return;
       }
@@ -6013,7 +5936,7 @@
         </div>`;
       }).join('');
 
-      sidebarRankingList.innerHTML = buildRows(scores.slice(0, 5), true);
+      if (sidebarRankingList) sidebarRankingList.innerHTML = buildRows(scores.slice(0, 5), true);
       modalRankingList.innerHTML = buildRows(scores.slice(0, 20), false);
     }
 
@@ -6202,14 +6125,16 @@
           : dict.overlayShortcutsPC;
       }
       scoreNameInput.placeholder = 'AAA';
-      if (lang === 'en') {
-        elGuideItem1.innerHTML = '<strong class="text-[var(--foreground)]">Breakout Holes</strong>: Ball-sized cuts let you ricochet inside (×1.5)';
-        elGuideItem2.innerHTML = '<strong class="text-[var(--foreground)]">4 Flippers</strong>: Lower 2 + Mid 2 ([P] Auto / [L] ML Mode)';
-        elGuideItem3.innerHTML = '<strong class="text-[var(--foreground)]">Synth &amp; Sync</strong>: Y→Pitch / X→Pan / W→Tone · Sync Chords';
-      } else {
-        elGuideItem1.innerHTML = '<strong class="text-[var(--foreground)]">部分穴あき</strong>：ボール大の穴が開き内部で連続反射（×1.5）';
-        elGuideItem2.innerHTML = '<strong class="text-[var(--foreground)]">4フリッパー</strong>：下段2＋中段2連動（[P]自動 / [L]機械学習）';
-        elGuideItem3.innerHTML = '<strong class="text-[var(--foreground)]">音響＆共鳴</strong>：Y→音高 / X→パン / W→音色・同期で和音';
+      if (elGuideItem1 && elGuideItem2 && elGuideItem3) {
+        if (lang === 'en') {
+          elGuideItem1.innerHTML = '<strong class="text-[var(--foreground)]">Breakout Holes</strong>: Ball-sized cuts let you ricochet inside (×1.5)';
+          elGuideItem2.innerHTML = '<strong class="text-[var(--foreground)]">4 Flippers</strong>: Lower 2 + Mid 2 ([P] Auto / [L] ML Mode)';
+          elGuideItem3.innerHTML = '<strong class="text-[var(--foreground)]">Synth &amp; Sync</strong>: Y→Pitch / X→Pan / W→Tone · Sync Chords';
+        } else {
+          elGuideItem1.innerHTML = '<strong class="text-[var(--foreground)]">部分穴あき</strong>：ボール大の穴が開き内部で連続反射（×1.5）';
+          elGuideItem2.innerHTML = '<strong class="text-[var(--foreground)]">4フリッパー</strong>：下段2＋中段2連動（[P]自動 / [L]機械学習）';
+          elGuideItem3.innerHTML = '<strong class="text-[var(--foreground)]">音響＆共鳴</strong>：Y→音高 / X→パン / W→音色・同期で和音';
+        }
       }
       helpContentJa.classList.toggle('hidden', lang === 'en');
       helpContentEn.classList.toggle('hidden', lang !== 'en');
@@ -6408,7 +6333,7 @@
       if (!state.mlMode) btnMLMode.classList.add('bg-[var(--card)]');
       btnMLMode.setAttribute('aria-pressed', String(state.mlMode));
       elMLModeLabel.textContent = state.mlMode ? 'ML ON' : 'ML';
-      guideCard.classList.toggle('hidden', state.mlMode);
+      if (guideCard) guideCard.classList.toggle('hidden', state.mlMode);
       mlLabCard.classList.toggle('hidden', !state.mlMode);
 
       // Update overlay ML button label if Cookie progress exists
@@ -6494,7 +6419,7 @@
         elLaunchBtnLabel.textContent = state.ballReadyToLaunch ? 'LAUNCH' : 'NUDGE';
       }
 
-      elBest.textContent = state.bestScore.toLocaleString();
+      if (elBest) elBest.textContent = state.bestScore.toLocaleString();
       if (state.mlMode) updateMLHUD();
     }
 
@@ -6547,7 +6472,7 @@
         ? '#ff9e4a'
         : (state.syncApproaching ? '#5eead4' : '#4a7dff');
       elVoices.textContent = `${synth.activeVoices}/${synth.maxVoices}`;
-      elBest.textContent = state.bestScore.toLocaleString();
+      if (elBest) elBest.textContent = state.bestScore.toLocaleString();
       if (state.mlMode) updateMLHUD();
     }
 
@@ -6836,16 +6761,16 @@
       startNewGame(state.mode, false, true);
       mlAgent.save();
     });
-    btnNewGame.addEventListener('click', () => startNewGame(state.mode, state.autoPlay, state.mlMode));
+    if (btnNewGame) btnNewGame.addEventListener('click', () => startNewGame(state.mode, state.autoPlay, state.mlMode));
     btnAutoPlay.addEventListener('click', toggleAutoPlay);
     btnMLMode.addEventListener('click', toggleMLMode);
     btnRanking.addEventListener('click', toggleRankingModal);
-    btnOpenRankModal.addEventListener('click', openRankingModal);
+    if (btnOpenRankModal) btnOpenRankModal.addEventListener('click', openRankingModal);
     btnCloseRanking.addEventListener('click', closeRankingModal);
     rankingModal.addEventListener('click', (e) => {
       if (e.target === rankingModal) closeRankingModal();
     });
-    btnRefreshRank.addEventListener('click', () => loadRanking(state.rankDimension));
+    if (btnRefreshRank) btnRefreshRank.addEventListener('click', () => loadRanking(state.rankDimension));
     btnRefreshRankModal.addEventListener('click', () => loadRanking(state.rankDimension));
     document.querySelectorAll('.rank-dim-btn').forEach((btn) => {
       btn.addEventListener('click', () => loadRanking(btn.dataset.rankDim));
@@ -7215,7 +7140,7 @@
 
     // Request iOS motion permission cleanly inside valid click / touchend user gestures
     btnStartOverlay.addEventListener('click', ensureShakeSensorOnGesture);
-    btnNewGame.addEventListener('click', ensureShakeSensorOnGesture);
+    if (btnNewGame) btnNewGame.addEventListener('click', ensureShakeSensorOnGesture);
     window.addEventListener('touchend', ensureShakeSensorOnGesture, { passive: true });
 
     if (btnToggleShakeSensor) {
