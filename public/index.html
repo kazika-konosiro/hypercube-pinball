@@ -212,30 +212,30 @@
     <main class="grid grid-cols-1 lg:grid-cols-[minmax(0,420px)_minmax(260px,1fr)] gap-3.5 items-start justify-center">
       <!-- Left: Playfield Column -->
       <section class="flex flex-col items-center w-full">
-        <!-- Top HUD Bar (v1.1: Prominent SCORE & CUBE% Goal + Compact Secondary Row) -->
-        <div class="w-full max-w-[420px] space-y-1.5 mb-2 text-xs">
+        <!-- Top HUD Bar (Responsive: auto-scales cleanly on mobile so playfield & bumpers never clip) -->
+        <div id="hudPanel" class="w-full max-w-[420px] space-y-1 sm:space-y-1.5 mb-1 sm:mb-2 text-xs">
           <!-- Primary Row: Large SCORE & CUBE% with 0% Wave Clear goal -->
-          <div class="grid grid-cols-2 gap-1.5">
-            <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 flex flex-col justify-between"
+          <div class="grid grid-cols-2 gap-1 sm:gap-1.5">
+            <div class="rounded-lg sm:rounded-xl border border-[var(--border)] bg-[var(--card)] px-2 sm:px-3 py-1 sm:py-1.5 flex flex-col justify-between"
               data-tip="現在スコア：手前（オレンジ）の辺や内部反射（×1.5）・スキルショット・共鳴シンクで高得点になります。"
               data-tip-en="Current Score: Earn big bonuses from Skill Shots, Edge Breaks, Core Ricochets (×1.5), and Sync Resonance.">
-              <div class="flex items-center justify-between text-[11px] text-[var(--muted-foreground)] leading-tight">
+              <div class="flex items-center justify-between text-[10px] sm:text-[11px] text-[var(--muted-foreground)] leading-tight">
                 <span class="font-semibold tracking-wider">SCORE</span>
-                <span id="hudWave" class="font-mono px-1.5 py-0.2 rounded bg-[var(--accent)] text-[var(--foreground)]">W1</span>
+                <span id="hudWave" class="font-mono px-1 sm:px-1.5 py-0.2 rounded bg-[var(--accent)] text-[var(--foreground)] text-[10px]">W1·2D</span>
               </div>
-              <div id="hudScore" class="font-mono text-xl font-bold tabular-nums tracking-tight text-[var(--foreground)] leading-tight mt-0.5">0</div>
+              <div id="hudScore" class="font-mono text-base sm:text-xl font-bold tabular-nums tracking-tight text-[var(--foreground)] leading-tight mt-0.5">0</div>
             </div>
 
-            <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 flex flex-col justify-between"
+            <div class="rounded-lg sm:rounded-xl border border-[var(--border)] bg-[var(--card)] px-2 sm:px-3 py-1 sm:py-1.5 flex flex-col justify-between"
               data-tip="超立方体の残存率：辺を削って 0% にすると WAVE クリア＆ボーナス獲得！"
               data-tip-en="Hypercube Integrity: Carve the cube down to 0% to clear the WAVE and earn a big bonus!">
-              <div class="flex items-center justify-between gap-1 text-[11px] leading-tight">
+              <div class="flex items-center justify-between gap-1 text-[10px] sm:text-[11px] leading-tight">
                 <span class="font-semibold tracking-wider text-[var(--muted-foreground)]">CUBE</span>
-                <span class="text-[10px] font-medium truncate" style="color: #ffbe76;" data-i18n="hudGoalShort">0%でWAVEクリア</span>
+                <span class="text-[9px] sm:text-[10px] font-medium truncate" style="color: #ffbe76;" data-i18n="hudGoalShort">0%でWAVEクリア</span>
               </div>
-              <div class="flex items-baseline justify-between gap-2 mt-0.5">
-                <div id="hudEdges" class="font-mono text-xl font-bold tabular-nums tracking-tight text-[var(--foreground)] leading-tight">100%</div>
-                <div class="flex-1 h-2 rounded-full bg-[var(--border)] overflow-hidden">
+              <div class="flex items-baseline justify-between gap-1.5 sm:gap-2 mt-0.5">
+                <div id="hudEdges" class="font-mono text-base sm:text-xl font-bold tabular-nums tracking-tight text-[var(--foreground)] leading-tight">100%</div>
+                <div class="flex-1 h-1.5 sm:h-2 rounded-full bg-[var(--border)] overflow-hidden">
                   <div id="hudCubeBar" class="h-full rounded-full transition-all duration-150" style="width: 100%; background: linear-gradient(90deg, #ff9e4a, #5eead4);"></div>
                 </div>
               </div>
@@ -243,30 +243,30 @@
           </div>
 
           <!-- Secondary Row: COMBO / BALLS (+Ball Save) / SYNC -->
-          <div class="grid grid-cols-3 gap-1.5">
-            <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] px-2 py-1"
+          <div class="grid grid-cols-3 gap-1 sm:gap-1.5">
+            <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] px-1.5 sm:px-2 py-0.5 sm:py-1"
               data-tip="連続ヒット数と倍率：2.8秒以内に次の辺へ当てるとコンボが伸び、最大×4倍になります。"
               data-tip-en="Combo & Multiplier: Hit another edge within 2.8s to chain combos up to ×4.">
-              <div class="text-[10px] text-[var(--muted-foreground)] leading-tight">COMBO</div>
-              <div id="hudCombo" class="font-mono text-xs font-semibold tabular-nums text-[var(--foreground)]">0 <span class="text-[11px] font-normal text-[var(--muted-foreground)]">×1</span></div>
+              <div class="text-[9px] sm:text-[10px] text-[var(--muted-foreground)] leading-tight">COMBO</div>
+              <div id="hudCombo" class="font-mono text-[11px] sm:text-xs font-semibold tabular-nums text-[var(--foreground)]">0 <span class="text-[10px] sm:text-[11px] font-normal text-[var(--muted-foreground)]">×1</span></div>
             </div>
-            <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] px-2 py-1"
+            <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] px-1.5 sm:px-2 py-0.5 sm:py-1"
               data-tip="残りボール数：発射後5秒間は BALL SAVE で1球につき1回まで落下を救済します。"
               data-tip-en="Balls Remaining: 5s Ball Saver rescues your ball up to once per ball after launch.">
-              <div class="flex items-center justify-between text-[10px] text-[var(--muted-foreground)] leading-tight">
+              <div class="flex items-center justify-between text-[9px] sm:text-[10px] text-[var(--muted-foreground)] leading-tight">
                 <span>BALLS</span>
-                <span id="hudBallSaveBadge" class="hidden font-mono font-semibold text-[10px]" style="color: #4ade80;">🛡 5s</span>
+                <span id="hudBallSaveBadge" class="hidden font-mono font-semibold text-[9px] sm:text-[10px]" style="color: #4ade80;">🛡 5s</span>
               </div>
-              <div id="hudBalls" class="font-mono text-xs font-semibold tabular-nums text-[var(--foreground)]">●●●</div>
+              <div id="hudBalls" class="font-mono text-[11px] sm:text-xs font-semibold tabular-nums text-[var(--foreground)]">●●●</div>
             </div>
-            <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] px-2 py-1"
+            <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] px-1.5 sm:px-2 py-0.5 sm:py-1"
               data-tip="共鳴シンク度：65%から予告発光し、84%以上（オレンジ点灯時）に当てると共鳴ボーナス＋和音カデンツ！"
               data-tip-en="Sync Alignment: Telegraphs at ≥65%; hit at ≥84% (orange glow) for Resonance Bonus + chord cadence!">
-              <div class="text-[10px] text-[var(--muted-foreground)] leading-tight flex items-center justify-between">
+              <div class="text-[9px] sm:text-[10px] text-[var(--muted-foreground)] leading-tight flex items-center justify-between gap-0.5">
                 <span>SYNC</span>
-                <span id="hudSyncPct" class="font-mono tabular-nums">0%</span>
+                <span id="hudSyncPct" class="font-mono tabular-nums truncate">0%</span>
               </div>
-              <div class="mt-1 h-1.5 w-full rounded-full bg-[var(--border)] overflow-hidden">
+              <div class="mt-0.5 sm:mt-1 h-1.5 w-full rounded-full bg-[var(--border)] overflow-hidden">
                 <div id="hudSyncBar" class="h-full rounded-full transition-all duration-100" style="width: 0%; background: #4a7dff;"></div>
               </div>
             </div>
@@ -274,16 +274,16 @@
         </div>
 
         <!-- Canvas Playfield -->
-        <div class="playfield-frame relative w-full max-w-[420px] rounded-2xl overflow-hidden" style="aspect-ratio: 520 / 780;">
+        <div id="playfieldFrame" class="playfield-frame relative w-full max-w-[420px] rounded-2xl overflow-hidden" style="aspect-ratio: 520 / 780;">
           <canvas id="gameCanvas" class="block w-full h-full"></canvas>
 
-          <!-- Overlay for Title / Game Over (v1.1: Clear 1-sentence goal + Recommended 4D Arcade CTA) -->
+          <!-- Overlay for Title / Game Over -->
           <div id="canvasOverlay"
-            class="absolute inset-0 flex flex-col items-center justify-center p-5 text-center transition-opacity duration-200 overflow-y-auto"
+            class="absolute inset-0 flex flex-col items-center justify-center p-4 sm:p-5 text-center transition-opacity duration-200 overflow-y-auto"
             style="background: rgba(8, 12, 20, 0.80); backdrop-filter: blur(5px);">
             <div class="w-full max-w-xs space-y-2.5">
               <div id="overlayKicker" class="text-[11px] uppercase tracking-[0.2em] font-mono" style="color: #ff9e4a;">
-                HYPERCUBE BREAKOUT PINBALL · v1.1
+                HYPERCUBE BREAKOUT PINBALL · v1.2
               </div>
               <h2 id="overlayTitle" class="text-2xl font-semibold tracking-tight" style="color: #f4f7ff;">
                 Hypercube Pinball
@@ -328,26 +328,21 @@
                 <div id="scoreSubmitMsg" class="hidden text-[11px] font-medium leading-snug rounded-lg px-2 py-1.5"></div>
               </form>
 
-              <!-- Primary Recommended CTA & 2D→5D Evolution CTA -->
-              <div class="pt-0.5 space-y-1.5">
+              <!-- Primary Default CTA: 2D→5D Dimension Evolution Mode -->
+              <div class="pt-0.5">
                 <button id="btnStartOverlay" type="button"
                   class="w-full px-4 py-2.5 rounded-xl text-sm font-bold cursor-pointer transition-transform active:scale-95 shadow-lg"
                   style="background: #ff9e4a; color: #080c14;" data-i18n="btnStart">
-                  ▶ スタート（おすすめ：4D Arcade）
-                </button>
-                <button id="btnStartEvoOverlay" type="button"
-                  class="w-full px-4 py-2 rounded-xl text-xs font-bold cursor-pointer transition-transform active:scale-95"
-                  style="background: linear-gradient(90deg, rgba(74,125,255,0.28), rgba(94,234,212,0.24), rgba(255,158,74,0.28)); color: #eaf4ff; border: 1px solid rgba(125,240,224,0.45);" data-i18n="btnStartEvo">
-                  ✨ 2D→5D 次元進化モードで遊ぶ
+                  ▶ スタート（2D→5D 進化モード）
                 </button>
               </div>
 
-              <!-- Collapsible Extra Modes & Dimensions -->
+              <!-- Collapsible Extra Modes & Individual Dimensions -->
               <details id="overlayMoreModes" class="rounded-xl text-left px-2.5 py-1.5"
                 style="background: rgba(16, 24, 42, 0.68); border: 1px solid rgba(148, 180, 240, 0.22);">
                 <summary class="cursor-pointer select-none text-[11px] font-medium text-center py-0.5"
                   style="color: #a9c0e6;" data-i18n="overlayMoreModes">
-                  他のモード・次元を選ぶ（2D〜5D / 自動AI / 機械学習）
+                  他のモードで遊ぶ（個別2D〜5D / 自動AI / 機械学習）
                 </summary>
                 <div class="space-y-2 pt-2">
                   <div class="grid grid-cols-4 gap-1.5" role="group" aria-label="Select Dimension">
@@ -1199,7 +1194,7 @@
       cubeHull = [];
     }
 
-    initGeometryForDimension(4);
+    initGeometryForDimension(2);
 
     function resetAllEdgeIntervals() {
       for (let e = 0; e < EDGES.length; e++) {
@@ -1860,9 +1855,9 @@
     // 4. GAME STATE & VISUAL FX
     // =========================================================================
     const state = {
-      mode: 'arcade',            // 'arcade' | 'zen'
+      mode: 'evolution',         // 'evolution' (2D→5D default) | 'arcade' | 'zen'
       lang: 'ja',                // 'ja' | 'en'
-      dimension: 4,              // 4 (4D Tesseract: 16v/32e) | 5 (5D Penteract: 32v/80e)
+      dimension: 2,              // 2 (2D Square) -> 3 (3D Cube) -> 4 (4D Tesseract) -> 5 (5D Penteract)
       autoPlay: false,           // Pro Pinball Technique AI mode
       mlMode: false,             // Machine Learning Mode (Double DQN + MLP)
       mlSpeed: 1,                // 1 | 4 | 16 simulation speed multiplier during ML mode
@@ -3864,11 +3859,22 @@
         CENTER_HOLE.glow = 1.0;
         state.holeCaptureTimer -= dt;
         if (state.holeCaptureTimer <= 0) {
-          // Blast straight upward with exhilarating speed!
+          // Blast upward with probabilistic left/center/right angle variety!
           b.x = CENTER_HOLE.x;
           b.y = CENTER_HOLE.y - CENTER_HOLE.r - BALL_R * 0.4;
-          b.vx = (Math.random() - 0.5) * 145;
-          b.vy = CENTER_HOLE.launchVy;
+          const rDir = Math.random();
+          let angleDeg;
+          if (rDir < 0.30) {
+            angleDeg = -(10 + Math.random() * 14); // 30%: angled up-left (-10°..-24°)
+          } else if (rDir < 0.60) {
+            angleDeg = 10 + Math.random() * 14;    // 30%: angled up-right (+10°..+24°)
+          } else {
+            angleDeg = (Math.random() - 0.5) * 12; // 40%: nearly straight up (-6°..+6°)
+          }
+          const angleRad = angleDeg * Math.PI / 180;
+          const launchSpd = Math.abs(CENTER_HOLE.launchVy);
+          b.vx = Math.sin(angleRad) * launchSpd;
+          b.vy = -Math.cos(angleRad) * launchSpd;
           state.holeCooldown = 0.42;
           state.score += CENTER_HOLE.points;
           if (state.score > state.bestScore) {
@@ -4599,8 +4605,38 @@
     // =========================================================================
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
+    const playfieldFrame = document.getElementById('playfieldFrame');
+    const hudPanel = document.getElementById('hudPanel');
+    const quickTimbreBar = document.getElementById('quickTimbreBar');
+
+    function fitPlayfieldToViewport() {
+      if (!playfieldFrame) return;
+      const vw = window.innerWidth || 420;
+      const vh = window.innerHeight || 800;
+      const isNarrow = vw < 1024;
+      if (!isNarrow) {
+        playfieldFrame.style.maxWidth = '420px';
+        if (hudPanel) hudPanel.style.maxWidth = '420px';
+        if (quickTimbreBar) quickTimbreBar.style.maxWidth = '420px';
+        return;
+      }
+      const headerEl = document.querySelector('header');
+      const headerH = headerEl ? headerEl.getBoundingClientRect().height : 44;
+      const hudH = hudPanel ? hudPanel.getBoundingClientRect().height : 84;
+      const timbreH = quickTimbreBar ? quickTimbreBar.getBoundingClientRect().height : 40;
+      const ctrlEl = document.getElementById('tactileControlStrip');
+      const ctrlVisible = ctrlEl && !ctrlEl.classList.contains('hidden');
+      const ctrlH = ctrlVisible ? (ctrlEl.getBoundingClientRect().height + 8) : 0;
+      const availH = Math.max(300, vh - headerH - hudH - timbreH - ctrlH - 26);
+      const maxWByHeight = Math.floor(availH * (LOGICAL_W / LOGICAL_H));
+      const targetW = clamp(Math.min(vw - 20, maxWByHeight), 240, 420);
+      playfieldFrame.style.maxWidth = `${targetW}px`;
+      if (hudPanel) hudPanel.style.maxWidth = `${Math.min(vw - 16, 420)}px`;
+      if (quickTimbreBar) quickTimbreBar.style.maxWidth = `${Math.max(targetW, Math.min(vw - 16, 360))}px`;
+    }
 
     function resizeCanvas() {
+      fitPlayfieldToViewport();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(LOGICAL_W * dpr);
       canvas.height = Math.round(LOGICAL_H * dpr);
@@ -5435,11 +5471,11 @@
         hudGoalShort: '0%でWAVEクリア',
         overlayGoalLine: '🎯 キューブを削って 0% にすると WAVE クリア！',
         overlayTitleDesc: '辺に穴を開けて内部へ飛び込むと連続反射（×1.5）。発射後5秒はボールセーバー付き（1球1回）、SYNC 84%以上で共鳴ボーナス！',
-        overlayMoreModes: '他のモード・次元を選ぶ（2D〜5D / 自動AI / 機械学習）',
-        btnStart: '▶ スタート（おすすめ：4D Arcade）',
-        btnStartEvo: '✨ 2D→5D 次元進化モードで遊ぶ',
+        overlayMoreModes: '他のモードで遊ぶ（個別2D〜5D / 自動AI / 機械学習）',
+        btnStart: '▶ スタート（2D→5D 進化モード）',
         btnStartAuto: '🤖 自動プレイ',
-        overlayShortcuts: '[A/←] 左 ・ [D/→] 右 ・ [Space] 発射／台揺らし ・ スマホ振りで台揺らし',
+        overlayShortcutsPC: '[A/←] 左 ・ [D/→] 右 ・ [Space] 発射／台揺らし ・ [T] ランキング ・ [H] ヘルプ',
+        overlayShortcutsMobile: '画面タップで発射 ・ 左/右半分タップでフリッパー ・ 本体を振って台揺らし',
         scoreEntryLabel: '🏆 ハイスコア登録 (英字3文字 A–Z)',
         btnSubmitScore: '登録',
         scoreFilterNote: '※半角アルファベット（A–Z）1〜3文字で入力してください。',
@@ -5482,11 +5518,11 @@
         hudGoalShort: '0% = WAVE CLEAR',
         overlayGoalLine: '🎯 Carve the Hypercube down to 0% to clear the WAVE!',
         overlayTitleDesc: 'Carve holes to ricochet inside (×1.5 score). Includes 5s Ball Saver (1× per ball), lower bumpers & SYNC countdown!',
-        overlayMoreModes: 'More Modes & Dimensions (2D–5D / Pro AI / DQN ML)',
-        btnStart: '▶ Start (Recommended: 4D Arcade)',
-        btnStartEvo: '✨ Play 2D→5D Evolution Mode',
+        overlayMoreModes: 'Other Modes (2D–5D Single / Pro AI / DQN ML)',
+        btnStart: '▶ Start (2D→5D Evolution Mode)',
         btnStartAuto: '🤖 Auto-Play',
-        overlayShortcuts: '[A/←] Left · [D/→] Right · [Space] Launch/Nudge · Shake phone to Nudge',
+        overlayShortcutsPC: '[A/←] Left · [D/→] Right · [Space] Launch/Nudge · [T] Ranking · [H] Help',
+        overlayShortcutsMobile: 'Tap to Launch · Tap Left/Right half for Flippers · Shake phone to Nudge',
         scoreEntryLabel: '🏆 HIGH SCORE ENTRY (3 LETTERS A–Z)',
         btnSubmitScore: 'SAVE',
         scoreFilterNote: 'Enter 1–3 English letters (A–Z).',
@@ -5863,6 +5899,12 @@
         const key = el.getAttribute('data-i18n');
         if (key && dict[key] !== undefined) el.textContent = dict[key];
       });
+      const elOverlayShortcuts = document.getElementById('overlayShortcuts');
+      if (elOverlayShortcuts) {
+        elOverlayShortcuts.textContent = detectTouchDevice()
+          ? dict.overlayShortcutsMobile
+          : dict.overlayShortcutsPC;
+      }
       scoreNameInput.placeholder = 'AAA';
       if (lang === 'en') {
         elGuideItem1.innerHTML = '<strong class="text-[var(--foreground)]">Breakout Holes</strong>: Ball-sized cuts let you ricochet inside (×1.5)';
@@ -6478,17 +6520,20 @@
     document.querySelectorAll('.dim-pick-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         synth.init();
-        setDimension(parseInt(btn.dataset.dim, 10));
+        const dim = parseInt(btn.dataset.dim, 10);
+        setDimension(dim);
+        // Selecting an individual dimension inside "Other Modes" starts fixed-dimension Arcade directly
+        if (btn.closest('#overlayMoreModes')) {
+          ensureShakeSensorOnGesture();
+          startNewGame('arcade', false, false);
+        }
       });
     });
 
-    btnStartOverlay.addEventListener('click', () => startNewGame(state.mode === 'evolution' ? 'arcade' : state.mode, false, false));
-    if (btnStartEvoOverlay) {
-      btnStartEvoOverlay.addEventListener('click', () => {
-        ensureShakeSensorOnGesture();
-        startNewGame('evolution', false, false);
-      });
-    }
+    btnStartOverlay.addEventListener('click', () => {
+      ensureShakeSensorOnGesture();
+      startNewGame('evolution', false, false);
+    });
     btnStartAutoOverlay.addEventListener('click', () => startNewGame(state.mode, true, false));
     btnStartMLOverlay.addEventListener('click', () => {
       startNewGame(state.mode, false, true);
@@ -6683,11 +6728,12 @@
         state.showControlButtons = !state.showControlButtons;
         try { localStorage.setItem(CTRL_BTNS_STORAGE_KEY, state.showControlButtons ? '1' : '0'); } catch (_) {}
         syncUI();
+        resizeCanvas();
         closeHeaderMenu();
       });
     }
 
-    // Smartphone Accelerometer Shake-to-Nudge (robust Android + iOS 13+ permission & dual-signal detection)
+    // Smartphone Shake-to-Nudge (Android + iOS: acceleration + gravity-delta + gyro rotationRate + deviceorientation fallback)
     const SHAKE_NUDGE_STORAGE_KEY = 'hypercube_pinball_shake_nudge';
     let shakeSensorAttached = false;
     let shakeSensorVerified = false;
@@ -6696,6 +6742,7 @@
     let lastShakeMs = 0;
     let gravEstX = 0, gravEstY = 0, gravEstZ = 0, gravInit = false;
     let prevAgX = 0, prevAgY = 0, prevAgZ = 0, prevAgInit = false;
+    let prevBeta = null, prevGamma = null, prevOrientMs = 0;
 
     try {
       const savedShake = localStorage.getItem(SHAKE_NUDGE_STORAGE_KEY);
@@ -6726,10 +6773,11 @@
       if (!state.shakeNudgeEnabled) return;
       if (!state.started || state.gameOver || state.ballReadyToLaunch || !state.ball.inPlay) return;
       const now = performance.now();
-      if (now - lastShakeMs < 480) return;
+      if (now - lastShakeMs < 460) return;
 
       let linearMag = 0;
       let deltaMag = 0;
+      let rotMag = 0;
       let dirRawX = 0;
 
       // 1. Linear acceleration (ignore if sensor reports constant 0,0,0)
@@ -6743,18 +6791,21 @@
         }
       }
 
-      // 2. Always also evaluate accelerationIncludingGravity (high-pass + frame-to-frame delta)
-      //    so devices whose e.acceleration is null or stuck at 0 still detect shakes reliably!
+      // 2. Gravity-included acceleration: net |a|-g, high-pass, and frame-to-frame delta
       const ag = e.accelerationIncludingGravity;
       if (ag && (ag.x !== null || ag.y !== null || ag.z !== null)) {
         const rx = ag.x || 0, ry = ag.y || 0, rz = ag.z || 0;
+        const netOverG = Math.abs(Math.hypot(rx, ry, rz) - 9.81);
+        if (netOverG > linearMag) {
+          linearMag = netOverG;
+        }
         if (!gravInit) {
           gravEstX = rx; gravEstY = ry; gravEstZ = rz;
           gravInit = true;
         } else {
-          gravEstX = 0.80 * gravEstX + 0.20 * rx;
-          gravEstY = 0.80 * gravEstY + 0.20 * ry;
-          gravEstZ = 0.80 * gravEstZ + 0.20 * rz;
+          gravEstX = 0.78 * gravEstX + 0.22 * rx;
+          gravEstY = 0.78 * gravEstY + 0.22 * ry;
+          gravEstZ = 0.78 * gravEstZ + 0.22 * rz;
           const hpX = rx - gravEstX;
           const hpY = ry - gravEstY;
           const hpZ = rz - gravEstZ;
@@ -6777,21 +6828,56 @@
         }
       }
 
-      // Responsive shake threshold (~1.05G linear or ~11.5 m/s² sudden delta jerk)
-      const LINEAR_THRESHOLD = 10.5;
-      const DELTA_THRESHOLD = 11.5;
-      if (linearMag >= LINEAR_THRESHOLD || deltaMag >= DELTA_THRESHOLD) {
+      // 3. Gyroscope rotationRate (catches brisk wrist flicks/shakes on Android & iOS)
+      const rr = e.rotationRate;
+      if (rr && (rr.alpha !== null || rr.beta !== null || rr.gamma !== null)) {
+        rotMag = Math.hypot(rr.alpha || 0, rr.beta || 0, rr.gamma || 0);
+      }
+
+      // Responsive thresholds for real handheld Android & iOS shakes (well above screen taps)
+      const LINEAR_THRESHOLD = 7.2;
+      const DELTA_THRESHOLD = 8.0;
+      const ROT_THRESHOLD = 240;
+      if (linearMag >= LINEAR_THRESHOLD || deltaMag >= DELTA_THRESHOLD || rotMag >= ROT_THRESHOLD) {
         lastShakeMs = now;
-        const peak = Math.max(linearMag, deltaMag);
-        const dirX = Math.abs(dirRawX) > 2.2 ? clamp(dirRawX / 12, -1.2, 1.2) : 0;
-        const intensity = clamp(peak / 14, 0.95, 1.35);
+        const peak = Math.max(linearMag, deltaMag, rotMag / 24);
+        const dirX = Math.abs(dirRawX) > 1.8 ? clamp(dirRawX / 10, -1.2, 1.2) : 0;
+        const intensity = clamp(peak / 11, 0.95, 1.35);
         triggerTableNudge(dirX, intensity, 'shake');
       }
     }
 
+    // 4. Fallback deviceorientation shake detector for Android browsers where devicemotion is throttled/absent
+    function onDeviceOrientationShake(e) {
+      if (shakeSensorVerified) return; // devicemotion is already active
+      if (!state.shakeNudgeEnabled) return;
+      if (!state.started || state.gameOver || state.ballReadyToLaunch || !state.ball.inPlay) return;
+      if (e.beta === null && e.gamma === null) return;
+      const now = performance.now();
+      const bVal = e.beta || 0;
+      const gVal = e.gamma || 0;
+      if (prevBeta !== null && (now - prevOrientMs) < 220 && (now - lastShakeMs) >= 480) {
+        const dB = Math.abs(bVal - prevBeta);
+        const dG = Math.abs(gVal - prevGamma);
+        if (dB >= 24 || dG >= 24) {
+          lastShakeMs = now;
+          const dirX = dG >= 18 ? clamp((gVal - prevGamma) / 30, -1.2, 1.2) : 0;
+          triggerTableNudge(dirX, 1.05, 'shake');
+        }
+      }
+      prevBeta = bVal;
+      prevGamma = gVal;
+      prevOrientMs = now;
+    }
+
     function attachShakeListener() {
-      if (shakeSensorAttached || typeof window === 'undefined' || !('DeviceMotionEvent' in window)) return;
-      window.addEventListener('devicemotion', onDeviceMotionShake, { passive: true });
+      if (shakeSensorAttached || typeof window === 'undefined') return;
+      if ('DeviceMotionEvent' in window) {
+        window.addEventListener('devicemotion', onDeviceMotionShake, { passive: true });
+      }
+      if ('DeviceOrientationEvent' in window) {
+        window.addEventListener('deviceorientation', onDeviceOrientationShake, { passive: true });
+      }
       shakeSensorAttached = true;
       updateShakeStatusLabel();
     }
@@ -6886,6 +6972,7 @@
     });
 
     window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 120));
     window.addEventListener('themechange', drawPlayfield);
     window.addEventListener('pagehide', () => {
       if (state.mlMode || mlAgent.episode > 1) mlAgent.save();
@@ -6903,6 +6990,8 @@
     } else {
       syncUI();
     }
+    resizeCanvas();
+    requestAnimationFrame(resizeCanvas);
     loadRanking('all');
     setInterval(() => {
       if (!document.hidden && !isSubmittingScore) {
