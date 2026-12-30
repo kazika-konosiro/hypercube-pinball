@@ -453,21 +453,30 @@
           </div>
         </div>
 
-        <!-- Always-Visible In-Play Instrument Icon Bar (Electronic | Acoustic grouped) -->
-        <div id="quickTimbreBar" class="w-full max-w-[420px] mt-1.5 flex items-center gap-0.5 rounded-xl border border-[var(--border)] bg-[var(--card)] p-1" role="group" aria-label="Instrument Timbre Icons">
-          <!-- Electronic / Synth -->
-          <button type="button" data-timbre="fm_synth" aria-label="FM Synth" class="timbre-btn seg-btn flex-1 h-8 rounded-lg border border-transparent flex items-center justify-center cursor-pointer" data-tip="FMシンセ（電子音・デフォルト）" data-tip-en="FM Synth (Electronic · Default)"><svg class="w-4 h-4"><use href="#ico-fm_synth"></use></svg></button>
-          <button type="button" data-timbre="analog" aria-label="Analog Lead" class="timbre-btn seg-btn flex-1 h-8 rounded-lg border border-transparent flex items-center justify-center cursor-pointer" data-tip="アナログリード (電子音 / Analog Lead)" data-tip-en="Analog Lead (Electronic)"><svg class="w-4 h-4"><use href="#ico-analog"></use></svg></button>
-          <button type="button" data-timbre="chiptune" aria-label="Chiptune" class="timbre-btn seg-btn flex-1 h-8 rounded-lg border border-transparent flex items-center justify-center cursor-pointer" data-tip="チップチューン (電子音 / Chiptune)" data-tip-en="Chiptune (Electronic)"><svg class="w-4 h-4"><use href="#ico-chiptune"></use></svg></button>
-          <button type="button" data-timbre="shoegaze" aria-label="Shoegaze" class="timbre-btn seg-btn flex-1 h-8 rounded-lg border border-transparent flex items-center justify-center cursor-pointer" data-tip="シューゲイザー (エレクトリック / Shoegaze)" data-tip-en="Shoegaze (Electric)"><svg class="w-4 h-4"><use href="#ico-shoegaze"></use></svg></button>
-          <button type="button" data-timbre="glass" aria-label="Glass Harp" class="timbre-btn seg-btn flex-1 h-8 rounded-lg border border-transparent flex items-center justify-center cursor-pointer" data-tip="グラスハープ (クリスタル / Glass Harp)" data-tip-en="Glass Harp (Crystal)"><svg class="w-4 h-4"><use href="#ico-glass"></use></svg></button>
-          <span class="w-px h-5 bg-[var(--border)] mx-0.5 shrink-0" aria-hidden="true"></span>
-          <!-- Acoustic / Traditional -->
-          <button type="button" data-timbre="piano" aria-label="Piano" class="timbre-btn seg-btn flex-1 h-8 rounded-lg border border-transparent flex items-center justify-center cursor-pointer" data-tip="ピアノ (生楽器 / Grand Piano)" data-tip-en="Piano (Acoustic)"><svg class="w-4 h-4"><use href="#ico-piano"></use></svg></button>
-          <button type="button" data-timbre="guitar" aria-label="Guitar" class="timbre-btn seg-btn flex-1 h-8 rounded-lg border border-transparent flex items-center justify-center cursor-pointer" data-tip="ギター (生楽器 / Steel Guitar)" data-tip-en="Guitar (Acoustic)"><svg class="w-4 h-4"><use href="#ico-guitar"></use></svg></button>
-          <button type="button" data-timbre="koto" aria-label="Koto" class="timbre-btn seg-btn flex-1 h-8 rounded-lg border border-transparent flex items-center justify-center cursor-pointer" data-tip="箏 (生楽器 / Japanese Koto)" data-tip-en="Koto (Acoustic)"><svg class="w-4 h-4"><use href="#ico-koto"></use></svg></button>
-          <button type="button" data-timbre="whistle" aria-label="Tin Whistle" class="timbre-btn seg-btn flex-1 h-8 rounded-lg border border-transparent flex items-center justify-center cursor-pointer" data-tip="ティンホイッスル (生楽器・高音 / Tin Whistle)" data-tip-en="Tin Whistle (Acoustic · High)"><svg class="w-4 h-4"><use href="#ico-whistle"></use></svg></button>
-          <button type="button" data-timbre="marimba" aria-label="Marimba" class="timbre-btn seg-btn flex-1 h-8 rounded-lg border border-transparent flex items-center justify-center cursor-pointer" data-tip="マリンバ (生楽器 / Marimba)" data-tip-en="Marimba (Acoustic)"><svg class="w-4 h-4"><use href="#ico-marimba"></use></svg></button>
+        <!-- Always-Visible In-Play Instrument Icon Bar (20 instruments: 10 original + 10 percussion/distinctive) -->
+        <div id="quickTimbreBar" class="w-full max-w-[420px] mt-1.5 grid grid-cols-10 gap-0.5 rounded-xl border border-[var(--border)] bg-[var(--card)] p-1" role="group" aria-label="Instrument Timbre Icons">
+          <!-- Row 1: Electronic / Synth (5) + Acoustic Originals (5) -->
+          <button type="button" data-timbre="fm_synth" aria-label="FM Synth" class="timbre-btn seg-btn h-7 rounded-lg border border-transparent flex items-center justify-center text-sm sm:text-base leading-none cursor-pointer" data-tip="✨ FMシンセ（電子音・デフォルト）" data-tip-en="✨ FM Synth (Electronic · Default)">✨</button>
+          <button type="button" data-timbre="analog" aria-label="Analog Lead" class="timbre-btn seg-btn h-7 rounded-lg border border-transparent flex items-center justify-center text-sm sm:text-base leading-none cursor-pointer" data-tip="🎛 アナログリード（電子音）" data-tip-en="🎛 Analog Lead (Electronic)">🎛</button>
+          <button type="button" data-timbre="chiptune" aria-label="Chiptune" class="timbre-btn seg-btn h-7 rounded-lg border border-transparent flex items-center justify-center text-sm sm:text-base leading-none cursor-pointer" data-tip="👾 チップチューン（電子音）" data-tip-en="👾 Chiptune (Electronic)">👾</button>
+          <button type="button" data-timbre="shoegaze" aria-label="Shoegaze" class="timbre-btn seg-btn h-7 rounded-lg border border-transparent flex items-center justify-center text-sm sm:text-base leading-none cursor-pointer" data-tip="🌌 シューゲイザー（エレクトリック）" data-tip-en="🌌 Shoegaze (Electric)">🌌</button>
+          <button type="button" data-timbre="glass" aria-label="Glass Harp" class="timbre-btn seg-btn h-7 rounded-lg border border-transparent flex items-center justify-center text-sm sm:text-base leading-none cursor-pointer" data-tip="🥂 グラスハープ（クリスタル）" data-tip-en="🥂 Glass Harp (Crystal)">🥂</button>
+          <button type="button" data-timbre="piano" aria-label="Piano" class="timbre-btn seg-btn h-7 rounded-lg border border-transparent flex items-center justify-center text-sm sm:text-base leading-none cursor-pointer" data-tip="🎹 ピアノ（生楽器）" data-tip-en="🎹 Piano (Acoustic)">🎹</button>
+          <button type="button" data-timbre="guitar" aria-label="Guitar" class="timbre-btn seg-btn h-7 rounded-lg border border-transparent flex items-center justify-center text-sm sm:text-base leading-none cursor-pointer" data-tip="🎸 ギター（生楽器）" data-tip-en="🎸 Guitar (Acoustic)">🎸</button>
+          <button type="button" data-timbre="koto" aria-label="Koto" class="timbre-btn seg-btn h-7 rounded-lg border border-transparent flex items-center justify-center text-sm sm:text-base leading-none cursor-pointer" data-tip="🪕 箏（生楽器）" data-tip-en="🪕 Koto (Acoustic)">🪕</button>
+          <button type="button" data-timbre="whistle" aria-label="Tin Whistle" class="timbre-btn seg-btn h-7 rounded-lg border border-transparent flex items-center justify-center text-sm sm:text-base leading-none cursor-pointer" data-tip="🪈 ティンホイッスル（生楽器・高音）" data-tip-en="🪈 Tin Whistle (Acoustic · High)">🪈</button>
+          <button type="button" data-timbre="marimba" aria-label="Marimba" class="timbre-btn seg-btn h-7 rounded-lg border border-transparent flex items-center justify-center text-sm sm:text-base leading-none cursor-pointer" data-tip="🥁 マリンバ（打楽器）" data-tip-en="🥁 Marimba (Percussion)">🥁</button>
+          <!-- Row 2: Percussion (6) + Distinctive / World (4) -->
+          <button type="button" data-timbre="taiko" aria-label="Taiko Drum" class="timbre-btn seg-btn h-7 rounded-lg border border-transparent flex items-center justify-center text-sm sm:text-base leading-none cursor-pointer" data-tip="🪘 和太鼓（打楽器）" data-tip-en="🪘 Taiko Drum (Percussion)">🪘</button>
+          <button type="button" data-timbre="steel_drum" aria-label="Steel Drums" class="timbre-btn seg-btn h-7 rounded-lg border border-transparent flex items-center justify-center text-sm sm:text-base leading-none cursor-pointer" data-tip="🏝 スチールパン（打楽器）" data-tip-en="🏝 Steel Drums (Percussion)">🏝</button>
+          <button type="button" data-timbre="tubular_bells" aria-label="Tubular Bells" class="timbre-btn seg-btn h-7 rounded-lg border border-transparent flex items-center justify-center text-sm sm:text-base leading-none cursor-pointer" data-tip="🔔 チューブラーベル（打楽器）" data-tip-en="🔔 Tubular Bells (Percussion)">🔔</button>
+          <button type="button" data-timbre="kalimba" aria-label="Kalimba" class="timbre-btn seg-btn h-7 rounded-lg border border-transparent flex items-center justify-center text-sm sm:text-base leading-none cursor-pointer" data-tip="🪵 カリンバ（打楽器・民族）" data-tip-en="🪵 Kalimba (Percussion)">🪵</button>
+          <button type="button" data-timbre="glockenspiel" aria-label="Glockenspiel" class="timbre-btn seg-btn h-7 rounded-lg border border-transparent flex items-center justify-center text-sm sm:text-base leading-none cursor-pointer" data-tip="🎐 グロッケン（鉄琴・打楽器）" data-tip-en="🎐 Glockenspiel (Percussion)">🎐</button>
+          <button type="button" data-timbre="synth_drum" aria-label="Synth Drum" class="timbre-btn seg-btn h-7 rounded-lg border border-transparent flex items-center justify-center text-sm sm:text-base leading-none cursor-pointer" data-tip="⚡ シンセドラム（電子打楽器）" data-tip-en="⚡ Synth Drum (Electronic Percussion)">⚡</button>
+          <button type="button" data-timbre="music_box" aria-label="Music Box" class="timbre-btn seg-btn h-7 rounded-lg border border-transparent flex items-center justify-center text-sm sm:text-base leading-none cursor-pointer" data-tip="🎁 オルゴール（繊細・高音）" data-tip-en="🎁 Music Box (Delicate)">🎁</button>
+          <button type="button" data-timbre="harp" aria-label="Orchestral Harp" class="timbre-btn seg-btn h-7 rounded-lg border border-transparent flex items-center justify-center text-sm sm:text-base leading-none cursor-pointer" data-tip="🪽 ハープ（生楽器）" data-tip-en="🪽 Orchestral Harp (Acoustic)">🪽</button>
+          <button type="button" data-timbre="sitar" aria-label="Sitar" class="timbre-btn seg-btn h-7 rounded-lg border border-transparent flex items-center justify-center text-sm sm:text-base leading-none cursor-pointer" data-tip="🪷 シタール（民族楽器）" data-tip-en="🪷 Sitar (World)">🪷</button>
+          <button type="button" data-timbre="shamisen" aria-label="Shamisen" class="timbre-btn seg-btn h-7 rounded-lg border border-transparent flex items-center justify-center text-sm sm:text-base leading-none cursor-pointer" data-tip="🏮 三味線（和楽器）" data-tip-en="🏮 Shamisen (Japanese)">🏮</button>
         </div>
 
         <!-- Tactile Control Strip (Auto-hidden on touch-capable devices) -->
@@ -1416,16 +1425,26 @@
       { note: 'G5', midi: 79 },
     ];
     const TIMBRES = {
-      fm_synth: { ja: 'FMシンセ',     en: 'FM Synth',    sf: 'electric_piano_2' },
-      analog:   { ja: 'アナログリード', en: 'Analog Lead', sf: 'lead_2_sawtooth' },
-      chiptune: { ja: 'チップチューン', en: 'Chiptune',    sf: 'lead_1_square' },
-      shoegaze: { ja: 'シューゲイザー', en: 'Shoegaze',    sf: 'electric_guitar_clean' },
-      glass:    { ja: 'グラスハープ',  en: 'Glass Harp',  sf: 'fx_3_crystal' },
-      piano:    { ja: 'ピアノ',       en: 'Piano',       sf: 'acoustic_grand_piano' },
-      guitar:   { ja: 'ギター',       en: 'Guitar',      sf: 'acoustic_guitar_steel' },
-      koto:     { ja: '箏',          en: 'Koto',        sf: 'koto' },
-      whistle:  { ja: 'ティンホイッスル', en: 'Tin Whistle', sf: 'recorder' },
-      marimba:  { ja: 'マリンバ',     en: 'Marimba',     sf: 'marimba' },
+      fm_synth:      { ja: 'FMシンセ',       en: 'FM Synth',       icon: '✨', sf: 'electric_piano_2' },
+      analog:        { ja: 'アナログリード',   en: 'Analog Lead',    icon: '🎛', sf: 'lead_2_sawtooth' },
+      chiptune:      { ja: 'チップチューン',   en: 'Chiptune',       icon: '👾', sf: 'lead_1_square' },
+      shoegaze:      { ja: 'シューゲイザー',   en: 'Shoegaze',       icon: '🌌', sf: 'electric_guitar_clean' },
+      glass:         { ja: 'グラスハープ',    en: 'Glass Harp',     icon: '🥂', sf: 'fx_3_crystal' },
+      piano:         { ja: 'ピアノ',         en: 'Piano',          icon: '🎹', sf: 'acoustic_grand_piano' },
+      guitar:        { ja: 'ギター',         en: 'Guitar',         icon: '🎸', sf: 'acoustic_guitar_steel' },
+      koto:          { ja: '箏',            en: 'Koto',           icon: '🪕', sf: 'koto' },
+      whistle:       { ja: 'ティンホイッスル', en: 'Tin Whistle',    icon: '🪈', sf: 'recorder' },
+      marimba:       { ja: 'マリンバ',       en: 'Marimba',        icon: '🥁', sf: 'marimba' },
+      taiko:         { ja: '和太鼓',         en: 'Taiko Drum',     icon: '🪘', sf: 'taiko_drum' },
+      steel_drum:    { ja: 'スチールパン',    en: 'Steel Drums',    icon: '🏝', sf: 'steel_drums' },
+      tubular_bells: { ja: 'チューブラーベル', en: 'Tubular Bells',  icon: '🔔', sf: 'tubular_bells' },
+      kalimba:       { ja: 'カリンバ',       en: 'Kalimba',        icon: '🪵', sf: 'kalimba' },
+      glockenspiel:  { ja: 'グロッケン',     en: 'Glockenspiel',   icon: '🎐', sf: 'glockenspiel' },
+      synth_drum:    { ja: 'シンセドラム',    en: 'Synth Drum',     icon: '⚡', sf: 'synth_drum' },
+      music_box:     { ja: 'オルゴール',     en: 'Music Box',      icon: '🎁', sf: 'music_box' },
+      harp:          { ja: 'ハープ',         en: 'Orchestral Harp', icon: '🪽', sf: 'orchestral_harp' },
+      sitar:         { ja: 'シタール',       en: 'Sitar',          icon: '🪷', sf: 'sitar' },
+      shamisen:      { ja: '三味線',         en: 'Shamisen',       icon: '🏮', sf: 'shamisen' },
     };
 
     class HypercubeSynth {
@@ -1673,15 +1692,15 @@
           const revSend = ctx.createGain();
           const delSend = ctx.createGain();
           const isShoegaze = timbre === 'shoegaze';
-          const isWhistle = timbre === 'whistle';
-          const isLong = isShoegaze || timbre === 'glass' || timbre === 'piano' || timbre === 'koto';
+          const isBrightHigh = timbre === 'whistle' || timbre === 'glockenspiel' || timbre === 'music_box';
+          const isLong = isShoegaze || timbre === 'glass' || timbre === 'piano' || timbre === 'koto' || timbre === 'tubular_bells' || timbre === 'harp' || timbre === 'sitar' || timbre === 'music_box';
           const dur = isShoegaze ? 2.1 : (isLong ? 1.55 : 0.95);
           const peakGain = (0.20 + 0.24 * w01) * (0.55 + 0.45 * impactNorm) * gainScale;
 
           filter.type = 'lowpass';
           filter.Q.setValueAtTime(isShoegaze ? 1.8 : 0.9, startTime);
           filter.frequency.setValueAtTime(
-            Math.min(16000, isWhistle ? Math.max(9000, lpfCutoff * 2.2) : lpfCutoff * (isShoegaze ? 1.15 : 1.7)),
+            Math.min(16000, isBrightHigh ? Math.max(9500, lpfCutoff * 2.2) : lpfCutoff * (isShoegaze ? 1.15 : 1.7)),
             startTime
           );
 
@@ -6641,8 +6660,7 @@
       });
       const curTimbre = TIMBRES[synth.timbreKey] || TIMBRES.fm_synth;
       if (elTimbreBadge) {
-        const tKey = TIMBRES[synth.timbreKey] ? synth.timbreKey : 'fm_synth';
-        elTimbreBadge.innerHTML = `<svg class="w-3.5 h-3.5 shrink-0" aria-hidden="true"><use href="#ico-${tKey}"></use></svg><span>${isEn ? curTimbre.en : curTimbre.ja}</span>`;
+        elTimbreBadge.textContent = `${curTimbre.icon || '✨'} ${isEn ? curTimbre.en : curTimbre.ja}`;
       }
 
       // Control buttons visibility (auto-hidden on touch-capable devices)
