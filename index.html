@@ -1420,15 +1420,22 @@
       return { cutA, cutB, brokeEdge, splashBreaks, rawDelta, postRaw };
     }
 
-    // v1.2: Apply CUBE integrity damage with DAMAGE_SCALE=0.5, interior diminishing returns,
-    // 1.5%/sec interior speed cap, SYNC +25% burst, and +15% compound WAVE HP scaling
-    function applyCubeDamage(cutInfo, inside, isSyncBurst) {
+    // v1.2+: Apply CUBE integrity damage with DAMAGE_SCALE=0.5, interior depth multiplier (deep -Z edges carve more),
+    // interior diminishing returns, 1.5%/sec interior speed cap, SYNC +25% burst, and +15% compound WAVE HP scaling
+    function applyCubeDamage(cutInfo, inside, isSyncBurst, zEdge = 0) {
       const rawDelta = cutInfo ? cutInfo.rawDelta : 0;
       // Base displayed carve fraction from raw cut (with a small floor when chipping an intact segment)
       const baseNormalized = Math.max(0.022, rawDelta / (1 - WAVE_CLEAR_RAW_THRESHOLD));
 
       // 1. Global 0.5x carve scale (~2x effective HP)
       let dmg = baseNormalized * DAMAGE_SCALE;
+
+      // 1b. Interior 3D depth multiplier (3D/4D/5D): hitting deeper back edges (-Z) carves significantly more,
+      //     while front edges (+Z) carve slightly less (rewarding diving deep into the core)
+      const depthDmgMult = (inside && state.dimension >= 3)
+        ? clamp(1.0 - zEdge * 0.42, 0.78, 1.45)
+        : 1.0;
+      dmg *= depthDmgMult;
 
       // 2. Interior chain diminishing returns: hits 1-4=100%, 5=70%, 6=50%, 7+=30%
       if (inside) {
@@ -1446,9 +1453,10 @@
       const waveHpMult = Math.pow(WAVE_HP_GROWTH, Math.max(0, state.wave - 1));
       dmg /= waveHpMult;
 
-      // 3. Interior dwell carve speed cap: max 1.5%/sec while inside cube (excess discarded)
+      // 3. Interior dwell carve speed cap: max 1.5%/sec while inside cube (deep -Z hits get up to +25% extra cap headroom)
       if (inside) {
-        const maxBudget = Math.max(INTERIOR_MAX_DPS, state.interiorDwellSec * INTERIOR_MAX_DPS);
+        const deepCapBoost = (state.dimension >= 3 && zEdge < -0.25) ? (1 + clamp(-zEdge, 0, 1) * 0.25) : 1.0;
+        const maxBudget = Math.max(INTERIOR_MAX_DPS * deepCapBoost, state.interiorDwellSec * INTERIOR_MAX_DPS * deepCapBoost);
         const remainingBudget = Math.max(0, maxBudget - state.interiorDamageApplied);
         dmg = Math.min(dmg, remainingBudget);
         state.interiorDamageApplied += dmg;
@@ -1460,7 +1468,7 @@
       if (cutInfo && cutInfo.postRaw <= 0.01) {
         state.cubeIntegrity = 0;
       }
-      return Math.max(0, prevInt - state.cubeIntegrity);
+      return { appliedDmg: Math.max(0, prevInt - state.cubeIntegrity), depthDmgMult };
     }
 
     // Returns normalized 0.0..1.0 integrity where 0% triggers Wave Clear immediately
@@ -1867,6 +1875,15 @@
         const yNorm = clamp(1 - (yPos - 70) / (640 - 70), 0, 1);
         let idx = Math.min(nLen - 1, Math.floor(yNorm * nLen));
 
+        // Interior 3D depth pitch shift: hitting deep back edges (-Z) shifts down to warmer lower scale degrees,
+        // while front edges (+Z) shift upward to brighter high scale degrees (100% diatonic in-scale)
+        const hasDepthHit = Boolean(ctxInfo && ctxInfo.inside && state.dimension >= 3 && typeof ctxInfo.zEdge === 'number');
+        const zEdgeVal = hasDepthHit ? clamp(ctxInfo.zEdge, -1, 1) : 0;
+        if (hasDepthHit && Math.abs(zEdgeVal) > 0.18) {
+          const degShift = Math.round(zEdgeVal * 3.2); // -3..-1 for deep back edges, +1..+3 for front edges
+          idx = clamp(idx + degShift, 0, nLen - 1);
+        }
+
         const now = this.ctx ? this.ctx.currentTime : performance.now() / 1000;
         const prevIdx = this.lastScaleIdx;
         const recent = (now - this.lastNoteTime) < 1.35;
@@ -1886,13 +1903,16 @@
         this.lastNoteTime = now;
 
         const trans = this.transposeSemitones;
-        const midi = this._foldMidi(scale.notes[idx] + trans, 84);
+        // Very deep back-wall hits (zEdge < -0.58) drop an octave lower if headroom permits (still >= C3 = MIDI 48)
+        const deepOctShift = (hasDepthHit && zEdgeVal < -0.58 && (scale.notes[idx] + trans - 12) >= 48) ? -12 : 0;
+        const midi = this._foldMidi(scale.notes[idx] + trans + deepOctShift, 84);
         const freq = midiToFreq(midi);
         const pan = clamp(((xPos - LEFT_WALL_X) / (DIVIDER_X - LEFT_WALL_X)) * 2 - 1, -0.92, 0.92);
 
         const w01 = (clamp(wNorm, -1, 1) + 1) * 0.5;
         const v01 = (clamp(vNorm, -1, 1) + 1) * 0.5;
-        const lpfCutoff = Math.round(420 * Math.pow(13.0, w01) * (state.dimension === 5 ? (0.85 + 0.32 * v01) : 1.0));
+        const depthFilterMult = hasDepthHit ? (1.0 + zEdgeVal * 0.28) : 1.0;
+        const lpfCutoff = Math.round(clamp(420 * Math.pow(13.0, w01) * (state.dimension === 5 ? (0.85 + 0.32 * v01) : 1.0) * depthFilterMult, 280, 9600));
         const impactNorm = clamp(impactSpeed / 780, 0.14, 1.0);
 
         const telemetry = {
@@ -2768,6 +2788,7 @@
       interiorHitCount: 0,
       interiorDwellSec: 0,
       interiorDamageApplied: 0,
+      lastInteriorDepthZone: null,
       holeCaptureTimer: 0,
       holeCooldown: 0,
 
@@ -4358,6 +4379,7 @@
       state.interiorHitCount = 0;
       state.interiorDwellSec = 0;
       state.interiorDamageApplied = 0;
+      state.lastInteriorDepthZone = null;
       state.syncCuePlayed = false;
       state.ripples = [];
       state.flashes = [];
@@ -4757,7 +4779,7 @@
       }
     }
 
-    function resolveSegmentCollision(b, ax, ay, bx, by, segRadius, restitution, vxSurf = 0, vySurf = 0, extraBoost = 0) {
+    function resolveSegmentCollision(b, ax, ay, bx, by, segRadius, restitution, vxSurf = 0, vySurf = 0, extraBoost = 0, ballRadiusOverride = BALL_R) {
       const abx = bx - ax;
       const aby = by - ay;
       const abLenSq = abx * abx + aby * aby;
@@ -4772,7 +4794,7 @@
       let dx = b.x - cx;
       let dy = b.y - cy;
       let dist = Math.hypot(dx, dy);
-      const minDist = BALL_R + segRadius;
+      const minDist = ballRadiusOverride + segRadius;
 
       if (dist > minDist) return null;
 
@@ -4960,6 +4982,7 @@
         state.interiorHitCount = 0;
         state.interiorDwellSec = 0;
         state.interiorDamageApplied = 0;
+        state.lastInteriorDepthZone = null;
       }
 
       // On entering the cube (3D/4D/5D), impart an initial depth velocity from entry momentum & cube rotation
@@ -5335,19 +5358,28 @@
               const inside = isPointInConvexHull(b.x, b.y, cubeHull);
               const zEdge = (1 - tGlobalPre) * va.zNorm + tGlobalPre * vb.zNorm;
               const vzEdge = clamp(((1 - tGlobalPre) * (va.zNorm - va.prevZNorm) + tGlobalPre * (vb.zNorm - vb.prevZNorm)) * invDt, -3.5, 3.5);
-              // Inside the cube (3D/4D/5D), pass freely in front of or behind edges in the far opposite depth plane
-              if (inside && state.dimension >= 3 && Math.abs(b.z - zEdge) > 0.88) continue;
+              // Inside the cube (3D/4D/5D), evaluate true 3D depth-aware edge collision:
+              // balls in the front plane (+Z) pass cleanly in front of back edges (-Z), and balls diving deep (-Z) pass behind front edges!
+              const DEPTH_HIT_HALF_THICK = 0.56;
+              let effBallR = BALL_R;
+              if (inside && state.dimension >= 3) {
+                const dz = b.z - zEdge;
+                const absDz = Math.abs(dz);
+                if (absDz > DEPTH_HIT_HALF_THICK) continue;
+                const zRatio = absDz / DEPTH_HIT_HALF_THICK;
+                effBallR = BALL_R * Math.sqrt(Math.max(0.22, 1 - zRatio * zRatio));
+              }
 
               const restitution = inside ? 0.93 : 0.88;
               const bumperBoost = (inside ? 90 : 68) + w01 * 64;
 
               const hit = resolveSegmentCollision(
-                b, sx1, sy1, sx2, sy2, lineR, restitution, vEdgeX, vEdgeY, bumperBoost
+                b, sx1, sy1, sx2, sy2, lineR, restitution, vEdgeX, vEdgeY, bumperBoost, effBallR
               );
 
               if (hit) {
                 const tGlobal = u + hit.t * (v - u);
-                // Ensure lively rebound speed & 3D depth bounce when reflecting inside the Hypercube
+                // Ensure lively rebound speed & 3D depth bounce ("dive deep / snap back to front") inside the Hypercube
                 if (inside) {
                   const postSpd = Math.hypot(b.vx, b.vy);
                   if (postSpd > 1 && postSpd < 380) {
@@ -5357,21 +5389,23 @@
                   }
                   if (state.dimension >= 3) {
                     const zDiff = b.z - zEdge;
-                    const zSign = Math.abs(zDiff) > 0.04 ? (zDiff > 0 ? 1 : -1) : (Math.random() < 0.5 ? 1 : -1);
-                    b.vz = clamp(b.vz * -0.45 + zSign * (0.95 + Math.min(hit.impactSpeed / 520, 1.1)) + vzEdge * 0.65, -2.8, 2.8);
+                    // Bounce back along Z relative to the struck edge plane, creating front<->back depth rallies
+                    const zSign = Math.abs(zDiff) > 0.04 ? (zDiff > 0 ? 1 : -1) : (zEdge < 0 ? 1 : -1);
+                    const depthKick = 1.05 + Math.min(hit.impactSpeed / 480, 1.15);
+                    b.vz = clamp(b.vz * -0.52 + zSign * depthKick + vzEdge * 0.72, -2.9, 2.9);
                   }
                 }
 
-                // Carve visual hole & apply v1.2 balanced CUBE damage (0.5x scale, interior diminish & 1.5%/s cap, WAVE HP)
+                // Carve visual hole & apply balanced CUBE damage (deep -Z interior edges carve up to ~1.45x more!)
                 const cutInfo = punchBallHole(e, tGlobal, edgeLen);
                 const isSyncBurst = state.isSyncTime && state.resonanceCooldown <= 0;
-                const appliedDmg = applyCubeDamage(cutInfo, inside, isSyncBurst);
+                const dmgRes = applyCubeDamage(cutInfo, inside, isSyncBurst, zEdge);
                 edgeCooldowns[e] = EDGE_COOLDOWN_SEC;
                 edgeGlows[e] = 1.0;
                 state.holesPunched++;
                 b.lastHitW = wHit;
                 b.lastHitV = vHit;
-                handleEdgeHit(hit.cx, hit.cy, hit.nx, hit.ny, wHit, Math.max(hit.impactSpeed, 150), inside, vHit, cutInfo, appliedDmg);
+                handleEdgeHit(hit.cx, hit.cy, hit.nx, hit.ny, wHit, Math.max(hit.impactSpeed, 150), inside, vHit, cutInfo, dmgRes.appliedDmg, zEdge, dmgRes.depthDmgMult);
                 break; // Move to next edge after punching hole on this edge
               }
             }
@@ -5388,6 +5422,7 @@
           state.interiorHitCount = 0;
           state.interiorDwellSec = 0;
           state.interiorDamageApplied = 0;
+          state.lastInteriorDepthZone = null;
           if (state.mlMode) {
             synth.triggerSoftPerc(125, 42, 0.15, 0);
             mlAgent.onEpisodeEnd(state.score);
@@ -5612,7 +5647,7 @@
       }
     }
 
-    function handleEdgeHit(cx, cy, nx, ny, wHit, impactSpeed, inside, vHit = 0, cutInfo = null, appliedDmg = 0) {
+    function handleEdgeHit(cx, cy, nx, ny, wHit, impactSpeed, inside, vHit = 0, cutInfo = null, appliedDmg = 0, zEdge = 0, depthDmgMult = 1.0) {
       // Update combo & score FIRST so audio immediately reflects the new combo harmonic tier (×2 / ×3 / ×4)
       const prevDopaTier = state.dopamineTier;
       state.combo++;
@@ -5632,6 +5667,8 @@
         mult,
         brokeEdge,
         inside,
+        zEdge,
+        ballZ: state.ball.z || 0,
         cubeIntegrity: state.cubeIntegrity
       });
 
@@ -5656,7 +5693,27 @@
         points += breakBonus;
         tags.push('EDGE BREAK');
       }
-      if (inside) {
+      if (inside && state.dimension >= 3) {
+        const zone = zEdge <= -0.25 ? 'deep' : (zEdge >= 0.25 ? 'front' : 'mid');
+        if (zone === 'deep') {
+          const deepBonus = Math.round(120 * mult * diffMult);
+          points += deepBonus;
+          tags.push(`DEEP -Z ×${depthDmgMult.toFixed(2)}`);
+        } else if (zone === 'front') {
+          tags.push('FRONT +Z');
+        } else {
+          tags.push('CORE ×1.5');
+        }
+        // Depth-cross rally bonus when alternating between deep (-Z) and front (+Z) edges inside the cube!
+        if (zone !== 'mid') {
+          if (state.lastInteriorDepthZone && state.lastInteriorDepthZone !== zone) {
+            const crossBonus = Math.round(180 * mult * diffMult);
+            points += crossBonus;
+            tags.push('⇄ DEPTH CROSS');
+          }
+          state.lastInteriorDepthZone = zone;
+        }
+      } else if (inside) {
         tags.push('CORE ×1.5');
       } else if (wHit > 0.25) {
         tags.push('NEAR W+');
@@ -5764,10 +5821,13 @@
             existing.hits += 1;
             existing.x = clamp(existing.x * 0.65 + cx * 0.35, 86, DIVIDER_X - 86);
             existing.y = clamp(Math.min(existing.y, cy - 12), 92, HYPERCUBE_CY + 135);
+            const depthBadge = (inside && state.dimension >= 3)
+              ? (tags.includes('⇄ DEPTH CROSS') ? ' · ⇄CROSS' : (zEdge <= -0.25 ? ` · DEEP ×${depthDmgMult.toFixed(1)}` : (zEdge >= 0.25 ? ' · FRONT' : '')))
+              : '';
             existing.text = newDopaTier >= 3
               ? `⚡ -${existing.totalDmgPct.toFixed(1)}% CUBE!!`
               : `-${existing.totalDmgPct.toFixed(1)}% CUBE`;
-            existing.sub = `+${existing.totalPoints.toLocaleString()} · ${existing.hits} CHAIN (${telemetry.noteName})`;
+            existing.sub = `+${existing.totalPoints.toLocaleString()} · ${existing.hits} CHAIN${depthBadge} (${telemetry.noteName})`;
             existing.rgb = newDopaTier >= 2 ? dopaRgb : (brokeEdge ? [255, 216, 132] : [125, 240, 224]);
             existing.alpha = 1.08;
             existing.vy = -18;
@@ -6478,12 +6538,27 @@
         const glow = edgeGlows[eIdx];
         const rgbA = wToRGB(va.wNorm, va.vNorm);
         const rgbB = wToRGB(vb.wNorm, vb.vNorm);
-        const alpha = is5D
+        // Inside 3D/4D/5D cube, focus edges in the ball's active depth slice (|b.z - avgZ| <= 0.56)
+        // and softly dim edges in the opposite depth plane so pass-through vs collision layers are immediately readable
+        let depthSliceAlpha = 1.0;
+        let depthSliceWidth = 0;
+        if (shouldDepthInterleaveBall) {
+          const dzVis = Math.abs((b.z || 0) - avgZ);
+          if (dzVis <= 0.56) {
+            const prox = 1 - dzVis / 0.56;
+            depthSliceAlpha = 1.0 + prox * 0.22;
+            depthSliceWidth = prox * 0.85;
+          } else {
+            depthSliceAlpha = 0.44;
+          }
+        }
+        const baseAlpha = is5D
           ? clamp(0.20 + depth01 * 0.62 + glow * 0.48 + (state.isSyncTime ? 0.10 : 0), 0.16, 1.0)
           : clamp(0.32 + depth01 * 0.62 + glow * 0.45 + (state.isSyncTime ? 0.12 : 0), 0.25, 1.0);
-        const lineW = is5D
+        const alpha = clamp(baseAlpha * depthSliceAlpha, 0.12, 1.0);
+        const lineW = (is5D
           ? (1.0 + depth01 * 1.9 + glow * 2.4)
-          : (1.5 + depth01 * 2.5 + glow * 2.8);
+          : (1.5 + depth01 * 2.5 + glow * 2.8)) + depthSliceWidth;
 
         const grad = ctx.createLinearGradient(va.x, va.y, vb.x, vb.y);
         if (glow > 0.15) {
@@ -6527,13 +6602,13 @@
           // Subtle luminous rim markers at carved hole cuts (interior endpoints only)
           const rimR = is5D ? 1.7 : 2.1;
           if (u > 0.001) {
-            ctx.fillStyle = `rgba(255, 240, 215, ${0.55 + depth01 * 0.4})`;
+            ctx.fillStyle = `rgba(255, 240, 215, ${(0.55 + depth01 * 0.4) * Math.min(1, depthSliceAlpha)})`;
             ctx.beginPath();
             ctx.arc(x1, y1, rimR, 0, Math.PI * 2);
             ctx.fill();
           }
           if (v < 0.999) {
-            ctx.fillStyle = `rgba(255, 240, 215, ${0.55 + depth01 * 0.4})`;
+            ctx.fillStyle = `rgba(255, 240, 215, ${(0.55 + depth01 * 0.4) * Math.min(1, depthSliceAlpha)})`;
             ctx.beginPath();
             ctx.arc(x2, y2, rimR, 0, Math.PI * 2);
             ctx.fill();
@@ -6555,6 +6630,69 @@
         ctx.fill();
       }
       ctx.restore();
+
+      // Interior-only slim DEPTH Z gauge (shown ONLY while ball is inside 3D/4D/5D cube)
+      // Visualizes FRONT (+Z) <-> DEEP (-Z, high carve) and current depth velocity direction
+      if (shouldDepthInterleaveBall && state.started && !state.gameOver) {
+        const gx = DIVIDER_X - 24;
+        const gyTop = HYPERCUBE_CY - 68;
+        const gH = 136;
+        const zClamped = clamp(b.z || 0, -1, 1);
+        const markerY = gyTop + ((1 - zClamped) * 0.5) * gH; // Top = FRONT (+Z), Bottom = DEEP (-Z)
+        const vzCur = b.vz || 0;
+        const isDeep = zClamped <= -0.25;
+        const isFront = zClamped >= 0.25;
+
+        ctx.save();
+        // Slim dark pill backdrop
+        ctx.fillStyle = 'rgba(8, 14, 28, 0.72)';
+        ctx.strokeStyle = isDeep
+          ? 'rgba(94, 200, 255, 0.55)'
+          : (isFront ? 'rgba(255, 190, 108, 0.55)' : 'rgba(148, 180, 240, 0.35)');
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(gx - 12, gyTop - 18, 24, gH + 36, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        // Gradient Z-track (Front warm amber -> Deep cyan-blue)
+        const trGrad = ctx.createLinearGradient(0, gyTop, 0, gyTop + gH);
+        trGrad.addColorStop(0, 'rgba(255, 190, 108, 0.90)');
+        trGrad.addColorStop(0.5, 'rgba(148, 180, 240, 0.45)');
+        trGrad.addColorStop(1, 'rgba(82, 168, 255, 0.95)');
+        ctx.strokeStyle = trGrad;
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(gx, gyTop);
+        ctx.lineTo(gx, gyTop + gH);
+        ctx.stroke();
+
+        // Active collision window band around ball's Z (±0.56)
+        const winHalfPx = (0.56 / 2) * gH;
+        const winTop = Math.max(gyTop, markerY - winHalfPx);
+        const winBot = Math.min(gyTop + gH, markerY + winHalfPx);
+        ctx.fillStyle = isDeep ? 'rgba(94, 210, 255, 0.24)' : 'rgba(255, 202, 128, 0.22)';
+        ctx.fillRect(gx - 6, winTop, 12, Math.max(4, winBot - winTop));
+
+        // Ball Z dot + velocity arrow
+        ctx.fillStyle = isDeep ? '#7de8ff' : (isFront ? '#ffcf86' : '#e2eeff');
+        ctx.shadowColor = isDeep ? '#5ec8ff' : '#ffbe76';
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(gx, markerY, 4.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Labels (top = +Z FRONT, bottom = -Z DEEP)
+        ctx.textAlign = 'center';
+        ctx.font = '700 8px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = isFront ? '#ffd699' : 'rgba(255, 198, 130, 0.65)';
+        ctx.fillText(vzCur > 0.25 ? '▲+Z' : '+Z', gx, gyTop - 7);
+        ctx.fillStyle = isDeep ? '#8ef0ff' : 'rgba(116, 186, 255, 0.72)';
+        ctx.fillText(vzCur < -0.25 ? '▼-Z' : '-Z', gx, gyTop + gH + 13);
+        ctx.restore();
+      }
 
       // =====================================================================
       // DRAW SHATTER SPARKS, COLLISION RIPPLES & WHITE PULSE FLASHES
