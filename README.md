@@ -67,7 +67,7 @@ python scripts/train_dqn_cuda.py \
 
 `🧠 DQN + MLP Lab` のプルダウンから、以下の事前学習済みモデルをワンクリックで切り替えられます。
 
-- `hypercube_cuda_dqn2.json`: **RTX 4060 Ti CUDA (EP#2282 / Aggressive)** — NVIDIA GeForce RTX 4060 Ti (CUDA) で 250 万ステップ・2,282 エピソード学習した実戦モデル（Best 41,134）
+- `hypercube_cuda_dqn2.json`: **CUDA Aggressive (250万回 / EP#2282)** — PyTorch CUDA で 250 万ステップ・2,282 エピソード学習した実戦モデル（Best 41,134）
 - `pro_dqfd.json`: **Pro DQfD (バランス型)** — クレードル・狙い撃ちのバランス重視
 - `konidaris_skill.json`: **Skill-Chaining (攻撃・内部突入型)** — Konidaris & Barto の *Pinball Domain* におけるスキル連鎖の知見に着想を得た積極的コア突入ポリシー
 - `defensive_saver.json`: **Defensive Saver (堅実・落下防止型)** — 空振り抑制とドレイン防衛重視
