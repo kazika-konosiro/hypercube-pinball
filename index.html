@@ -163,110 +163,89 @@
           style="background: rgba(255, 158, 74, 0.16); color: #ffbe76;">v1.2</span>
       </div>
 
-      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+      <div class="flex items-center justify-end flex-wrap gap-1 shrink-0">
         <!-- Audio Mute Toggle -->
         <button id="btnMute" type="button" aria-label="音声ON/OFF"
-          class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-medium text-[var(--foreground)] cursor-pointer"
+          class="inline-flex items-center gap-0.5 px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-medium text-[var(--foreground)] cursor-pointer"
           data-tip="音声ミュート切替 [M]：シンセサイザーの発音をON/OFFします。"
           data-tip-en="Toggle Audio Mute [M]: Turns the generative synthesizer ON or OFF.">
           <span id="muteIcon" aria-hidden="true">🔊</span>
-          <span id="muteLabel" class="hidden sm:inline">ON</span>
+          <span id="muteLabel" class="hidden">ON</span>
         </button>
 
-        <!-- Language Switch (placed directly next to Volume button) -->
-        <button id="btnLang" type="button"
-          class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-mono font-medium text-[var(--foreground)] cursor-pointer"
+        <!-- Language Switch (next to Volume icon) -->
+        <button id="btnLang" type="button" aria-label="言語切替"
+          class="inline-flex items-center gap-0.5 px-1.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-[11px] font-mono font-medium text-[var(--foreground)] cursor-pointer"
           data-tip="表示言語を英語 (English) に切り替えます。"
           data-tip-en="Switch display language to Japanese (日本語).">
           <span aria-hidden="true">🌐</span>
           <span id="langLabel">EN</span>
         </button>
 
+        <!-- Mode Switcher (Compact Icon Group) -->
+        <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 text-[11px]" role="group" aria-label="Game Mode">
+          <button id="btnModeEvolution" type="button" class="seg-btn px-1.5 py-0.5 rounded-md font-mono font-semibold cursor-pointer"
+            data-tip="2D→5D進化モード（標準）：WAVEクリアごとに 2D→3D→4D→5D へ進化します。"
+            data-tip-en="2D→5D Evolution Mode (Default): Evolves 2D → 3D → 4D → 5D on each WAVE Clear.">2→5D</button>
+          <button id="btnModeArcade" type="button" class="seg-btn px-1.5 py-0.5 rounded-md font-mono font-semibold cursor-pointer"
+            data-tip="Arcadeモード：選択した単一次元で残機3ボールの標準プレイ。"
+            data-tip-en="Arcade Mode: Fixed-dimension 3-ball arcade challenge.">Arc</button>
+          <button id="btnModeZen" type="button" class="seg-btn px-1.5 py-0.5 rounded-md font-mono font-semibold cursor-pointer"
+            data-tip="Zenモード：残機∞。落下しても自動再発射され、生成音楽をゆったり楽しめます。"
+            data-tip-en="Zen Mode: Infinite balls with auto-relaunch for relaxed play.">∞</button>
+        </div>
+
+        <!-- Auto-Play & ML Mode Icons -->
+        <button id="btnAutoPlay" type="button" aria-pressed="false" aria-label="Auto-Play AI"
+          class="seg-btn inline-flex items-center justify-center px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs cursor-pointer"
+          data-tip="プロAI自動プレイ ON/OFF [P]"
+          data-tip-en="Pro AI Auto-Play ON/OFF [P]">
+          <span aria-hidden="true">🤖</span>
+        </button>
+        <button id="btnMLMode" type="button" aria-pressed="false" aria-label="DQN+MLP Machine Learning"
+          class="seg-btn inline-flex items-center justify-center px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs cursor-pointer"
+          data-tip="DQN+MLP機械学習モード ON/OFF [L]（ON時は右側にMLパネルを表示）"
+          data-tip-en="DQN+MLP Machine Learning ON/OFF [L] (shows ML Lab panel on the right)">
+          <span aria-hidden="true">🧠</span>
+        </button>
+
+        <!-- Control Buttons & Shake Nudge Icons -->
+        <button id="btnToggleTouchBtns" type="button" aria-pressed="true" aria-label="操作ボタン表示 ON/OFF"
+          class="seg-btn inline-flex items-center justify-center px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs cursor-pointer"
+          data-tip="下部フリッパー／発射ボタン表示 ON/OFF（タッチ端末は初期OFF）"
+          data-tip-en="Show/hide bottom flipper & launch buttons ON/OFF">
+          <span aria-hidden="true">🕹️</span>
+        </button>
+        <button id="btnToggleShakeSensor" type="button" aria-pressed="true" aria-label="シェイク台揺らし ON/OFF"
+          class="seg-btn inline-flex items-center justify-center px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs cursor-pointer"
+          data-tip="スマホを大きく振って台揺らし（NUDGE）ON/OFF"
+          data-tip-en="Smartphone shake-sensor table nudge ON/OFF">
+          <span aria-hidden="true">📱</span>
+        </button>
+
         <!-- Cloud Ranking Modal Trigger -->
-        <button id="btnRanking" type="button"
-          class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-medium text-[var(--foreground)] cursor-pointer"
-          data-tip="クラウド共有ハイスコアランキングを表示 [T]"
-          data-tip-en="Open Cloud High Score Ranking [T]">
+        <button id="btnRanking" type="button" aria-label="ランキング"
+          class="inline-flex items-center justify-center px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-medium text-[var(--foreground)] cursor-pointer"
+          data-tip="2D→5D クラウド共有ハイスコアランキング [T]"
+          data-tip-en="2D→5D Cloud High Score Ranking [T]">
           <span aria-hidden="true">🏆</span>
-          <span class="hidden sm:inline" data-i18n="btnRanking">ランキング</span>
         </button>
 
         <!-- Help Modal Trigger -->
-        <button id="btnHelp" type="button"
-          class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-medium text-[var(--foreground)] cursor-pointer"
-          data-tip="ヘルプを開く [H]：ルール・各種設定・自動AI・機械学習の詳しい説明を表示します。"
-          data-tip-en="Open Help [H]: Detailed guide to rules, 4D/5D settings, Synth, Pro AI, and ML Mode.">
-          ? <span class="hidden sm:inline" data-i18n="btnHelp">ヘルプ</span>
+        <button id="btnHelp" type="button" aria-label="ヘルプ"
+          class="inline-flex items-center justify-center px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-semibold text-[var(--foreground)] cursor-pointer"
+          data-tip="ヘルプを開く [H]：ルール・操作・ライセンス"
+          data-tip-en="Open Help [H]: Rules, Controls & Licenses">
+          ?
         </button>
 
-        <!-- Consolidated Menu Dropdown Trigger (Settings, Mode, Auto/ML) -->
-        <button id="btnHeaderMenu" type="button" aria-expanded="false" aria-controls="headerMenuDropdown"
-          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-medium text-[var(--foreground)] cursor-pointer"
-          data-tip="モード切替・AI・詳細設定メニューを開きます。"
-          data-tip-en="Open Mode, AI & Advanced Settings menu.">
+        <!-- Menu Gear Icon: Direct ON/OFF Toggle for Full Advanced Settings Panel -->
+        <button id="btnHeaderMenu" type="button" aria-pressed="false" aria-label="詳細設定 ON/OFF"
+          class="seg-btn inline-flex items-center justify-center px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-medium text-[var(--foreground)] cursor-pointer"
+          data-tip="詳細設定画面の ON/OFF（次元回転・難易度・シンセ設定をすべて表示）"
+          data-tip-en="Toggle full Advanced Settings panel ON/OFF (Rotation, Difficulty, Synth)">
           <span aria-hidden="true">⚙</span>
-          <span data-i18n="btnMenu">メニュー</span>
         </button>
-      </div>
-
-      <!-- Consolidated Header Menu Dropdown -->
-      <div id="headerMenuDropdown"
-        class="hidden absolute right-0 top-full mt-1.5 z-40 w-64 rounded-xl border border-[var(--border)] bg-[var(--card)] p-2.5 shadow-2xl space-y-2 text-xs">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] text-[var(--muted-foreground)] font-medium" data-i18n="menuModeLabel">モード</span>
-          <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 text-xs" role="group" aria-label="Game Mode">
-            <button id="btnModeArcade" type="button" class="seg-btn px-2 py-0.5 rounded-md font-medium cursor-pointer"
-              data-tip="Arcadeモード：残機3ボールでハイスコアを狙う標準ルールです。"
-              data-tip-en="Arcade Mode: Standard 3-ball high-score challenge.">Arcade</button>
-            <button id="btnModeEvolution" type="button" class="seg-btn px-2 py-0.5 rounded-md font-medium cursor-pointer"
-              data-tip="2D→5D進化モード：WAVE1(2D)→WAVE2(3D)→WAVE3(4D)→WAVE4+(5D)とクリアごとに次元が進化します。"
-              data-tip-en="2D→5D Evolution Mode: Progresses 2D → 3D → 4D → 5D on every WAVE Clear!">2D→5D</button>
-            <button id="btnModeZen" type="button" class="seg-btn px-2 py-0.5 rounded-md font-medium cursor-pointer"
-              data-tip="Zenモード：残機∞。落下しても自動で再発射され、生成音楽をゆったり楽しめます。"
-              data-tip-en="Zen Mode: Infinite balls with auto-relaunch for relaxed generative music play.">Zen</button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-1.5">
-          <button id="btnAutoPlay" type="button" aria-pressed="false"
-            class="seg-btn inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-medium text-[var(--foreground)] cursor-pointer"
-            data-tip="プロAI自動プレイ ON/OFF [P]"
-            data-tip-en="Pro AI Auto-Play ON/OFF [P]">
-            <span aria-hidden="true">🤖</span>
-            <span id="autoPlayLabel">Auto</span>
-          </button>
-          <button id="btnMLMode" type="button" aria-pressed="false"
-            class="seg-btn inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-medium text-[var(--foreground)] cursor-pointer"
-            data-tip="DQN+MLP機械学習モード ON/OFF [L]"
-            data-tip-en="DQN+MLP Machine Learning Mode ON/OFF [L]">
-            <span aria-hidden="true">🧠</span>
-            <span id="mlModeLabel">ML</span>
-          </button>
-        </div>
-
-        <div class="pt-1 border-t border-[var(--border)] space-y-1.5">
-          <button id="btnToggleTouchBtns" type="button" aria-pressed="true"
-            class="w-full inline-flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-medium text-[var(--foreground)] cursor-pointer"
-            data-tip="下部のフリッパー／発射ボタンの表示ON/OFFを切り替えます（タッチ対応端末では初期非表示）。"
-            data-tip-en="Show/hide bottom flipper & launch buttons (hidden by default on touch devices).">
-            <span data-i18n="menuFlipperBtns">操作ボタン表示</span>
-            <span id="touchBtnsStateLabel" class="font-mono text-[11px] text-[var(--muted-foreground)]">ON</span>
-          </button>
-          <button id="btnToggleShakeSensor" type="button" aria-pressed="true"
-            class="w-full inline-flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-medium text-[var(--foreground)] cursor-pointer"
-            data-tip="スマホを大きく振ったときの加速度センサー台揺らし（NUDGE）のON/OFFを切り替えます。iOSでは初回許可が必要です。"
-            data-tip-en="Toggle smartphone shake-sensor table nudge (requests motion permission on iOS).">
-            <span data-i18n="menuShakeNudge">📱 シェイク台揺らし</span>
-            <span id="shakeSensorStateLabel" class="font-mono text-[11px] text-[var(--muted-foreground)]">ON</span>
-          </button>
-          <button id="btnTogglePanel" type="button" aria-pressed="false"
-            class="w-full inline-flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-medium text-[var(--foreground)] cursor-pointer"
-            data-tip="次元回転・フリッパー難易度・シンセサイザーの詳細設定パネルを表示／非表示にします。"
-            data-tip-en="Show/hide Advanced Settings (Dimension Rotation, Flipper Difficulty, Generative Synth).">
-            <span>🎛 <span data-i18n="btnSettings">詳細設定</span></span>
-            <span id="advancedStateLabel" class="font-mono text-[11px] text-[var(--muted-foreground)]">OFF</span>
-          </button>
-        </div>
       </div>
     </header>
 
@@ -818,10 +797,10 @@
         <div>
           <h2 id="rankingModalTitle" class="text-sm font-semibold text-[var(--foreground)] flex items-center gap-1.5">
             <span aria-hidden="true">🏆</span>
-            <span data-i18n="rankingModalTitle">クラウド共有ハイスコアランキング</span>
+            <span data-i18n="rankingModalTitle">2D→5D クラウド共有ランキング</span>
           </h2>
           <p class="text-[11px] text-[var(--muted-foreground)]" data-i18n="rankingModalSub">
-            英字3文字（A–Z）のネーム＋IP判定の国表示でハイスコアをリアルタイム共有します。
+            2D→5D 進化モード統一ランキング（英字3文字 A–Z ＋ IP国表示）
           </p>
         </div>
         <div class="flex items-center gap-1.5">
@@ -838,13 +817,9 @@
       </div>
 
       <div class="flex items-center justify-between gap-2 flex-wrap">
-        <div class="inline-flex rounded-lg border border-[var(--border)] p-0.5 text-[11px]" role="group" aria-label="Modal Ranking Dimension Filter">
-          <button type="button" data-rank-dim="all" class="rank-dim-btn seg-btn px-2.5 py-1 rounded-md font-mono cursor-pointer">ALL</button>
-          <button type="button" data-rank-dim="2" class="rank-dim-btn seg-btn px-2.5 py-1 rounded-md font-mono cursor-pointer">2D</button>
-          <button type="button" data-rank-dim="3" class="rank-dim-btn seg-btn px-2.5 py-1 rounded-md font-mono cursor-pointer">3D</button>
-          <button type="button" data-rank-dim="4" class="rank-dim-btn seg-btn px-2.5 py-1 rounded-md font-mono cursor-pointer">4D</button>
-          <button type="button" data-rank-dim="5" class="rank-dim-btn seg-btn px-2.5 py-1 rounded-md font-mono cursor-pointer">5D</button>
-        </div>
+        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] font-mono text-[11px] font-semibold text-[var(--foreground)]">
+          2D→5D TOP 20
+        </span>
         <span id="rankingTotalBadge" class="text-[11px] font-mono text-[var(--muted-foreground)]"></span>
       </div>
 
@@ -5879,8 +5854,8 @@
         scoreFilterNote: '※半角アルファベット（A–Z）1〜3文字で入力してください。',
         rankingCardTitle: 'Cloud Ranking',
         rankingViewAll: 'Top 20',
-        rankingModalTitle: 'クラウド共有ハイスコアランキング',
-        rankingModalSub: '英字3文字（A–Z）のネーム＋IP判定の国表示でハイスコアをリアルタイム共有します。',
+        rankingModalTitle: '2D→5D クラウド共有ランキング',
+        rankingModalSub: '2D→5D 進化モード統一ランキング（英字3文字 A–Z ＋ IP国表示）',
         rankingRefresh: '更新',
         rankingLoading: '読み込み中...',
         ratioGolden: '黄金比・非周期',
@@ -5930,8 +5905,8 @@
         scoreFilterNote: 'Enter 1–3 English letters (A–Z).',
         rankingCardTitle: 'Cloud Ranking',
         rankingViewAll: 'Top 20',
-        rankingModalTitle: 'Cloud High Score Ranking',
-        rankingModalSub: 'Shared live leaderboard with 3-letter A–Z arcade names & IP country.',
+        rankingModalTitle: '2D→5D Cloud Ranking',
+        rankingModalSub: 'Unified 2D→5D Evolution leaderboard (3-letter A–Z & IP country).',
         rankingRefresh: 'Refresh',
         rankingLoading: 'Loading...',
         ratioGolden: 'Golden · Aperiodic',
@@ -6251,8 +6226,8 @@
         btnSubmitScore.textContent = '✓';
 
         const rankMsg = isEn
-          ? `Recorded! Overall #${data.rank} (${state.dimension}D #${data.dimensionRank})`
-          : `登録完了！ 総合 #${data.rank}位（${state.dimension}D #${data.dimensionRank}位）`;
+          ? `Recorded! 2D→5D Rank #${data.rank}`
+          : `登録完了！ 2D→5D ランキング #${data.rank}位`;
         showScoreSubmitMsg(rankMsg, 'success');
         synth.triggerResonanceCadence();
 
@@ -6580,13 +6555,13 @@
       styleActiveButton(btnAutoPlay, state.autoPlay);
       if (!state.autoPlay) btnAutoPlay.classList.add('bg-[var(--card)]');
       btnAutoPlay.setAttribute('aria-pressed', String(state.autoPlay));
-      elAutoPlayLabel.textContent = state.autoPlay ? 'Auto ON' : 'Auto';
+      if (elAutoPlayLabel) elAutoPlayLabel.textContent = state.autoPlay ? 'Auto ON' : 'Auto';
 
       // ML Mode toggle button & Neural Lab sidebar swap
       styleActiveButton(btnMLMode, state.mlMode);
       if (!state.mlMode) btnMLMode.classList.add('bg-[var(--card)]');
       btnMLMode.setAttribute('aria-pressed', String(state.mlMode));
-      elMLModeLabel.textContent = state.mlMode ? 'ML ON' : 'ML';
+      if (elMLModeLabel) elMLModeLabel.textContent = state.mlMode ? 'ML ON' : 'ML';
       if (guideCard) guideCard.classList.toggle('hidden', state.mlMode);
       mlLabCard.classList.toggle('hidden', !state.mlMode);
 
@@ -6602,6 +6577,11 @@
       }
       if (mainLayout) {
         mainLayout.classList.toggle('lg:grid-cols-[minmax(0,480px)_minmax(280px,360px)]', showRightPanel);
+      }
+      if (btnHeaderMenu) {
+        styleActiveButton(btnHeaderMenu, state.advancedOpen);
+        if (!state.advancedOpen) btnHeaderMenu.classList.add('bg-[var(--card)]');
+        btnHeaderMenu.setAttribute('aria-pressed', String(state.advancedOpen));
       }
       if (btnTogglePanel) {
         btnTogglePanel.setAttribute('aria-pressed', String(state.advancedOpen));
@@ -6670,12 +6650,16 @@
         tactileControlStrip.classList.toggle('hidden', !state.showControlButtons);
       }
       if (btnToggleTouchBtns) {
+        styleActiveButton(btnToggleTouchBtns, state.showControlButtons);
+        if (!state.showControlButtons) btnToggleTouchBtns.classList.add('bg-[var(--card)]');
         btnToggleTouchBtns.setAttribute('aria-pressed', String(state.showControlButtons));
       }
       if (touchBtnsStateLabel) {
         touchBtnsStateLabel.textContent = state.showControlButtons ? 'ON' : 'OFF';
       }
       if (btnToggleShakeSensor) {
+        styleActiveButton(btnToggleShakeSensor, state.shakeNudgeEnabled);
+        if (!state.shakeNudgeEnabled) btnToggleShakeSensor.classList.add('bg-[var(--card)]');
         btnToggleShakeSensor.setAttribute('aria-pressed', String(state.shakeNudgeEnabled));
       }
       if (shakeSensorStateLabel) {
@@ -7214,28 +7198,20 @@
     });
 
     function closeHeaderMenu() {
-      headerMenuDropdown.classList.add('hidden');
-      btnHeaderMenu.setAttribute('aria-expanded', 'false');
+      // No-op: menu settings are now exposed directly as top-bar icons
     }
-    btnHeaderMenu.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const willOpen = headerMenuDropdown.classList.contains('hidden');
-      headerMenuDropdown.classList.toggle('hidden', !willOpen);
-      btnHeaderMenu.setAttribute('aria-expanded', String(willOpen));
-    });
-    document.addEventListener('click', (e) => {
-      if (!headerMenuDropdown.classList.contains('hidden') &&
-          !headerMenuDropdown.contains(e.target) &&
-          !btnHeaderMenu.contains(e.target)) {
-        closeHeaderMenu();
-      }
-    });
-
-    btnTogglePanel.addEventListener('click', () => {
-      state.advancedOpen = !state.advancedOpen;
-      syncUI();
-      closeHeaderMenu();
-    });
+    if (btnHeaderMenu) {
+      btnHeaderMenu.addEventListener('click', () => {
+        state.advancedOpen = !state.advancedOpen;
+        syncUI();
+      });
+    }
+    if (btnTogglePanel) {
+      btnTogglePanel.addEventListener('click', () => {
+        state.advancedOpen = !state.advancedOpen;
+        syncUI();
+      });
+    }
 
     btnPlaneXWYZ.addEventListener('click', () => { state.planeMode = 'XW_YZ'; syncUI(); });
     btnPlaneXYZW.addEventListener('click', () => { state.planeMode = 'XY_ZW'; syncUI(); });
