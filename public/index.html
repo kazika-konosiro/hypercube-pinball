@@ -191,8 +191,8 @@
             data-tip="Arcadeモード：選択した単一次元で残機3ボールの標準プレイ。"
             data-tip-en="Arcade Mode: Fixed-dimension 3-ball arcade challenge.">Arc</button>
           <button id="btnModeZen" type="button" class="seg-btn px-1.5 py-0.5 rounded-md font-mono font-semibold cursor-pointer"
-            data-tip="Zenモード：残機∞。落下しても自動再発射され、生成音楽をゆったり楽しめます。"
-            data-tip-en="Zen Mode: Infinite balls with auto-relaunch for relaxed play.">∞</button>
+            data-tip="Zenモード：残機∞＋2D→5D進化。落下しても自動再発射され、生成音楽をゆったり楽しめます。"
+            data-tip-en="Zen Mode: Infinite balls + 2D→5D Evolution with auto-relaunch for relaxed play.">∞</button>
         </div>
 
         <!-- Auto-Play & ML Mode Icons -->
@@ -3201,7 +3201,7 @@
 
     function reformHypercube(announce = false) {
       let evolvedFrom = null;
-      if (state.mode === 'evolution') {
+      if (state.mode === 'evolution' || state.mode === 'zen') {
         const targetDim = Math.min(5, 1 + state.wave);
         if (state.dimension !== targetDim) {
           evolvedFrom = state.dimension;
@@ -3644,7 +3644,7 @@
       state.mode = mode;
       state.mlMode = Boolean(enableML);
       state.autoPlay = state.mlMode ? false : Boolean(enableAuto);
-      if (state.mode === 'evolution' && state.dimension !== 2) {
+      if ((state.mode === 'evolution' || state.mode === 'zen') && state.dimension !== 2) {
         state.dimension = 2;
         initGeometryForDimension(2);
       }
@@ -4849,8 +4849,9 @@
         if (state.mlMode) mlAgent.addReward(12.0);
         synth.triggerResonanceCadence();
         if (!synth.suppressAudio) {
-          const nextDim = state.mode === 'evolution' ? Math.min(5, 1 + state.wave) : state.dimension;
-          const isEvolving = state.mode === 'evolution' && nextDim !== state.dimension;
+          const isEvoMode = state.mode === 'evolution' || state.mode === 'zen';
+          const nextDim = isEvoMode ? Math.min(5, 1 + state.wave) : state.dimension;
+          const isEvolving = isEvoMode && nextDim !== state.dimension;
           const nextMeta = DIM_META[nextDim] || DIM_META[4];
           state.ripples.push({ x: MAIN_CX, y: HYPERCUBE_CY, r: 22, maxR: 280, alpha: 1.0, rgb: isEvolving ? [125, 240, 224] : [255, 224, 160] });
           spawnHoleSparks(MAIN_CX, HYPERCUBE_CY, 0, -1, isEvolving ? [125, 240, 224] : [255, 214, 138], 26);
@@ -6726,7 +6727,7 @@
           ? 'linear-gradient(90deg, #ff7a3d, #ffd166)'
           : 'linear-gradient(90deg, #ff9e4a, #5eead4)';
       }
-      elWave.textContent = state.mode === 'evolution' ? `W${state.wave}·${state.dimension}D` : `W${state.wave}`;
+      elWave.textContent = (state.mode === 'evolution' || state.mode === 'zen') ? `W${state.wave}·${state.dimension}D` : `W${state.wave}`;
       if (state.mlMode) {
         elBalls.textContent = `E${mlAgent.episode}`;
       } else if (state.mode === 'zen') {
