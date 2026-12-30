@@ -173,6 +173,15 @@
           <span id="muteLabel" class="hidden sm:inline">ON</span>
         </button>
 
+        <!-- Language Switch (placed directly next to Volume button) -->
+        <button id="btnLang" type="button"
+          class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-mono font-medium text-[var(--foreground)] cursor-pointer"
+          data-tip="表示言語を英語 (English) に切り替えます。"
+          data-tip-en="Switch display language to Japanese (日本語).">
+          <span aria-hidden="true">🌐</span>
+          <span id="langLabel">EN</span>
+        </button>
+
         <!-- Cloud Ranking Modal Trigger -->
         <button id="btnRanking" type="button"
           class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-medium text-[var(--foreground)] cursor-pointer"
@@ -190,11 +199,11 @@
           ? <span class="hidden sm:inline" data-i18n="btnHelp">ヘルプ</span>
         </button>
 
-        <!-- Consolidated Menu Dropdown Trigger (Settings, Mode, Auto/ML, Language) -->
+        <!-- Consolidated Menu Dropdown Trigger (Settings, Mode, Auto/ML) -->
         <button id="btnHeaderMenu" type="button" aria-expanded="false" aria-controls="headerMenuDropdown"
           class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-medium text-[var(--foreground)] cursor-pointer"
-          data-tip="モード切替・AI・言語・詳細設定メニューを開きます。"
-          data-tip-en="Open Mode, AI, Language & Settings menu.">
+          data-tip="モード切替・AI・詳細設定メニューを開きます。"
+          data-tip-en="Open Mode, AI & Advanced Settings menu.">
           <span aria-hidden="true">⚙</span>
           <span data-i18n="btnMenu">メニュー</span>
         </button>
@@ -235,19 +244,6 @@
           </button>
         </div>
 
-        <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-[var(--border)]">
-          <button id="btnResetPosture" type="button"
-            class="inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-medium text-[var(--foreground)] cursor-pointer"
-            data-tip="姿勢リセット [R]" data-tip-en="Reset Pose [R]">
-            ↺ <span data-i18n="btnPose">姿勢</span>
-          </button>
-          <button id="btnReformCube" type="button"
-            class="inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-medium text-[var(--foreground)] cursor-pointer"
-            data-tip="キューブ修復" data-tip-en="Repair Cube">
-            ◇ <span data-i18n="btnRepair">修復</span>
-          </button>
-        </div>
-
         <div class="pt-1 border-t border-[var(--border)] space-y-1.5">
           <button id="btnToggleTouchBtns" type="button" aria-pressed="true"
             class="w-full inline-flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-medium text-[var(--foreground)] cursor-pointer"
@@ -263,25 +259,19 @@
             <span data-i18n="menuShakeNudge">📱 シェイク台揺らし</span>
             <span id="shakeSensorStateLabel" class="font-mono text-[11px] text-[var(--muted-foreground)]">ON</span>
           </button>
-        </div>
-
-        <div class="flex items-center justify-between gap-1.5 pt-1 border-t border-[var(--border)]">
-          <button id="btnLang" type="button"
-            class="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-mono font-medium text-[var(--foreground)] cursor-pointer"
-            data-tip="表示言語を英語 (English) に切り替えます。"
-            data-tip-en="Switch display language to Japanese (日本語).">
-            🌐 <span id="langLabel">EN</span>
-          </button>
-          <button id="btnTogglePanel" type="button"
-            class="lg:hidden flex-1 inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-medium text-[var(--foreground)] cursor-pointer">
-            🎛 <span data-i18n="btnSettings">詳細設定</span>
+          <button id="btnTogglePanel" type="button" aria-pressed="false"
+            class="w-full inline-flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-medium text-[var(--foreground)] cursor-pointer"
+            data-tip="次元回転・フリッパー難易度・シンセサイザーの詳細設定パネルを表示／非表示にします。"
+            data-tip-en="Show/hide Advanced Settings (Dimension Rotation, Flipper Difficulty, Generative Synth).">
+            <span>🎛 <span data-i18n="btnSettings">詳細設定</span></span>
+            <span id="advancedStateLabel" class="font-mono text-[11px] text-[var(--muted-foreground)]">OFF</span>
           </button>
         </div>
       </div>
     </header>
 
-    <!-- Main Layout: Playfield + Control Panel -->
-    <main class="grid grid-cols-1 lg:grid-cols-[minmax(0,420px)_minmax(260px,1fr)] gap-3.5 items-start justify-center">
+    <!-- Main Layout: Centered Large Playfield (Right panel appears only in ML mode or when Advanced Settings is open) -->
+    <main id="mainLayout" class="grid grid-cols-1 gap-3.5 items-start justify-center">
       <!-- Left: Playfield Column -->
       <section class="flex flex-col items-center w-full">
         <!-- Top HUD Bar (Responsive: auto-scales cleanly on mobile so playfield & bumpers never clip) -->
@@ -528,8 +518,9 @@
         </div>
       </section>
 
-      <!-- Right: Synth & 2D-5D Geometry Controls -->
-      <aside id="controlPanel" class="hidden lg:flex flex-col gap-2 w-full">
+      <!-- Right: ML Lab (shown in ML mode) & Collapsible Advanced Settings -->
+      <aside id="controlPanel" class="hidden flex-col gap-2 w-full">
+        <div id="advancedSettingsCards" class="hidden flex-col gap-2 w-full">
         <!-- 2D - 5D Geometry, Rotation & Difficulty -->
         <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-2.5 space-y-2">
           <div class="flex items-center justify-between gap-1.5">
@@ -705,8 +696,9 @@
             </div>
           </div>
         </div>
+        </div>
 
-        <!-- Neural ML Lab Card (shown when ML mode is ON) -->
+        <!-- Neural ML Lab Card (shown on the right side of the playfield when ML mode is ON) -->
         <div id="mlLabCard" class="hidden rounded-xl border border-[var(--border)] bg-[var(--card)] p-2.5 space-y-1.5 text-xs">
           <div class="flex items-center justify-between gap-2">
             <h2 class="font-semibold uppercase tracking-wider" style="color: #5eead4;"
@@ -2134,6 +2126,7 @@
       ballsLeft: 3,
       nextExtraBallScore: 10000,
       scoreEntryActive: false,
+      advancedOpen: false,
       wave: 1,
       cubeIntegrity: 1.0,        // 1.0 = 100% intact across all edges
       holesPunched: 0,
@@ -4998,12 +4991,6 @@
       const vw = window.innerWidth || 420;
       const vh = window.innerHeight || 800;
       const isNarrow = vw < 1024;
-      if (!isNarrow) {
-        playfieldFrame.style.maxWidth = '420px';
-        if (hudPanel) hudPanel.style.maxWidth = '420px';
-        if (quickTimbreBar) quickTimbreBar.style.maxWidth = '420px';
-        return;
-      }
       const headerEl = document.querySelector('header');
       const headerH = headerEl ? headerEl.getBoundingClientRect().height : 44;
       const hudH = hudPanel ? hudPanel.getBoundingClientRect().height : 84;
@@ -5011,12 +4998,25 @@
       const ctrlEl = document.getElementById('tactileControlStrip');
       const ctrlVisible = ctrlEl && !ctrlEl.classList.contains('hidden');
       const ctrlH = ctrlVisible ? (ctrlEl.getBoundingClientRect().height + 8) : 0;
-      const availH = Math.max(300, vh - headerH - hudH - timbreH - ctrlH - 26);
+      const availH = Math.max(300, vh - headerH - hudH - timbreH - ctrlH - 28);
       const maxWByHeight = Math.floor(availH * (LOGICAL_W / LOGICAL_H));
-      const targetW = clamp(Math.min(vw - 20, maxWByHeight), 240, 420);
+
+      if (!isNarrow) {
+        const rightOpen = Boolean(state.mlMode || state.advancedOpen);
+        const capW = rightOpen ? Math.min(480, vw - 390) : 540;
+        const targetW = clamp(Math.min(capW, maxWByHeight), 340, 540);
+        playfieldFrame.style.maxWidth = `${targetW}px`;
+        if (hudPanel) hudPanel.style.maxWidth = `${targetW}px`;
+        if (quickTimbreBar) quickTimbreBar.style.maxWidth = `${targetW}px`;
+        if (ctrlEl) ctrlEl.style.maxWidth = `${targetW}px`;
+        return;
+      }
+
+      const targetW = clamp(Math.min(vw - 20, maxWByHeight), 240, 440);
       playfieldFrame.style.maxWidth = `${targetW}px`;
-      if (hudPanel) hudPanel.style.maxWidth = `${Math.min(vw - 16, 420)}px`;
+      if (hudPanel) hudPanel.style.maxWidth = `${Math.min(vw - 16, 440)}px`;
       if (quickTimbreBar) quickTimbreBar.style.maxWidth = `${Math.max(targetW, Math.min(vw - 16, 360))}px`;
+      if (ctrlEl) ctrlEl.style.maxWidth = `${Math.min(vw - 16, 440)}px`;
     }
 
     function resizeCanvas() {
@@ -5766,11 +5766,12 @@
     const btnMute = document.getElementById('btnMute');
     const elMuteIcon = document.getElementById('muteIcon');
     const elMuteLabel = document.getElementById('muteLabel');
-    const btnResetPosture = document.getElementById('btnResetPosture');
-    const btnReformCube = document.getElementById('btnReformCube');
     const btnNewGame = document.getElementById('btnNewGame');
     const btnTogglePanel = document.getElementById('btnTogglePanel');
+    const mainLayout = document.getElementById('mainLayout');
     const controlPanel = document.getElementById('controlPanel');
+    const advancedSettingsCards = document.getElementById('advancedSettingsCards');
+    const advancedStateLabel = document.getElementById('advancedStateLabel');
 
     const guideCard = document.getElementById('guideCard');
     const mlLabCard = document.getElementById('mlLabCard');
@@ -6586,6 +6587,28 @@
       if (guideCard) guideCard.classList.toggle('hidden', state.mlMode);
       mlLabCard.classList.toggle('hidden', !state.mlMode);
 
+      // Right sidebar visibility: shown on desktop ONLY in ML mode or when Advanced Settings is opened
+      const showRightPanel = Boolean(state.mlMode || state.advancedOpen);
+      if (controlPanel) {
+        controlPanel.classList.toggle('hidden', !showRightPanel);
+        controlPanel.classList.toggle('flex', showRightPanel);
+      }
+      if (advancedSettingsCards) {
+        advancedSettingsCards.classList.toggle('hidden', !state.advancedOpen);
+        advancedSettingsCards.classList.toggle('flex', state.advancedOpen);
+      }
+      if (mainLayout) {
+        mainLayout.classList.toggle('lg:grid-cols-[minmax(0,480px)_minmax(280px,360px)]', showRightPanel);
+      }
+      if (btnTogglePanel) {
+        btnTogglePanel.setAttribute('aria-pressed', String(state.advancedOpen));
+      }
+      if (advancedStateLabel) {
+        advancedStateLabel.textContent = state.advancedOpen ? 'ON' : 'OFF';
+        advancedStateLabel.style.color = state.advancedOpen ? '#5eead4' : '';
+      }
+      fitPlayfieldToViewport();
+
       // Update overlay ML button label if Cookie progress exists
       if (mlAgent.episode > 1) {
         btnStartMLOverlay.textContent = isEn
@@ -7055,12 +7078,6 @@
     helpModal.addEventListener('click', (e) => {
       if (e.target === helpModal) closeHelp();
     });
-    btnResetPosture.addEventListener('click', resetPosture);
-    btnReformCube.addEventListener('click', () => {
-      synth.init();
-      reformHypercube(false);
-      synth.triggerSoftPerc(260, 420, 0.09, 0);
-    });
 
     // ML Lab button bindings
     document.querySelectorAll('.ml-speed-btn').forEach(btn => {
@@ -7212,9 +7229,8 @@
     });
 
     btnTogglePanel.addEventListener('click', () => {
-      const isHidden = controlPanel.classList.contains('hidden');
-      controlPanel.classList.toggle('hidden', !isHidden);
-      controlPanel.classList.toggle('flex', isHidden);
+      state.advancedOpen = !state.advancedOpen;
+      syncUI();
       closeHeaderMenu();
     });
 
