@@ -4287,6 +4287,7 @@
       const baseGravity = state.mode === 'zen' ? 465 : 565;
       const gravity = b.insideCube ? baseGravity * 0.78 : baseGravity;
       const subDt = dt / SUBSTEPS;
+      let ballCradledOnHeldFlipper = false;
 
       for (let s = 0; s < SUBSTEPS; s++) {
         // Gravity & subtle air drag
@@ -4540,18 +4541,20 @@
               b.vx *= 0.60;
               b.vy *= 0.60;
             } else if (isHoldingUp) {
-              // Rock-steady Cradle / Hold: strip outward normal rebound so ball never hops while held
+              ballCradledOnHeldFlipper = true;
+              // Strip outward normal rebound so ball never hops while held,
+              // while preserving tangential gravity roll smoothly down toward the flipper root (t -> 0)
               const vnOut = b.vx * hit.nx + b.vy * hit.ny;
               if (vnOut > 0) {
                 b.vx -= vnOut * hit.nx;
                 b.vy -= vnOut * hit.ny;
               }
               if (hit.impactSpeed < 360) {
-                b.vx *= 0.74;
-                b.vy *= 0.74;
-                if (Math.hypot(b.vx, b.vy) < 42) {
-                  b.vx = 0;
-                  b.vy = 0;
+                b.vx *= 0.965;
+                b.vy *= 0.965;
+                if (t <= 0.22 && Math.hypot(b.vx, b.vy) < 24) {
+                  b.vx *= 0.5;
+                  b.vy *= 0.5;
                 }
               }
             } else if (isRising && hit.impactSpeed > 24) {
@@ -4743,9 +4746,9 @@
         }
       }
 
-      // Position-aware anti-stall watchdog (catches both stalled and micro-vibrating wedged balls)
+      // Position-aware anti-stall watchdog (never kicks a ball intentionally cradled on a held flipper)
       const currentSpeed = Math.hypot(b.vx, b.vy);
-      if (b.inPlay) {
+      if (b.inPlay && !ballCradledOnHeldFlipper) {
         if (b.stuckAnchorX === undefined) {
           b.stuckAnchorX = b.x;
           b.stuckAnchorY = b.y;
