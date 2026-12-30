@@ -1001,6 +1001,7 @@
           <h3 class="font-semibold text-[var(--foreground)]">1. 基本ルール &amp; 操作</h3>
           <ul class="space-y-1 list-disc pl-4">
             <li><strong class="text-[var(--foreground)]">2D→5D 進化＆内部反射</strong>：標準モードは <code class="font-mono text-[var(--foreground)]">2D→3D→4D→5D</code> へ WAVE クリアごとに進化。辺に穴を開けて内部へ飛び込むと連続反射（スコア <strong class="text-[var(--foreground)]">×1.5</strong>・3D〜5D では奥行き軌道）＆ SYNC 84%↑ で共鳴ボーナス！</li>
+            <li><strong class="text-[var(--foreground)]">奥行き (DEPTH Z / 3D〜5D)</strong>：キューブ侵入時に<strong class="text-[var(--foreground)]">左押しで奥(-Z・青背景／削れ最大×1.45＆低音)</strong>、<strong class="text-[var(--foreground)]">右押しで手前(+Z・高音)</strong>へ誘導でき、ボールと同層の明るい辺だけ当たります（外側は完全2D）。</li>
             <li><strong class="text-[var(--foreground)]">残機・エクストラボール・中央ホール</strong>：初期 3 球（発射後 5 秒ボールセーバー／1球1回）。<strong class="text-[var(--foreground)]">1万点・5万点・以降10万点ごと</strong>にボール +1。下部中央ホールに入ると上方向へ強力発射します。</li>
             <li><strong class="text-[var(--foreground)]">操作キー &amp; ヘッダーアイコン</strong>：<code class="font-mono text-[var(--foreground)]">A / ←</code> 左×2、<code class="font-mono text-[var(--foreground)]">D / →</code> 右×2（ホールドで根元キープ）、<code class="font-mono text-[var(--foreground)]">Space</code> 発射／台揺らし（スマホは本体を振る）、<code class="font-mono text-[var(--foreground)]">P</code> Auto、<code class="font-mono text-[var(--foreground)]">L</code> ML、<code class="font-mono text-[var(--foreground)]">M</code> ミュート、<code class="font-mono text-[var(--foreground)]">T</code> 2D→5Dランキング、<code class="font-mono text-[var(--foreground)]">H</code> ヘルプ。上部バーの <code class="font-mono text-[var(--foreground)]">⚙</code> で詳細設定画面を ON/OFF できます。</li>
           </ul>
@@ -1051,6 +1052,7 @@
           <h3 class="font-semibold text-[var(--foreground)]">1. Core Rules &amp; Controls</h3>
           <ul class="space-y-1 list-disc pl-4">
             <li><strong class="text-[var(--foreground)]">2D→5D Evolution &amp; Core Ricochets</strong>: Default mode evolves <code class="font-mono text-[var(--foreground)]">2D→3D→4D→5D</code> on each WAVE Clear. Carve holes to enter the interior (<strong class="text-[var(--foreground)]">×1.5</strong> score &amp; 3D depth trajectory in 3D–5D), and hit at SYNC ≥ 84% for a harmonic resonance bonus!</li>
+            <li><strong class="text-[var(--foreground)]">Depth Z (3D–5D Interior)</strong>: Hold <strong class="text-[var(--foreground)]">Left on entry to dive DEEP (-Z, blue tint, up to ×1.45 carve &amp; lower pitch)</strong> or <strong class="text-[var(--foreground)]">Right for FRONT (+Z, higher pitch)</strong>; only bright edges in the ball's active depth layer collide (outside stays pure 2D).</li>
             <li><strong class="text-[var(--foreground)]">Extra Balls &amp; Center Launch Hole</strong>: Start with 3 balls (5s Ball Saver, 1× per ball). Earn <strong class="text-[var(--foreground)]">+1 Extra Ball at 10k, 50k, and every 100k</strong> points. Dropping into the center hole blasts the ball straight upward.</li>
             <li><strong class="text-[var(--foreground)]">Keys &amp; Header Icons</strong>: <code class="font-mono text-[var(--foreground)]">A / ←</code> Left ×2, <code class="font-mono text-[var(--foreground)]">D / →</code> Right ×2 (hold to cradle smoothly), <code class="font-mono text-[var(--foreground)]">Space</code> Launch / Nudge (shake phone on mobile), <code class="font-mono text-[var(--foreground)]">P</code> Auto, <code class="font-mono text-[var(--foreground)]">L</code> ML, <code class="font-mono text-[var(--foreground)]">M</code> Mute, <code class="font-mono text-[var(--foreground)]">T</code> 2D→5D Ranking, <code class="font-mono text-[var(--foreground)]">H</code> Help. Click <code class="font-mono text-[var(--foreground)]">⚙</code> in the header to toggle Advanced Settings.</li>
           </ul>
@@ -4985,14 +4987,41 @@
         state.lastInteriorDepthZone = null;
       }
 
-      // On entering the cube (3D/4D/5D), impart an initial depth velocity from entry momentum & cube rotation
+      // On entering the cube (3D/4D/5D), let flipper input choose depth direction (Left = DEEP -Z dive, Right = FRONT +Z rise)
+      // Cap vz <= 1.2 so balls dwell noticeably (>=0.5s) in DEEP or FRONT layers instead of zipping straight through
       if (depthActive && !wasInsideCube) {
-        const relX = (b.x - MAIN_CX) / 140;
-        const relY = (b.y - HYPERCUBE_CY) / 140;
-        const entrySpd = Math.hypot(b.vx, b.vy);
-        const angularSign = (relX * b.vy - relY * b.vx) >= 0 ? 1 : -1;
-        const rotPhase = Math.sin(state.theta1 + state.theta2 * 0.7);
-        b.vz = clamp(angularSign * (0.95 + Math.min(entrySpd / 540, 1.4)) + rotPhase * 0.85, -2.5, 2.5);
+        const leftHeld = state.leftDown || (state.flippers[0] && state.flippers[0].active);
+        const rightHeld = state.rightDown || (state.flippers[1] && state.flippers[1].active);
+        if (leftHeld && !rightHeld) {
+          b.vz = -1.12;
+          if (!synth.suppressAudio) {
+            state.popups.push({
+              x: clamp(b.x, 76, DIVIDER_X - 76), y: b.y - 14,
+              text: '▼ DEEP DIVE (-Z)',
+              sub: '',
+              rgb: [108, 198, 255],
+              alpha: 0.9, vy: -22, scale: 0.92
+            });
+          }
+        } else if (rightHeld && !leftHeld) {
+          b.vz = 1.08;
+          if (!synth.suppressAudio) {
+            state.popups.push({
+              x: clamp(b.x, 76, DIVIDER_X - 76), y: b.y - 14,
+              text: '▲ FRONT RISE (+Z)',
+              sub: '',
+              rgb: [255, 206, 130],
+              alpha: 0.9, vy: -22, scale: 0.92
+            });
+          }
+        } else {
+          const relX = (b.x - MAIN_CX) / 140;
+          const relY = (b.y - HYPERCUBE_CY) / 140;
+          const entrySpd = Math.hypot(b.vx, b.vy);
+          const angularSign = (relX * b.vy - relY * b.vx) >= 0 ? 1 : -1;
+          const rotPhase = Math.sin(state.theta1 + state.theta2 * 0.7);
+          b.vz = clamp(angularSign * (0.68 + Math.min(entrySpd / 1100, 0.42)) + rotPhase * 0.35, -1.18, 1.18);
+        }
       }
 
       // Slightly lighter gravity inside the 4D core so interior line bounces chain dramatically
@@ -5009,35 +5038,35 @@
 
         // Calculate ball depth trajectory ONLY while inside the cube (3D/4D/5D)
         if (depthActive) {
-          const swirl = 0.65 * state.speedMult;
+          const swirl = 0.34 * state.speedMult;
           const rxN = (b.x - MAIN_CX) / 140;
           const ryN = (b.y - HYPERCUBE_CY) / 140;
-          // Rotational 3D depth curvature inside the spinning cube
-          b.vz += (-rxN * (b.vx / 480) + ryN * (b.vy / 480)) * 2.1 * swirl * subDt;
+          // Gentle rotational 3D depth curvature inside the spinning cube (vz capped at ±1.20 for rich layer dwell)
+          b.vz += (-rxN * (b.vx / 540) + ryN * (b.vy / 540)) * 1.15 * swirl * subDt;
           // Coupled orbital deflection on (vx, vy) driven by depth motion
-          b.vx += b.vz * ryN * 140 * subDt;
-          b.vy -= b.vz * rxN * 120 * subDt;
-          b.vz *= 0.9988;
+          b.vx += b.vz * ryN * 95 * subDt;
+          b.vy -= b.vz * rxN * 85 * subDt;
+          b.vz = clamp(b.vz * 0.9982, -1.20, 1.20);
           b.z += b.vz * subDt;
 
-          // Reflect off front (+Z) and back (-Z) depth bounds of the cube
-          const Z_LIMIT = 1.05;
+          // Reflect gently off front (+Z) and back (-Z) depth bounds so ball lingers in DEEP/FRONT layers
+          const Z_LIMIT = 1.02;
           if (b.z > Z_LIMIT) {
             b.z = Z_LIMIT;
             if (b.vz > 0) {
-              b.vz = -b.vz * 0.86;
-              if (Math.abs(b.vz) > 0.45 && !synth.suppressAudio) {
+              b.vz = -clamp(b.vz * 0.76, 0.32, 1.05);
+              if (Math.abs(b.vz) > 0.35 && !synth.suppressAudio) {
                 synth.triggerSoftPerc(520, 260, 0.06, clamp((b.x - MAIN_CX) / 220, -1, 1));
-                state.ripples.push({ x: b.x, y: b.y, r: BALL_R * 1.3, maxR: 34, alpha: 0.45, rgb: [255, 196, 120] });
+                state.ripples.push({ x: b.x, y: b.y, r: BALL_R * 1.45, maxR: 38, alpha: 0.45, rgb: [255, 196, 120] });
               }
             }
           } else if (b.z < -Z_LIMIT) {
             b.z = -Z_LIMIT;
             if (b.vz < 0) {
-              b.vz = -b.vz * 0.86;
-              if (Math.abs(b.vz) > 0.45 && !synth.suppressAudio) {
+              b.vz = clamp(-b.vz * 0.76, 0.32, 1.05);
+              if (Math.abs(b.vz) > 0.35 && !synth.suppressAudio) {
                 synth.triggerSoftPerc(240, 120, 0.06, clamp((b.x - MAIN_CX) / 220, -1, 1));
-                state.ripples.push({ x: b.x, y: b.y, r: BALL_R * 0.7, maxR: 26, alpha: 0.38, rgb: [110, 175, 255] });
+                state.ripples.push({ x: b.x, y: b.y, r: BALL_R * 0.65, maxR: 28, alpha: 0.42, rgb: [110, 175, 255] });
               }
             }
           }
@@ -5358,16 +5387,16 @@
               const inside = isPointInConvexHull(b.x, b.y, cubeHull);
               const zEdge = (1 - tGlobalPre) * va.zNorm + tGlobalPre * vb.zNorm;
               const vzEdge = clamp(((1 - tGlobalPre) * (va.zNorm - va.prevZNorm) + tGlobalPre * (vb.zNorm - vb.prevZNorm)) * invDt, -3.5, 3.5);
-              // Inside the cube (3D/4D/5D), evaluate true 3D depth-aware edge collision:
-              // balls in the front plane (+Z) pass cleanly in front of back edges (-Z), and balls diving deep (-Z) pass behind front edges!
-              const DEPTH_HIT_HALF_THICK = 0.56;
+              // Inside the cube (3D/4D/5D), evaluate strict 3D depth-layer edge collision (half-thickness 0.32 = ~30% of Z span):
+              // distinct Front / Mid / Deep layers so balls visibly pass behind front edges and carve deep back edges!
+              const DEPTH_HIT_HALF_THICK = 0.32;
               let effBallR = BALL_R;
               if (inside && state.dimension >= 3) {
                 const dz = b.z - zEdge;
                 const absDz = Math.abs(dz);
                 if (absDz > DEPTH_HIT_HALF_THICK) continue;
                 const zRatio = absDz / DEPTH_HIT_HALF_THICK;
-                effBallR = BALL_R * Math.sqrt(Math.max(0.22, 1 - zRatio * zRatio));
+                effBallR = BALL_R * Math.sqrt(Math.max(0.24, 1 - zRatio * zRatio));
               }
 
               const restitution = inside ? 0.93 : 0.88;
@@ -5379,7 +5408,7 @@
 
               if (hit) {
                 const tGlobal = u + hit.t * (v - u);
-                // Ensure lively rebound speed & 3D depth bounce ("dive deep / snap back to front") inside the Hypercube
+                // Ensure lively rebound speed & controlled 3D depth bounce (<=1.25) so ball dwells noticeably in DEEP/FRONT layers
                 if (inside) {
                   const postSpd = Math.hypot(b.vx, b.vy);
                   if (postSpd > 1 && postSpd < 380) {
@@ -5389,10 +5418,9 @@
                   }
                   if (state.dimension >= 3) {
                     const zDiff = b.z - zEdge;
-                    // Bounce back along Z relative to the struck edge plane, creating front<->back depth rallies
                     const zSign = Math.abs(zDiff) > 0.04 ? (zDiff > 0 ? 1 : -1) : (zEdge < 0 ? 1 : -1);
-                    const depthKick = 1.05 + Math.min(hit.impactSpeed / 480, 1.15);
-                    b.vz = clamp(b.vz * -0.52 + zSign * depthKick + vzEdge * 0.72, -2.9, 2.9);
+                    const depthKick = 0.58 + Math.min(hit.impactSpeed / 950, 0.52);
+                    b.vz = clamp(b.vz * -0.45 + zSign * depthKick + vzEdge * 0.38, -1.25, 1.25);
                   }
                 }
 
@@ -5822,27 +5850,36 @@
             existing.x = clamp(existing.x * 0.65 + cx * 0.35, 86, DIVIDER_X - 86);
             existing.y = clamp(Math.min(existing.y, cy - 12), 92, HYPERCUBE_CY + 135);
             const depthBadge = (inside && state.dimension >= 3)
-              ? (tags.includes('⇄ DEPTH CROSS') ? ' · ⇄CROSS' : (zEdge <= -0.25 ? ` · DEEP ×${depthDmgMult.toFixed(1)}` : (zEdge >= 0.25 ? ' · FRONT' : '')))
+              ? (zEdge <= -0.25
+                ? ` · DEEP ×${depthDmgMult.toFixed(2)}${tags.includes('⇄ DEPTH CROSS') ? ' ⇄CROSS' : ''}`
+                : (tags.includes('⇄ DEPTH CROSS') ? ' · FRONT ⇄CROSS' : (zEdge >= 0.25 ? ` · FRONT ×${depthDmgMult.toFixed(2)}` : '')))
               : '';
             existing.text = newDopaTier >= 3
               ? `⚡ -${existing.totalDmgPct.toFixed(1)}% CUBE!!`
-              : `-${existing.totalDmgPct.toFixed(1)}% CUBE`;
+              : (inside && state.dimension >= 3 && zEdge <= -0.25
+                ? `-${existing.totalDmgPct.toFixed(1)}% · DEEP ×${depthDmgMult.toFixed(2)}`
+                : `-${existing.totalDmgPct.toFixed(1)}% CUBE`);
             existing.sub = `+${existing.totalPoints.toLocaleString()} · ${existing.hits} CHAIN${depthBadge} (${telemetry.noteName})`;
-            existing.rgb = newDopaTier >= 2 ? dopaRgb : (brokeEdge ? [255, 216, 132] : [125, 240, 224]);
+            existing.rgb = (inside && state.dimension >= 3 && zEdge <= -0.25 && newDopaTier < 2)
+              ? [116, 212, 255]
+              : (newDopaTier >= 2 ? dopaRgb : (brokeEdge ? [255, 216, 132] : [125, 240, 224]));
             existing.alpha = 1.08;
             existing.vy = -18;
             existing.scale = Math.min(newDopaTier >= 3 ? 1.65 : 1.42, 1.08 + existing.hits * 0.065 + newDopaTier * 0.06);
           } else {
             const subLabel = `+${points.toLocaleString()}${tags.length > 0 ? ' · ' + tags.join(' · ') : ''} (${telemetry.noteName})`;
+            const mainText = (inside && state.dimension >= 3 && zEdge <= -0.25)
+              ? `-${dmgPct.toFixed(1)}% · DEEP ×${depthDmgMult.toFixed(2)}`
+              : `-${dmgPct.toFixed(1)}% CUBE`;
             state.popups.push({
               x: clamp(cx, 78, DIVIDER_X - 78),
               y: cy - 10,
-              text: `-${dmgPct.toFixed(1)}% CUBE`,
+              text: mainText,
               sub: subLabel,
-              rgb: dopaRgb,
+              rgb: (inside && state.dimension >= 3 && zEdge <= -0.25 && newDopaTier < 2) ? [116, 212, 255] : dopaRgb,
               alpha: 0.98,
               vy: -30,
-              scale: 1.04 + newDopaTier * 0.05,
+              scale: 1.04 + newDopaTier * 0.05 + (inside && state.dimension >= 3 && zEdge <= -0.25 ? 0.06 : 0),
               isChainAgg: true,
               totalPoints: points,
               totalDmgPct: dmgPct,
@@ -6002,14 +6039,31 @@
         ctx.translate(totalShakeX, totalShakeY);
       }
 
-      const bgGrad = ctx.createRadialGradient(MAIN_CX, HYPERCUBE_CY, 18, MAIN_CX, HYPERCUBE_CY, 330);
+      const deepStrength = (state.ball.insideCube && state.dimension >= 3 && (state.ball.z || 0) < -0.12)
+        ? clamp((-(state.ball.z || 0) - 0.12) / 0.88, 0, 1)
+        : 0;
+      const frontStrength = (state.ball.insideCube && state.dimension >= 3 && (state.ball.z || 0) > 0.15)
+        ? clamp(((state.ball.z || 0) - 0.15) / 0.85, 0, 1)
+        : 0;
+
+      // Full-canvas subtle ambient tint when diving DEEP (-Z): shifts background clearly toward deep blue
+      if (deepStrength > 0.01) {
+        ctx.fillStyle = `rgba(12, 54, 148, ${(deepStrength * 0.34).toFixed(3)})`;
+        ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+      }
+
+      const bgGrad = ctx.createRadialGradient(MAIN_CX, HYPERCUBE_CY, 18, MAIN_CX, HYPERCUBE_CY, 345);
       if (state.isSyncTime || state.resonanceFlash > 0.05) {
         const intensity = Math.max(state.isSyncTime ? 0.14 : 0, state.resonanceFlash * 0.28);
         bgGrad.addColorStop(0, `rgba(255, 178, 96, ${intensity.toFixed(3)})`);
-        bgGrad.addColorStop(0.5, 'rgba(32, 58, 112, 0.14)');
+        bgGrad.addColorStop(0.5, deepStrength > 0.2 ? `rgba(28, 102, 224, ${(0.18 + deepStrength * 0.20).toFixed(3)})` : 'rgba(32, 58, 112, 0.14)');
+        bgGrad.addColorStop(1, 'rgba(8, 12, 20, 0)');
+      } else if (deepStrength > 0.02) {
+        bgGrad.addColorStop(0, `rgba(42, 148, 255, ${(0.18 + deepStrength * 0.24).toFixed(3)})`);
+        bgGrad.addColorStop(0.52, `rgba(18, 76, 198, ${(0.14 + deepStrength * 0.20).toFixed(3)})`);
         bgGrad.addColorStop(1, 'rgba(8, 12, 20, 0)');
       } else if (state.ball.insideCube) {
-        bgGrad.addColorStop(0, 'rgba(255, 166, 86, 0.13)');
+        bgGrad.addColorStop(0, `rgba(255, 166, 86, ${(0.12 + frontStrength * 0.14).toFixed(3)})`);
         bgGrad.addColorStop(0.55, 'rgba(42, 82, 160, 0.14)');
         bgGrad.addColorStop(1, 'rgba(8, 12, 20, 0)');
       } else {
@@ -6408,8 +6462,72 @@
       ctx.stroke();
       ctx.restore();
 
-      // Helper to draw ball & luminous motion trail (with 3D depth scale & halo when inside cube)
+      // Helper to project ball (x, y, z) with real 3D parallax relative to Hypercube center (z=±1 shifts ~±25-30px)
       const b = state.ball;
+      const PARALLAX_K = 0.18;
+      const projectBallPos = (x, y, z) => {
+        if (!z || Math.abs(z) < 0.001) return { px: x, py: y };
+        return {
+          px: x + (x - MAIN_CX) * PARALLAX_K * z,
+          py: y + (y - HYPERCUBE_CY) * PARALLAX_K * z
+        };
+      };
+
+      // Cast ball shadow onto the deep back plane (z = -1) before drawing cube edges & ball:
+      // Offsets up to ~28px by height above back plane; deeper ball casts wider, softer, fainter shadow
+      const drawBallBackShadow = () => {
+        if (state.zenRelaunchTimer > 0 || !b.insideCube || state.dimension < 3) return;
+        const zCur = clamp(b.z || 0, -1.05, 1.05);
+        const h01 = clamp((zCur + 1) * 0.5, 0, 1); // 0 = deep back (-Z), 1 = front (+Z)
+        const bp = projectBallPos(b.x, b.y, zCur);
+        // Back-plane anchor + directional light offset (up to ~28px total separation)
+        const backP = projectBallPos(b.x, b.y, -0.95);
+        const offX = 4 + h01 * 18;
+        const offY = 5 + h01 * 21;
+        const sx = backP.px + offX;
+        const sy = backP.py + offY;
+        const blurPx = 15 - h01 * 8; // Deeper = softer/more blurred, Front = sharper cast shadow
+        const sRad = BALL_R * (1.25 - h01 * 0.25);
+        const sAlpha = clamp(0.18 + h01 * 0.34, 0.18, 0.52);
+
+        ctx.save();
+        // Faint depth tether line between projected ball and its back-plane shadow when separated
+        const sep = Math.hypot(bp.px - sx, bp.py - sy);
+        if (sep > 7) {
+          ctx.setLineDash([2, 4]);
+          ctx.strokeStyle = zCur < -0.2
+            ? 'rgba(94, 188, 255, 0.24)'
+            : 'rgba(255, 206, 136, 0.22)';
+          ctx.lineWidth = 1.0;
+          ctx.beginPath();
+          ctx.moveTo(bp.px, bp.py);
+          ctx.lineTo(sx, sy);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // Soft back-plane drop shadow
+        const shGrad = ctx.createRadialGradient(sx, sy, Math.max(1, sRad * 0.15), sx, sy, sRad + blurPx);
+        shGrad.addColorStop(0, `rgba(2, 6, 18, ${(sAlpha * 1.15).toFixed(3)})`);
+        shGrad.addColorStop(0.52, `rgba(6, 18, 46, ${(sAlpha * 0.62).toFixed(3)})`);
+        shGrad.addColorStop(1, 'rgba(2, 6, 18, 0)');
+        ctx.fillStyle = shGrad;
+        ctx.beginPath();
+        ctx.arc(sx, sy, sRad + blurPx, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Subtle cyan/amber shadow rim so the shadow stays readable even against dark navy space
+        ctx.strokeStyle = zCur < -0.2
+          ? `rgba(80, 170, 255, ${(0.12 + (1 - h01) * 0.18).toFixed(3)})`
+          : `rgba(180, 210, 255, ${(0.12 + h01 * 0.14).toFixed(3)})`;
+        ctx.lineWidth = 1.0;
+        ctx.beginPath();
+        ctx.arc(sx, sy, sRad * 0.85, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      };
+
+      // Helper to draw ball, parallax 3D motion trail & center-vision depth ring
       const drawBallAndTrail = () => {
         if (state.zenRelaunchTimer > 0) return;
         ctx.save();
@@ -6419,59 +6537,90 @@
           const prev = b.trail[i - 1];
           const curr = b.trail[i];
           const frac = i / b.trail.length;
-          const tScale = 1 + (curr.z || 0) * 0.34;
-          const tDepthAlpha = clamp(0.65 + ((curr.z || 0) + 1) * 0.22, 0.35, 1.0);
+          const pz = prev.z || 0;
+          const cz = curr.z || 0;
+          const p0 = projectBallPos(prev.x, prev.y, pz);
+          const p1 = projectBallPos(curr.x, curr.y, cz);
+          const tScale = clamp(1 + cz * 0.55, 0.45, 1.58);
+          const tDepthAlpha = clamp(0.55 + (cz + 1) * 0.28, 0.28, 1.0);
           if (rainbowTrail) {
             const tHue = (trailNow + i * 18) % 360;
             const alpha = frac * (0.50 + state.dopamineHeat * 0.35) * tDepthAlpha;
             ctx.strokeStyle = `hsla(${tHue.toFixed(0)}, 100%, 66%, ${alpha.toFixed(3)})`;
-            ctx.lineWidth = Math.max(1.5, BALL_R * (1.55 + state.dopamineHeat * 0.55) * frac * tScale);
+            ctx.lineWidth = Math.max(1.2, BALL_R * (1.45 + state.dopamineHeat * 0.45) * frac * tScale);
           } else {
-            const rgb = wToRGB(curr.w, curr.v || 0);
-            ctx.strokeStyle = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${frac * 0.42 * tDepthAlpha})`;
-            ctx.lineWidth = Math.max(1.2, BALL_R * 1.4 * frac * tScale);
+            const rgb = cz < -0.25 ? [88, 186, 255] : (cz > 0.25 ? [255, 196, 112] : wToRGB(curr.w, curr.v || 0));
+            ctx.strokeStyle = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${frac * 0.46 * tDepthAlpha})`;
+            ctx.lineWidth = Math.max(1.1, BALL_R * 1.35 * frac * tScale);
           }
           ctx.lineCap = 'round';
           ctx.beginPath();
-          ctx.moveTo(prev.x, prev.y);
-          ctx.lineTo(curr.x, curr.y);
+          ctx.moveTo(p0.px, p0.py);
+          ctx.lineTo(p1.px, p1.py);
           ctx.stroke();
         }
 
-        const zCur = b.z || 0;
-        const depthScale = 1 + zCur * 0.34; // 0.64x in back .. 1.0x outside .. 1.36x in front
+        const zCur = clamp(b.z || 0, -1.05, 1.05);
+        const bp = projectBallPos(b.x, b.y, zCur);
+        const depthScale = clamp(1 + zCur * 0.55, 0.46, 1.58); // 0.46x deep back .. 1.0x 2D .. 1.58x front!
         const rBall = BALL_R * depthScale;
+        const isDeepBall = b.insideCube && state.dimension >= 3 && zCur <= -0.24;
+        const isFrontBall = b.insideCube && state.dimension >= 3 && zCur >= 0.24;
         const bRgb = rainbowTrail
           ? hslToRgb((trailNow + 60) % 360, 1.0, 0.68)
-          : wToRGB(b.lastHitW, b.lastHitV || 0);
+          : (isDeepBall ? [92, 198, 255] : (isFrontBall ? [255, 196, 108] : wToRGB(b.lastHitW, b.lastHitV || 0)));
 
-        // Subtle 3D depth indicator halo ONLY when ball is inside the cube (3D/4D/5D)
-        if (b.insideCube && state.dimension >= 3 && Math.abs(zCur) > 0.06) {
-          const nearFront = zCur >= 0;
-          ctx.strokeStyle = nearFront
-            ? `rgba(255, 206, 130, ${0.28 + Math.min(0.45, Math.abs(zCur) * 0.45)})`
-            : `rgba(116, 186, 255, ${0.28 + Math.min(0.45, Math.abs(zCur) * 0.45)})`;
-          ctx.lineWidth = nearFront ? 1.8 : 1.2;
+        // Center-vision depth ring right around the ball while inside 3D/4D/5D cube
+        if (b.insideCube && state.dimension >= 3) {
+          const ringR = rBall + 5.5;
+          const zFrac = clamp((zCur + 1) * 0.5, 0, 1); // 0 = DEEP, 1 = FRONT
+          ctx.save();
+          // Background track circle
+          ctx.strokeStyle = 'rgba(180, 210, 255, 0.22)';
+          ctx.lineWidth = 2.0;
           ctx.beginPath();
-          ctx.arc(b.x, b.y, rBall + 3.2, 0, Math.PI * 2);
+          ctx.arc(bp.px, bp.py, ringR, 0, Math.PI * 2);
           ctx.stroke();
+
+          // Active depth arc (blue for DEEP -Z, amber for FRONT +Z)
+          const arcColor = isDeepBall ? '#5ed4ff' : (isFrontBall ? '#ffbe64' : '#a8c8ff');
+          ctx.strokeStyle = arcColor;
+          ctx.lineWidth = 2.6;
+          ctx.shadowColor = arcColor;
+          ctx.shadowBlur = 8;
+          ctx.beginPath();
+          const startAng = -Math.PI * 0.5;
+          ctx.arc(bp.px, bp.py, ringR, startAng, startAng + Math.PI * 2 * Math.max(0.08, Math.abs(zCur)), zCur < 0);
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+
+          // Compact center-vision zone tag right under the ball when in DEEP or FRONT
+          if (isDeepBall || isFrontBall) {
+            ctx.font = '800 8.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = isDeepBall ? '#8ef0ff' : '#ffd89a';
+            const vzDir = (b.vz || 0) < -0.18 ? '▼' : ((b.vz || 0) > 0.18 ? '▲' : '');
+            const tag = isDeepBall ? `${vzDir}DEEP` : `${vzDir}FRONT`;
+            ctx.fillText(tag, bp.px, bp.py + ringR + 10);
+          }
+          ctx.restore();
         }
 
-        // Ball body (metallic white-pearl core tinted by last W/V collision, dimmed slightly when deeper)
-        const depthBright = clamp(0.84 + zCur * 0.16, 0.68, 1.0);
-        ctx.shadowColor = `rgba(${bRgb[0]},${bRgb[1]},${bRgb[2]},${0.85 * depthBright})`;
-        ctx.shadowBlur = 16 * depthScale;
+        // Ball body (metallic pearl core; deeper balls look noticeably smaller & cooler/dimmer, front balls large & bright)
+        const depthBright = clamp(0.78 + zCur * 0.24, 0.54, 1.0);
+        ctx.shadowColor = `rgba(${bRgb[0]},${bRgb[1]},${bRgb[2]},${0.88 * depthBright})`;
+        ctx.shadowBlur = 14 * depthScale;
         const ballGrad = ctx.createRadialGradient(
-          b.x - 3 * depthScale, b.y - 3 * depthScale, Math.max(0.8, 1.5 * depthScale),
-          b.x, b.y, rBall
+          bp.px - 3 * depthScale, bp.py - 3 * depthScale, Math.max(0.7, 1.4 * depthScale),
+          bp.px, bp.py, rBall
         );
         const hi = Math.round(255 * depthBright);
         ballGrad.addColorStop(0, `rgb(${hi},${hi},${hi})`);
-        ballGrad.addColorStop(0.6, `rgb(${Math.round((hi + bRgb[0]) / 2)},${Math.round((hi + bRgb[1]) / 2)},${Math.round((hi + bRgb[2]) / 2)})`);
+        ballGrad.addColorStop(0.58, `rgb(${Math.round((hi + bRgb[0]) / 2)},${Math.round((hi + bRgb[1]) / 2)},${Math.round((hi + bRgb[2]) / 2)})`);
         ballGrad.addColorStop(1, `rgb(${Math.round(bRgb[0] * depthBright)},${Math.round(bRgb[1] * depthBright)},${Math.round(bRgb[2] * depthBright)})`);
         ctx.fillStyle = ballGrad;
         ctx.beginPath();
-        ctx.arc(b.x, b.y, rBall, 0, Math.PI * 2);
+        ctx.arc(bp.px, bp.py, rBall, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       };
@@ -6491,10 +6640,15 @@
         return da - db;
       });
 
+      const shouldDepthInterleaveBall = b.insideCube && state.dimension >= 3;
+      // Draw projected back-plane shadow first so all cube edges and the ball sit cleanly in front of it
+      if (shouldDepthInterleaveBall) {
+        drawBallBackShadow();
+      }
+
       ctx.save();
       ctx.lineCap = 'round';
       const eCount = EDGES.length;
-      const shouldDepthInterleaveBall = b.insideCube && state.dimension >= 3;
       let ballDrawnInCube = false;
 
       for (let k = 0; k < eCount; k++) {
@@ -6504,7 +6658,7 @@
         const vb = projVerts[ib];
         const avgZ = (va.zNorm + vb.zNorm) * 0.5;
 
-        // Draw ball at its true 3D depth layer between background edges and foreground edges!
+        // Draw ball at its true 3D depth layer BEFORE closer foreground edges so foreground edges visibly occlude it!
         if (shouldDepthInterleaveBall && !ballDrawnInCube && avgZ >= (b.z || 0)) {
           ctx.restore();
           drawBallAndTrail();
@@ -6538,27 +6692,31 @@
         const glow = edgeGlows[eIdx];
         const rgbA = wToRGB(va.wNorm, va.vNorm);
         const rgbB = wToRGB(vb.wNorm, vb.vNorm);
-        // Inside 3D/4D/5D cube, focus edges in the ball's active depth slice (|b.z - avgZ| <= 0.56)
-        // and softly dim edges in the opposite depth plane so pass-through vs collision layers are immediately readable
-        let depthSliceAlpha = 1.0;
-        let depthSliceWidth = 0;
-        if (shouldDepthInterleaveBall) {
-          const dzVis = Math.abs((b.z || 0) - avgZ);
-          if (dzVis <= 0.56) {
-            const prox = 1 - dzVis / 0.56;
-            depthSliceAlpha = 1.0 + prox * 0.22;
-            depthSliceWidth = prox * 0.85;
-          } else {
-            depthSliceAlpha = 0.44;
-          }
-        }
-        const baseAlpha = is5D
+        // Strong 3D layer separation while ball is inside cube:
+        // Only the active colliding depth slice (|b.z - avgZ| <= 0.34) renders thick & bright;
+        // other depth layers drop cleanly to alpha 0.25 (while foreground edges passing over a deep ball keep subtle dark occlusion casing!)
+        let inActiveSlice = false;
+        let isForegroundOccluder = false;
+        let alpha = is5D
           ? clamp(0.20 + depth01 * 0.62 + glow * 0.48 + (state.isSyncTime ? 0.10 : 0), 0.16, 1.0)
           : clamp(0.32 + depth01 * 0.62 + glow * 0.45 + (state.isSyncTime ? 0.12 : 0), 0.25, 1.0);
-        const alpha = clamp(baseAlpha * depthSliceAlpha, 0.12, 1.0);
-        const lineW = (is5D
+        let lineW = is5D
           ? (1.0 + depth01 * 1.9 + glow * 2.4)
-          : (1.5 + depth01 * 2.5 + glow * 2.8)) + depthSliceWidth;
+          : (1.5 + depth01 * 2.5 + glow * 2.8);
+
+        if (shouldDepthInterleaveBall) {
+          const dzVis = Math.abs((b.z || 0) - avgZ);
+          if (dzVis <= 0.34) {
+            inActiveSlice = true;
+            const prox = 1 - dzVis / 0.34;
+            alpha = clamp(0.84 + prox * 0.16, 0.84, 1.0);
+            lineW += 1.0 + prox * 1.3;
+          } else {
+            isForegroundOccluder = avgZ > (b.z || 0) + 0.16;
+            alpha = Math.min(0.25, alpha * 0.35 + glow * 0.35);
+            lineW = Math.max(1.1, lineW * 0.72);
+          }
+        }
 
         const grad = ctx.createLinearGradient(va.x, va.y, vb.x, vb.y);
         if (glow > 0.15) {
@@ -6576,16 +6734,13 @@
           grad.addColorStop(1, `rgba(${rgbB[0]},${rgbB[1]},${rgbB[2]},${alpha})`);
         }
 
-        if (glow > 0.08 || state.resonanceFlash > 0.1) {
+        if (glow > 0.08 || state.resonanceFlash > 0.1 || inActiveSlice) {
           const rgbMid = wToRGB(avgW, avgV);
           ctx.shadowColor = `rgb(${rgbMid[0]},${rgbMid[1]},${rgbMid[2]})`;
-          ctx.shadowBlur = 10 + glow * 15 + state.resonanceFlash * 12;
+          ctx.shadowBlur = inActiveSlice ? (9 + glow * 14) : (10 + glow * 15 + state.resonanceFlash * 12);
         } else {
           ctx.shadowBlur = 0;
         }
-
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = lineW;
 
         // Draw each intact sub-segment [u, v] cleanly leaving ball-sized holes open!
         for (let si = 0; si < segs.length; si++) {
@@ -6594,6 +6749,22 @@
           const y1 = va.y + aby * u;
           const x2 = va.x + abx * v;
           const y2 = va.y + aby * v;
+
+          // Subtle dark occlusion casing when a closer foreground edge crosses in front of a deep ball
+          if (isForegroundOccluder && ballDrawnInCube) {
+            ctx.save();
+            ctx.shadowBlur = 0;
+            ctx.strokeStyle = 'rgba(6, 10, 20, 0.55)';
+            ctx.lineWidth = lineW + 2.4;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = lineW;
           ctx.beginPath();
           ctx.moveTo(x1, y1);
           ctx.lineTo(x2, y2);
@@ -6601,14 +6772,15 @@
 
           // Subtle luminous rim markers at carved hole cuts (interior endpoints only)
           const rimR = is5D ? 1.7 : 2.1;
+          const rimAlpha = shouldDepthInterleaveBall ? (inActiveSlice ? 0.92 : 0.22) : (0.55 + depth01 * 0.4);
           if (u > 0.001) {
-            ctx.fillStyle = `rgba(255, 240, 215, ${(0.55 + depth01 * 0.4) * Math.min(1, depthSliceAlpha)})`;
+            ctx.fillStyle = `rgba(255, 240, 215, ${rimAlpha})`;
             ctx.beginPath();
             ctx.arc(x1, y1, rimR, 0, Math.PI * 2);
             ctx.fill();
           }
           if (v < 0.999) {
-            ctx.fillStyle = `rgba(255, 240, 215, ${(0.55 + depth01 * 0.4) * Math.min(1, depthSliceAlpha)})`;
+            ctx.fillStyle = `rgba(255, 240, 215, ${rimAlpha})`;
             ctx.beginPath();
             ctx.arc(x2, y2, rimR, 0, Math.PI * 2);
             ctx.fill();
@@ -6623,74 +6795,90 @@
         const v = projVerts[i];
         const d01 = clamp(((v.wNorm + (is5D ? v.vNorm * 0.45 : 0)) + 1) * 0.5, 0, 1);
         const rgb = wToRGB(v.wNorm, v.vNorm);
+        const vInSlice = !shouldDepthInterleaveBall || Math.abs((b.z || 0) - v.zNorm) <= 0.34;
         const rad = (is5D ? 1.55 : 2.0) + d01 * (is5D ? 1.9 : 2.4) + (state.isSyncTime ? 1.0 : 0) + state.resonanceFlash * 2.0;
-        ctx.fillStyle = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${0.42 + d01 * 0.58})`;
+        const vAlpha = vInSlice ? (0.45 + d01 * 0.55) : 0.22;
+        ctx.fillStyle = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${vAlpha})`;
         ctx.beginPath();
         ctx.arc(v.x, v.y, rad, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.restore();
 
-      // Interior-only slim DEPTH Z gauge (shown ONLY while ball is inside 3D/4D/5D cube)
-      // Visualizes FRONT (+Z) <-> DEEP (-Z, high carve) and current depth velocity direction
-      if (shouldDepthInterleaveBall && state.started && !state.gameOver) {
-        const gx = DIVIDER_X - 24;
-        const gyTop = HYPERCUBE_CY - 68;
-        const gH = 136;
-        const zClamped = clamp(b.z || 0, -1, 1);
+      // Always-visible thick DEPTH Z gauge in 3D/4D/5D mode (dims subtly when outside in 2D, lights up inside cube)
+      if (state.dimension >= 3 && state.started && !state.gameOver) {
+        const gx = DIVIDER_X - 25;
+        const gyTop = HYPERCUBE_CY - 76;
+        const gH = 152;
+        const inCubeNow = b.insideCube;
+        const zClamped = inCubeNow ? clamp(b.z || 0, -1, 1) : 0;
         const markerY = gyTop + ((1 - zClamped) * 0.5) * gH; // Top = FRONT (+Z), Bottom = DEEP (-Z)
-        const vzCur = b.vz || 0;
-        const isDeep = zClamped <= -0.25;
-        const isFront = zClamped >= 0.25;
+        const vzCur = inCubeNow ? (b.vz || 0) : 0;
+        const isDeep = inCubeNow && zClamped <= -0.24;
+        const isFront = inCubeNow && zClamped >= 0.24;
 
         ctx.save();
-        // Slim dark pill backdrop
-        ctx.fillStyle = 'rgba(8, 14, 28, 0.72)';
+        ctx.globalAlpha = inCubeNow ? 0.98 : 0.54;
+        // Thick high-contrast pill backdrop
+        ctx.fillStyle = isDeep ? 'rgba(6, 22, 56, 0.86)' : 'rgba(8, 14, 28, 0.80)';
         ctx.strokeStyle = isDeep
-          ? 'rgba(94, 200, 255, 0.55)'
-          : (isFront ? 'rgba(255, 190, 108, 0.55)' : 'rgba(148, 180, 240, 0.35)');
-        ctx.lineWidth = 1.2;
+          ? 'rgba(94, 210, 255, 0.85)'
+          : (isFront ? 'rgba(255, 196, 108, 0.82)' : 'rgba(148, 180, 240, 0.42)');
+        ctx.lineWidth = inCubeNow ? 1.8 : 1.2;
         ctx.beginPath();
-        ctx.roundRect(gx - 12, gyTop - 18, 24, gH + 36, 10);
+        ctx.roundRect(gx - 17, gyTop - 24, 34, gH + 54, 12);
         ctx.fill();
         ctx.stroke();
 
-        // Gradient Z-track (Front warm amber -> Deep cyan-blue)
+        // Thick gradient Z-track (Front warm amber -> Mid -> Deep blue)
         const trGrad = ctx.createLinearGradient(0, gyTop, 0, gyTop + gH);
-        trGrad.addColorStop(0, 'rgba(255, 190, 108, 0.90)');
-        trGrad.addColorStop(0.5, 'rgba(148, 180, 240, 0.45)');
-        trGrad.addColorStop(1, 'rgba(82, 168, 255, 0.95)');
+        trGrad.addColorStop(0, 'rgba(255, 196, 108, 0.95)');
+        trGrad.addColorStop(0.5, 'rgba(148, 180, 240, 0.48)');
+        trGrad.addColorStop(1, 'rgba(68, 178, 255, 0.98)');
         ctx.strokeStyle = trGrad;
-        ctx.lineWidth = 3;
+        ctx.lineWidth = 6;
         ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(gx, gyTop);
         ctx.lineTo(gx, gyTop + gH);
         ctx.stroke();
 
-        // Active collision window band around ball's Z (±0.56)
-        const winHalfPx = (0.56 / 2) * gH;
-        const winTop = Math.max(gyTop, markerY - winHalfPx);
-        const winBot = Math.min(gyTop + gH, markerY + winHalfPx);
-        ctx.fillStyle = isDeep ? 'rgba(94, 210, 255, 0.24)' : 'rgba(255, 202, 128, 0.22)';
-        ctx.fillRect(gx - 6, winTop, 12, Math.max(4, winBot - winTop));
-
-        // Ball Z dot + velocity arrow
-        ctx.fillStyle = isDeep ? '#7de8ff' : (isFront ? '#ffcf86' : '#e2eeff');
-        ctx.shadowColor = isDeep ? '#5ec8ff' : '#ffbe76';
-        ctx.shadowBlur = 8;
+        // Center 2D plane tick
+        ctx.strokeStyle = 'rgba(220, 232, 255, 0.35)';
+        ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.arc(gx, markerY, 4.4, 0, Math.PI * 2);
+        ctx.moveTo(gx - 10, gyTop + gH * 0.5);
+        ctx.lineTo(gx + 10, gyTop + gH * 0.5);
+        ctx.stroke();
+
+        // Active collision slice band around ball's Z (±0.32 = strict separated layer!)
+        if (inCubeNow) {
+          const winHalfPx = (0.32 / 2) * gH;
+          const winTop = Math.max(gyTop, markerY - winHalfPx);
+          const winBot = Math.min(gyTop + gH, markerY + winHalfPx);
+          ctx.fillStyle = isDeep ? 'rgba(94, 215, 255, 0.34)' : 'rgba(255, 206, 128, 0.30)';
+          ctx.fillRect(gx - 11, winTop, 22, Math.max(6, winBot - winTop));
+        }
+
+        // Ball Z indicator knob
+        ctx.fillStyle = isDeep ? '#8ef0ff' : (isFront ? '#ffd699' : '#e6f0ff');
+        ctx.shadowColor = isDeep ? '#4cc8ff' : '#ffbe76';
+        ctx.shadowBlur = inCubeNow ? 10 : 4;
+        ctx.beginPath();
+        ctx.arc(gx, markerY, inCubeNow ? 5.6 : 4.0, 0, Math.PI * 2);
         ctx.fill();
         ctx.shadowBlur = 0;
 
-        // Labels (top = +Z FRONT, bottom = -Z DEEP)
+        // Labels (top = FRONT +Z, bottom = DEEP -Z ×1.45)
         ctx.textAlign = 'center';
-        ctx.font = '700 8px ui-monospace, SFMono-Regular, Menlo, monospace';
-        ctx.fillStyle = isFront ? '#ffd699' : 'rgba(255, 198, 130, 0.65)';
-        ctx.fillText(vzCur > 0.25 ? '▲+Z' : '+Z', gx, gyTop - 7);
-        ctx.fillStyle = isDeep ? '#8ef0ff' : 'rgba(116, 186, 255, 0.72)';
-        ctx.fillText(vzCur < -0.25 ? '▼-Z' : '-Z', gx, gyTop + gH + 13);
+        ctx.font = '800 8px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = isFront ? '#ffd899' : 'rgba(255, 198, 130, 0.78)';
+        ctx.fillText(vzCur > 0.18 ? '▲+Z' : 'FRONT', gx, gyTop - 10);
+        ctx.fillStyle = isDeep ? '#8ef0ff' : 'rgba(116, 196, 255, 0.84)';
+        ctx.fillText(vzCur < -0.18 ? '▼-Z' : 'DEEP', gx, gyTop + gH + 14);
+        ctx.font = '700 7.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = isDeep ? '#a8f4ff' : 'rgba(140, 200, 255, 0.72)';
+        ctx.fillText(inCubeNow ? '×1.45' : '2D', gx, gyTop + gH + 24);
         ctx.restore();
       }
 
@@ -8154,7 +8342,7 @@
         b.vx += nudgeX;
         b.vy += nudgeY;
         if (b.insideCube && state.dimension >= 3) {
-          b.vz = clamp((b.vz || 0) + (Math.random() - 0.5) * 0.9, -2.6, 2.6);
+          b.vz = clamp((b.vz || 0) + (Math.random() - 0.5) * 0.6, -1.20, 1.20);
         }
         // Visual playfield cabinet jolt (decays smoothly in updateAutoPlay)
         const joltSign = dirX !== 0 ? -Math.sign(dirX) : (nudgeX >= 0 ? -1 : 1);
