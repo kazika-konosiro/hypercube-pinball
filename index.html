@@ -2121,6 +2121,7 @@
       combo: 0,
       comboTimer: 0,
       ballsLeft: 3,
+      nextExtraBallScore: 10000,
       wave: 1,
       cubeIntegrity: 1.0,        // 1.0 = 100% intact across all edges
       holesPunched: 0,
@@ -3594,6 +3595,51 @@
       synth.triggerSoftPerc(180, 62, 0.14, 0.75);
     }
 
+    function nextExtraBallThreshold(current) {
+      if (current < 10000) return 10000;
+      if (current === 10000) return 50000;
+      if (current === 50000) return 100000;
+      return current + 100000;
+    }
+
+    function awardScore(points) {
+      const pts = Math.max(0, Math.round(points));
+      if (pts <= 0) return;
+      state.score += pts;
+      if (state.score > state.bestScore) {
+        state.bestScore = state.score;
+        try { localStorage.setItem('hypercube_pinball_best', String(state.bestScore)); } catch (_) {}
+      }
+      while (state.score >= state.nextExtraBallScore) {
+        const reached = state.nextExtraBallScore;
+        state.nextExtraBallScore = nextExtraBallThreshold(reached);
+        if (state.mode !== 'zen' && !state.mlMode) {
+          state.ballsLeft++;
+          if (!synth.suppressAudio) {
+            synth.triggerSoftPerc(523.25, 1046.5, 0.22, 0);
+            state.ripples.push({
+              x: MAIN_CX,
+              y: 260,
+              r: 16,
+              maxR: 150,
+              alpha: 0.95,
+              rgb: [110, 231, 183]
+            });
+            state.popups.push({
+              x: MAIN_CX,
+              y: 230,
+              text: '★ EXTRA BALL +1',
+              sub: `${reached.toLocaleString()} PTS`,
+              rgb: [110, 231, 183],
+              alpha: 1.0,
+              vy: -28,
+              scale: 1.18
+            });
+          }
+        }
+      }
+    }
+
     function startNewGame(mode = state.mode, enableAuto = state.autoPlay, enableML = state.mlMode) {
       synth.init();
       state.mode = mode;
@@ -3617,6 +3663,7 @@
       state.combo = 0;
       state.comboTimer = 0;
       state.ballsLeft = 3;
+      state.nextExtraBallScore = 10000;
       state.wave = 1;
       state.cubeIntegrity = 1.0;
       state.holesPunched = 0;
@@ -4191,11 +4238,7 @@
           state.holeCooldown = 0.42;
           state.runHits++;
           const holePts = Math.round(CENTER_HOLE.points * getDifficultyScoreMult());
-          state.score += holePts;
-          if (state.score > state.bestScore) {
-            state.bestScore = state.score;
-            try { localStorage.setItem('hypercube_pinball_best', String(state.bestScore)); } catch (_) {}
-          }
+          awardScore(holePts);
           if (state.mlMode) mlAgent.addReward(1.6);
           synth.triggerSoftPerc(240, 880, 0.16, 0);
           if (!synth.suppressAudio) {
@@ -4386,11 +4429,7 @@
                 bp.glow = 1.0;
                 state.runHits++;
                 const bpPts = Math.round(bp.points * getDifficultyScoreMult());
-                state.score += bpPts;
-                if (state.score > state.bestScore) {
-                  state.bestScore = state.score;
-                  try { localStorage.setItem('hypercube_pinball_best', String(state.bestScore)); } catch (_) {}
-                }
+                awardScore(bpPts);
                 if (state.mlMode) mlAgent.addReward(0.8);
                 synth.triggerSoftPerc(340 + i * 70, 140, 0.12, (bp.x - MAIN_CX) / 220);
                 if (!synth.suppressAudio) {
@@ -4440,11 +4479,7 @@
               b.vy = Math.min(b.vy, -320);
               const pts = Math.round(75 * getDifficultyScoreMult());
               state.runHits++;
-              state.score += pts;
-              if (state.score > state.bestScore) {
-                state.bestScore = state.score;
-                try { localStorage.setItem('hypercube_pinball_best', String(state.bestScore)); } catch (_) {}
-              }
+              awardScore(pts);
               synth.triggerSoftPerc(440, 175, 0.11, i === 0 ? -0.65 : 0.65);
               if (!synth.suppressAudio) {
                 spawnHoleSparks(kHit.cx, kHit.cy, kHit.nx, kHit.ny, [94, 234, 212], 9);
@@ -4830,11 +4865,7 @@
         }
       }
 
-      state.score += points;
-      if (state.score > state.bestScore) {
-        state.bestScore = state.score;
-        try { localStorage.setItem('hypercube_pinball_best', String(state.bestScore)); } catch (_) {}
-      }
+      awardScore(points);
 
       if (!synth.suppressAudio) {
         // Visual hit pulse, crisp shard burst, flash, and v1.2 aggregated '-X.X% CUBE' popup
@@ -6571,7 +6602,9 @@
       } else if (state.mode === 'zen') {
         elBalls.textContent = '∞';
       } else {
-        elBalls.textContent = '●'.repeat(Math.max(0, state.ballsLeft)) || '—';
+        elBalls.textContent = state.ballsLeft <= 0
+          ? '—'
+          : (state.ballsLeft <= 5 ? '●'.repeat(state.ballsLeft) : `●×${state.ballsLeft}`);
       }
       if (elBallSaveBadge) {
         const showSave = state.ballSaveTimer > 0 && state.mode !== 'zen' && !state.mlMode && state.started && !state.gameOver;
