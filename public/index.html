@@ -912,37 +912,37 @@
         <section class="rounded-xl border border-[var(--border)] p-3 space-y-1.5">
           <h3 class="font-semibold text-[var(--foreground)]">1. 基本ルール &amp; 操作</h3>
           <ul class="space-y-1 list-disc pl-4">
-            <li><strong class="text-[var(--foreground)]">部分穴あき＆内部反射</strong>：ボールが辺に当たるとボール大の穴が開き、内部へ飛び込むと残りの辺で連続反射（スコア <strong class="text-[var(--foreground)]">×1.5</strong>）。</li>
-            <li><strong class="text-[var(--foreground)]">共鳴（Sync Time）</strong>：全頂点が対称姿勢へ近づく（SYNC 84%↑）瞬間に当てると和音カデンツ＋大ボーナス。</li>
-            <li><strong class="text-[var(--foreground)]">操作キー</strong>：<code class="font-mono text-[var(--foreground)]">A / ←</code> 左×2フリッパー、<code class="font-mono text-[var(--foreground)]">D / →</code> 右×2フリッパー、<code class="font-mono text-[var(--foreground)]">Space</code> 発射／台揺らし（スマホは本体を大きく振って台揺らし）、<code class="font-mono text-[var(--foreground)]">P</code> 自動プレイ、<code class="font-mono text-[var(--foreground)]">L</code> 機械学習、<code class="font-mono text-[var(--foreground)]">M</code> ミュート、<code class="font-mono text-[var(--foreground)]">R</code> 姿勢リセット、<code class="font-mono text-[var(--foreground)]">H</code> ヘルプ。</li>
+            <li><strong class="text-[var(--foreground)]">2D→5D 進化＆内部反射</strong>：標準モードは <code class="font-mono text-[var(--foreground)]">2D→3D→4D→5D</code> へ WAVE クリアごとに進化。辺に穴を開けて内部へ飛び込むと連続反射（スコア <strong class="text-[var(--foreground)]">×1.5</strong>・3D〜5D では奥行き軌道）＆ SYNC 84%↑ で共鳴ボーナス！</li>
+            <li><strong class="text-[var(--foreground)]">残機・エクストラボール・中央ホール</strong>：初期 3 球（発射後 5 秒ボールセーバー／1球1回）。<strong class="text-[var(--foreground)]">1万点・5万点・以降10万点ごと</strong>にボール +1。下部中央ホールに入ると上方向へ強力発射します。</li>
+            <li><strong class="text-[var(--foreground)]">操作キー &amp; ヘッダーアイコン</strong>：<code class="font-mono text-[var(--foreground)]">A / ←</code> 左×2、<code class="font-mono text-[var(--foreground)]">D / →</code> 右×2（ホールドで根元キープ）、<code class="font-mono text-[var(--foreground)]">Space</code> 発射／台揺らし（スマホは本体を振る）、<code class="font-mono text-[var(--foreground)]">P</code> Auto、<code class="font-mono text-[var(--foreground)]">L</code> ML、<code class="font-mono text-[var(--foreground)]">M</code> ミュート、<code class="font-mono text-[var(--foreground)]">T</code> 2D→5Dランキング、<code class="font-mono text-[var(--foreground)]">H</code> ヘルプ。上部バーの <code class="font-mono text-[var(--foreground)]">⚙</code> で詳細設定画面を ON/OFF できます。</li>
           </ul>
         </section>
 
         <section class="rounded-xl border border-[var(--border)] p-3 space-y-1.5">
-          <h3 class="font-semibold text-[var(--foreground)]">2. 2D〜5D 回転 &amp; 難易度設定</h3>
+          <h3 class="font-semibold text-[var(--foreground)]">2. 詳細設定（⚙）・難易度・ランキング</h3>
           <ul class="space-y-1 list-disc pl-4">
-            <li><strong class="text-[var(--foreground)]">次元切替（2D / 3D / 4D / 5D）</strong>：スタート画面または右パネルで選択（初期値 <code class="font-mono">4D</code>）。<code class="font-mono">2D</code>（4頂点・4辺）、<code class="font-mono">3D</code>（8頂点・12辺）、<code class="font-mono">4D</code>（16頂点・32辺）、<code class="font-mono">5D</code>（32頂点・80辺・3段階透視投影）。</li>
-            <li><strong class="text-[var(--foreground)]">角速度比（ω1:ω2）</strong>：<code class="font-mono">1:1.618</code> は非周期、<code class="font-mono">1:2</code> や <code class="font-mono">2:3</code> は周期的に共鳴シンクへ回帰します。</li>
-            <li><strong class="text-[var(--foreground)]">回転平面</strong>：2Dは回転方向（CW/CCW）、3D〜5Dは直交回転面の組み合わせを切替。</li>
-            <li><strong class="text-[var(--foreground)]">フリッパー長さ</strong>：0.70×（HARD・短）〜 1.25×（EASY・長）で4基すべての長さを変更。</li>
+            <li><strong class="text-[var(--foreground)]">次元 &amp; モード</strong>：標準は <code class="font-mono">2D→5D</code> 進化モード。上部バーの <code class="font-mono">2→5D / Arc / ∞</code> やスタート画面「他のモードで遊ぶ」、<code class="font-mono">⚙</code> 詳細設定から単一次元（2D〜5D）・Zen モードへ切替できます。</li>
+            <li><strong class="text-[var(--foreground)]">回転比・回転面・速度</strong>：<code class="font-mono">1:1.618</code> は非周期、<code class="font-mono">1:2</code> や <code class="font-mono">2:3</code> は周期的に共鳴シンクへ回帰。回転面と速度（0.2×〜2.4×）も調整可能。</li>
+            <li><strong class="text-[var(--foreground)]">フリッパー長さ（難易度×得点倍率）</strong>：<code class="font-mono">0.70× HARD</code>（得点 <strong class="text-[var(--foreground)]">×1.60</strong>）〜 <code class="font-mono">1.25× EASY</code>（得点 <strong class="text-[var(--foreground)]">×0.75</strong>）で難易度と得点倍率が変わります。</li>
+            <li><strong class="text-[var(--foreground)]">2D→5D クラウドランキング</strong>：ゲーム終了時に回転中のキューブ上で英字 3 文字（A–Z）を登録（IP から国コードを自動表示）。</li>
           </ul>
         </section>
 
         <section class="rounded-xl border border-[var(--border)] p-3 space-y-1.5">
-          <h3 class="font-semibold text-[var(--foreground)]">3. ジェネレーティブ音響 (Synth)</h3>
+          <h3 class="font-semibold text-[var(--foreground)]">3. ジェネレーティブ音響 &amp; 20楽器</h3>
           <ul class="space-y-1 list-disc pl-4">
-            <li><strong class="text-[var(--foreground)]">高さ (Y) → 音程</strong>：高い辺ほど高音。選択中のスケール（Pentatonic / Dorian / Lydian / Hirajoshi）に自動量子化。</li>
-            <li><strong class="text-[var(--foreground)]">左右 (X) → 定位</strong>：画面左は左チャンネル、右は右チャンネルから発音。</li>
-            <li><strong class="text-[var(--foreground)]">高次元深度 (Z / W / V) → 音色・音量</strong>：手前（オレンジ）ほど明るく大音量、奥（青）ほど丸い音。5Dモードでは第5軸 V が FM 倍音シマーと紫／シアン色相を変調します。</li>
+            <li><strong class="text-[var(--foreground)]">20 種類の楽器をプレイ中に切替</strong>：ピンボール台下のアイコンバー（2段×10列）からいつでも切替可能。電子音 5 種（初期値 <code class="font-mono">✨ FMシンセ</code>）・生楽器 5 種・打楽器 6 種・民族／和楽器など 4 種を収録。</li>
+            <li><strong class="text-[var(--foreground)]">高さ (Y) → 音程 ／ 左右 (X) → 定位</strong>：高い辺ほど高音（4 種のスケールに自動量子化）、左右の位置に応じてステレオ定位が変化します。</li>
+            <li><strong class="text-[var(--foreground)]">高次元深度 (Z / W / V) → 音色・音量</strong>：手前（オレンジ）ほど明るく大音量、奥（青）ほど丸い音。5D では第 5 軸 V が倍音シマーと色相を変調します。</li>
           </ul>
         </section>
 
         <section class="rounded-xl border border-[var(--border)] p-3 space-y-1.5">
-          <h3 class="font-semibold text-[var(--foreground)]">4. 自動AI &amp; 機械学習 (🧠 ML)</h3>
+          <h3 class="font-semibold text-[var(--foreground)]">4. 自動AI (🤖) &amp; 機械学習 (🧠 ML)</h3>
           <ul class="space-y-1 list-disc pl-4">
-            <li><strong class="text-[var(--foreground)]">🤖 Auto（プロAI）</strong>：クレイドル捕獲・狙い撃ち、ドロップ／ライブキャッチ、デッドバウンス、スキーパス、スラップセーブを駆使。</li>
-            <li><strong class="text-[var(--foreground)]">🧠 ML（機械学習）</strong>：12→24→16→8 の 2層隠れ層 MLP による <strong class="text-[var(--foreground)]">Double DQN</strong>（Experience Replay＋Target Network＋Huber損失）で8離散行動のQ値を学習します。</li>
-            <li><strong class="text-[var(--foreground)]">加速 &amp; 模倣 &amp; Cookie保存</strong>：<code class="font-mono">4× / 16×</code> で高速訓練、<code class="font-mono">🎓 模倣</code> でプロAIから DQfD マージン学習。重み・エピソード・設定は <strong class="text-[var(--foreground)]">Cookie に自動保存</strong>され、次回アクセス時も途中から再開できます。</li>
+            <li><strong class="text-[var(--foreground)]">🤖 Auto（プロAI）</strong>：クレードル捕獲・狙い撃ち、ドロップ／ライブキャッチ、デッドバウンス、スラップセーブを自動実行します。</li>
+            <li><strong class="text-[var(--foreground)]">🧠 ML（Double DQN + MLP）</strong>：ML モード ON 時のみ台右側に <code class="font-mono">DQN + MLP Lab</code>（12→24→16→8・848パラメータ）を表示。<code class="font-mono">4× / 16×</code> 加速や <code class="font-mono">🎓 模倣</code>（DQfD）、Cookie 自動保存に対応。</li>
+            <li><strong class="text-[var(--foreground)]">事前学習モデル &amp; CUDA JSON 入出力</strong>：<code class="font-mono">CUDA Aggressive (250万回)</code> 等の 4 種プリセット切替に加え、ローカル GPU（<code class="font-mono">scripts/train_dqn_cuda.py</code>）で学習した JSON 重みの読込／書出が可能です。</li>
           </ul>
         </section>
 
@@ -950,9 +950,9 @@
           <h3 class="font-semibold text-[var(--foreground)]">5. ライセンス・クレジット（ソースコード・音源・ライブラリ・フォント）</h3>
           <ul class="space-y-1 list-disc pl-4">
             <li><strong class="text-[var(--foreground)]">本アプリ本体（ソースコード）</strong>：<strong class="text-[var(--foreground)]">GNU Affero General Public License v3.0 (AGPL-3.0)</strong> — <a href="https://github.com/kazika-konosiro/hypercube-pinball" target="_blank" rel="noopener noreferrer" class="underline text-[var(--foreground)]">GitHub リポジトリ（ソースコード公開）</a></li>
-            <li><strong class="text-[var(--foreground)]">楽器音源（SoundFont）</strong>：<code class="font-mono text-[var(--foreground)]">FluidR3_GM</code>（Frank Wen / pre-rendered by Benjamin Gleitzman, <code class="font-mono">gleitz/midi-js-soundfonts</code> via jsDelivr）— <strong class="text-[var(--foreground)]">Creative Commons Attribution 3.0 (CC BY 3.0)</strong>。打音・オフライン時のフォールバック合成にはブラウザ標準の Web Audio API を使用しています。</li>
-            <li><strong class="text-[var(--foreground)]">ライブラリ</strong>：<code class="font-mono text-[var(--foreground)]">Tailwind CSS</code>（© Tailwind Labs, Inc. / <strong class="text-[var(--foreground)]">MIT License</strong>）、<code class="font-mono text-[var(--foreground)]">Cloudflare Workers / D1 / Wrangler</code>（© Cloudflare, Inc. / <strong class="text-[var(--foreground)]">Apache-2.0 / MIT License</strong>）。ゲーム物理・2D〜5D透視投影・Double DQN+MLP・SVG楽器アイコンは独自実装です。</li>
-            <li><strong class="text-[var(--foreground)]">フォント</strong>：外部 Web フォント不使用。ご利用端末の OS 標準システムフォント（<code class="font-mono">system-ui</code> / <code class="font-mono">ui-monospace</code> / <code class="font-mono">SFMono-Regular</code> / <code class="font-mono">Menlo</code>）を使用しています。</li>
+            <li><strong class="text-[var(--foreground)]">楽器音源（SoundFont・全20楽器）</strong>：<code class="font-mono text-[var(--foreground)]">FluidR3_GM</code>（Frank Wen / pre-rendered by Benjamin Gleitzman, <code class="font-mono">gleitz/midi-js-soundfonts</code> via jsDelivr）— <strong class="text-[var(--foreground)]">Creative Commons Attribution 3.0 (CC BY 3.0)</strong>。打音・オフライン時のフォールバック合成にはブラウザ標準の Web Audio API を使用しています。</li>
+            <li><strong class="text-[var(--foreground)]">ライブラリ・実行基盤</strong>：<code class="font-mono text-[var(--foreground)]">Tailwind CSS</code>（© Tailwind Labs, Inc. / <strong class="text-[var(--foreground)]">MIT License</strong>）、<code class="font-mono text-[var(--foreground)]">Cloudflare Workers / D1 / Wrangler</code>（© Cloudflare, Inc. / <strong class="text-[var(--foreground)]">Apache-2.0 / MIT License</strong>）。ローカル GPU 学習スクリプト（任意利用）は <code class="font-mono text-[var(--foreground)]">PyTorch</code>（<strong class="text-[var(--foreground)]">BSD-3-Clause</strong>）を使用します。ゲーム物理・2D〜5D 透視投影・Double DQN+MLP は独自実装です。</li>
+            <li><strong class="text-[var(--foreground)]">フォント・アイコン</strong>：外部 Web フォント不使用。OS 標準システムフォント（<code class="font-mono">system-ui</code> / <code class="font-mono">ui-monospace</code> / <code class="font-mono">SFMono-Regular</code> / <code class="font-mono">Menlo</code>）および OS 標準絵文字アイコンを使用しています。</li>
           </ul>
         </section>
       </div>
@@ -962,37 +962,37 @@
         <section class="rounded-xl border border-[var(--border)] p-3 space-y-1.5">
           <h3 class="font-semibold text-[var(--foreground)]">1. Core Rules &amp; Controls</h3>
           <ul class="space-y-1 list-disc pl-4">
-            <li><strong class="text-[var(--foreground)]">Breakout Holes &amp; Core Ricochets</strong>: Hitting an edge carves a ball-sized opening; entering the hypercube interior chains continuous line reflections for a <strong class="text-[var(--foreground)]">×1.5</strong> score bonus.</li>
-            <li><strong class="text-[var(--foreground)]">Resonance (Sync Time)</strong>: Hit any edge when vertices align near symmetry (SYNC ≥ 84%) to trigger a harmonic chord cadence &amp; big bonus.</li>
-            <li><strong class="text-[var(--foreground)]">Shortcuts</strong>: <code class="font-mono text-[var(--foreground)]">A / ←</code> Left ×2 Flippers, <code class="font-mono text-[var(--foreground)]">D / →</code> Right ×2 Flippers, <code class="font-mono text-[var(--foreground)]">Space</code> Launch / Table Nudge (shake phone hard on mobile), <code class="font-mono text-[var(--foreground)]">P</code> Auto-Play, <code class="font-mono text-[var(--foreground)]">L</code> ML Mode, <code class="font-mono text-[var(--foreground)]">M</code> Mute, <code class="font-mono text-[var(--foreground)]">R</code> Reset Pose, <code class="font-mono text-[var(--foreground)]">H</code> Help.</li>
+            <li><strong class="text-[var(--foreground)]">2D→5D Evolution &amp; Core Ricochets</strong>: Default mode evolves <code class="font-mono text-[var(--foreground)]">2D→3D→4D→5D</code> on each WAVE Clear. Carve holes to enter the interior (<strong class="text-[var(--foreground)]">×1.5</strong> score &amp; 3D depth trajectory in 3D–5D), and hit at SYNC ≥ 84% for a harmonic resonance bonus!</li>
+            <li><strong class="text-[var(--foreground)]">Extra Balls &amp; Center Launch Hole</strong>: Start with 3 balls (5s Ball Saver, 1× per ball). Earn <strong class="text-[var(--foreground)]">+1 Extra Ball at 10k, 50k, and every 100k</strong> points. Dropping into the center hole blasts the ball straight upward.</li>
+            <li><strong class="text-[var(--foreground)]">Keys &amp; Header Icons</strong>: <code class="font-mono text-[var(--foreground)]">A / ←</code> Left ×2, <code class="font-mono text-[var(--foreground)]">D / →</code> Right ×2 (hold to cradle smoothly), <code class="font-mono text-[var(--foreground)]">Space</code> Launch / Nudge (shake phone on mobile), <code class="font-mono text-[var(--foreground)]">P</code> Auto, <code class="font-mono text-[var(--foreground)]">L</code> ML, <code class="font-mono text-[var(--foreground)]">M</code> Mute, <code class="font-mono text-[var(--foreground)]">T</code> 2D→5D Ranking, <code class="font-mono text-[var(--foreground)]">H</code> Help. Click <code class="font-mono text-[var(--foreground)]">⚙</code> in the header to toggle Advanced Settings.</li>
           </ul>
         </section>
 
         <section class="rounded-xl border border-[var(--border)] p-3 space-y-1.5">
-          <h3 class="font-semibold text-[var(--foreground)]">2. 2D–5D Rotation &amp; Difficulty</h3>
+          <h3 class="font-semibold text-[var(--foreground)]">2. Advanced Settings (⚙), Difficulty &amp; Ranking</h3>
           <ul class="space-y-1 list-disc pl-4">
-            <li><strong class="text-[var(--foreground)]">Dimension (2D / 3D / 4D / 5D)</strong>: Choose from the Start Menu or sidebar (default <code class="font-mono">4D</code>). <code class="font-mono">2D</code> Square (4v/4e), <code class="font-mono">3D</code> Cube (8v/12e), <code class="font-mono">4D</code> Tesseract (16v/32e), <code class="font-mono">5D</code> Penteract (32v/80e, 3-stage 5D→4D→3D→2D).</li>
-            <li><strong class="text-[var(--foreground)]">Angular Ratio (ω1:ω2)</strong>: <code class="font-mono">1:1.618</code> is aperiodic; integer ratios (<code class="font-mono">1:2</code>, <code class="font-mono">2:3</code>, <code class="font-mono">1:1</code>) periodically return to Sync Time.</li>
-            <li><strong class="text-[var(--foreground)]">Rotation Planes</strong>: CW/CCW spin in 2D, or orthogonal rotation planes in 3D–5D.</li>
-            <li><strong class="text-[var(--foreground)]">Flipper Length</strong>: Adjust all 4 flippers from 0.70× (HARD) to 1.25× (EASY).</li>
+            <li><strong class="text-[var(--foreground)]">Modes &amp; Dimensions</strong>: Default is <code class="font-mono">2D→5D</code> Evolution. Switch between <code class="font-mono">2→5D / Arc / ∞</code> in the header or pick single 2D–5D dimensions via "Other Modes" / <code class="font-mono">⚙</code>.</li>
+            <li><strong class="text-[var(--foreground)]">Ratio, Planes &amp; Speed</strong>: <code class="font-mono">1:1.618</code> is aperiodic; integer ratios (<code class="font-mono">1:2</code>, <code class="font-mono">2:3</code>, <code class="font-mono">1:1</code>) periodically return to Sync Time.</li>
+            <li><strong class="text-[var(--foreground)]">Flipper Length (Difficulty × Score)</strong>: Scale flippers from <code class="font-mono">0.70× HARD</code> (<strong class="text-[var(--foreground)]">×1.60</strong> score) to <code class="font-mono">1.25× EASY</code> (<strong class="text-[var(--foreground)]">×0.75</strong> score).</li>
+            <li><strong class="text-[var(--foreground)]">2D→5D Cloud Ranking</strong>: At Game Over, enter a 1–3 letter A–Z arcade name right over the spinning Hypercube (with automatic IP country code).</li>
           </ul>
         </section>
 
         <section class="rounded-xl border border-[var(--border)] p-3 space-y-1.5">
-          <h3 class="font-semibold text-[var(--foreground)]">3. Generative Synth (Sonification)</h3>
+          <h3 class="font-semibold text-[var(--foreground)]">3. Generative Synth &amp; 20 Instruments</h3>
           <ul class="space-y-1 list-disc pl-4">
-            <li><strong class="text-[var(--foreground)]">Height (Y) → Pitch</strong>: Higher impacts play higher notes, quantized to your chosen scale (Pentatonic / Dorian / Lydian / Hirajoshi).</li>
-            <li><strong class="text-[var(--foreground)]">Horizontal (X) → Stereo Pan</strong>: Left-side hits pan left; right-side hits pan right.</li>
-            <li><strong class="text-[var(--foreground)]">4D/5D Depth (W / V) → Timbre &amp; Volume</strong>: Near W (orange) is loud &amp; bright; far W (blue) is warm &amp; soft. In 5D mode, the 5th axis V modulates FM overtone shimmer and magenta/cyan hue.</li>
+            <li><strong class="text-[var(--foreground)]">20 Live-Switchable Instruments</strong>: Use the 2×10 icon bar beneath the playfield anytime—5 Electronic (default <code class="font-mono">✨ FM Synth</code>), 5 Acoustic, 6 Percussion, and 4 World/Classical timbres.</li>
+            <li><strong class="text-[var(--foreground)]">Height (Y) → Pitch / Horizontal (X) → Pan</strong>: Higher impacts play higher notes quantized to your chosen scale; left/right impacts pan across stereo.</li>
+            <li><strong class="text-[var(--foreground)]">Higher-Dim Depth (Z / W / V)</strong>: Near hits (orange) are loud &amp; bright; far hits (blue) are warm &amp; soft. In 5D, the V axis modulates FM overtone shimmer &amp; hue.</li>
           </ul>
         </section>
 
         <section class="rounded-xl border border-[var(--border)] p-3 space-y-1.5">
-          <h3 class="font-semibold text-[var(--foreground)]">4. Pro Auto-AI &amp; Machine Learning (🧠 ML)</h3>
+          <h3 class="font-semibold text-[var(--foreground)]">4. Pro Auto-AI (🤖) &amp; Machine Learning (🧠 ML)</h3>
           <ul class="space-y-1 list-disc pl-4">
-            <li><strong class="text-[var(--foreground)]">🤖 Auto (Pro Pinball AI)</strong>: Uses real pinball mastery techniques—Cradle &amp; Aim, Drop/Live Catch, Dead Bounce, Ski Pass, Stage Flipping, and Slap Save.</li>
-            <li><strong class="text-[var(--foreground)]">🧠 ML (DQN + MLP)</strong>: A 12→24→16→8 2-hidden-layer MLP <strong class="text-[var(--foreground)]">Double DQN</strong> with Experience Replay, Target Network, and Huber loss learns Q-values across 8 discrete flipper actions.</li>
-            <li><strong class="text-[var(--foreground)]">Turbo, Imitation &amp; Cookie Save</strong>: Train at <code class="font-mono">4× / 16×</code> speed or enable <code class="font-mono">🎓 Imitate</code> (DQfD large-margin warm-start). Weights, episodes &amp; settings <strong class="text-[var(--foreground)]">auto-save to Cookies</strong> so you can resume right where you left off.</li>
+            <li><strong class="text-[var(--foreground)]">🤖 Auto (Pro Pinball AI)</strong>: Uses Cradle &amp; Aim, Drop/Live Catch, Dead Bounce, Stage Flipping, and Slap Save.</li>
+            <li><strong class="text-[var(--foreground)]">🧠 ML (Double DQN + MLP)</strong>: Shows the <code class="font-mono">DQN + MLP Lab</code> (12→24→16→8, 848 params) on the right side only in ML mode, with <code class="font-mono">4× / 16×</code> turbo, <code class="font-mono">🎓 Imitate</code> (DQfD), and Cookie auto-save.</li>
+            <li><strong class="text-[var(--foreground)]">Pre-trained Presets &amp; CUDA JSON I/O</strong>: Load 4 built-in presets (including <code class="font-mono">CUDA Aggressive 2.5M</code>) or import/export JSON weights trained on your own GPU via <code class="font-mono">scripts/train_dqn_cuda.py</code>.</li>
           </ul>
         </section>
 
@@ -1000,9 +1000,9 @@
           <h3 class="font-semibold text-[var(--foreground)]">5. Licenses &amp; Credits (Source Code, SoundFont, Libraries &amp; Fonts)</h3>
           <ul class="space-y-1 list-disc pl-4">
             <li><strong class="text-[var(--foreground)]">Application Source Code</strong>: <strong class="text-[var(--foreground)]">GNU Affero General Public License v3.0 (AGPL-3.0)</strong> — <a href="https://github.com/kazika-konosiro/hypercube-pinball" target="_blank" rel="noopener noreferrer" class="underline text-[var(--foreground)]">GitHub Repository (Corresponding Source)</a></li>
-            <li><strong class="text-[var(--foreground)]">Instrument Samples (SoundFont)</strong>: <code class="font-mono text-[var(--foreground)]">FluidR3_GM</code> (Frank Wen / pre-rendered by Benjamin Gleitzman, <code class="font-mono">gleitz/midi-js-soundfonts</code> via jsDelivr) — <strong class="text-[var(--foreground)]">Creative Commons Attribution 3.0 (CC BY 3.0)</strong>. Percussion and offline fallback use native Web Audio API synthesis.</li>
-            <li><strong class="text-[var(--foreground)]">Libraries</strong>: <code class="font-mono text-[var(--foreground)]">Tailwind CSS</code> (© Tailwind Labs, Inc. / <strong class="text-[var(--foreground)]">MIT License</strong>), <code class="font-mono text-[var(--foreground)]">Cloudflare Workers / D1 / Wrangler</code> (© Cloudflare, Inc. / <strong class="text-[var(--foreground)]">Apache-2.0 / MIT License</strong>). Physics, 2D–5D projection, Double DQN+MLP, and SVG instrument icons are original implementations.</li>
-            <li><strong class="text-[var(--foreground)]">Fonts</strong>: No external web fonts loaded; uses OS built-in system fonts (<code class="font-mono">system-ui</code>, <code class="font-mono">ui-monospace</code>, <code class="font-mono">SFMono-Regular</code>, <code class="font-mono">Menlo</code>).</li>
+            <li><strong class="text-[var(--foreground)]">Instrument Samples (SoundFont · 20 Instruments)</strong>: <code class="font-mono text-[var(--foreground)]">FluidR3_GM</code> (Frank Wen / pre-rendered by Benjamin Gleitzman, <code class="font-mono">gleitz/midi-js-soundfonts</code> via jsDelivr) — <strong class="text-[var(--foreground)]">Creative Commons Attribution 3.0 (CC BY 3.0)</strong>. Percussion and offline fallback use native Web Audio API synthesis.</li>
+            <li><strong class="text-[var(--foreground)]">Libraries &amp; Runtime</strong>: <code class="font-mono text-[var(--foreground)]">Tailwind CSS</code> (© Tailwind Labs, Inc. / <strong class="text-[var(--foreground)]">MIT License</strong>), <code class="font-mono text-[var(--foreground)]">Cloudflare Workers / D1 / Wrangler</code> (© Cloudflare, Inc. / <strong class="text-[var(--foreground)]">Apache-2.0 / MIT License</strong>). Optional local GPU trainer uses <code class="font-mono text-[var(--foreground)]">PyTorch</code> (<strong class="text-[var(--foreground)]">BSD-3-Clause</strong>). Physics, 2D–5D projection, and Double DQN+MLP are original implementations.</li>
+            <li><strong class="text-[var(--foreground)]">Fonts &amp; Icons</strong>: No external web fonts loaded; uses OS built-in system fonts (<code class="font-mono">system-ui</code>, <code class="font-mono">ui-monospace</code>, <code class="font-mono">SFMono-Regular</code>, <code class="font-mono">Menlo</code>) and OS standard emoji icons.</li>
           </ul>
         </section>
       </div>
