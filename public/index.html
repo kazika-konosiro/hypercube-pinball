@@ -1447,6 +1447,9 @@
       shamisen:      { ja: '三味線',         en: 'Shamisen',       icon: '🏮', sf: 'shamisen' },
     };
 
+    const SCALE_ORDER = ['pentatonic', 'dorian', 'lydian', 'hirajoshi'];
+    const FIFTHS_TRANSPOSE = [0, 7, 2, 9]; // Circle of fifths root modulation (C -> G -> D -> A)
+
     class HypercubeSynth {
       constructor() {
         this.ctx = null;
@@ -1461,11 +1464,30 @@
         this.sampleBanks = {};
         this.muted = false;
         this.volume = 0.75;
+        this.voices = [];
+        this.voiceSeq = 0;
         this.activeVoices = 0;
         this.maxVoices = 20;
         this.scaleKey = 'pentatonic';
+        this.scaleLockedByUser = false;
         this.timbreKey = 'fm_synth';
         this.initialized = false;
+
+        // Tempo-synced groove (BPM 112 dotted-8th ping-pong delay & endgame pulse)
+        this.bpm = 112;
+        this.beatSec = 60 / this.bpm;
+        this.dottedEighthSec = this.beatSec * 0.75; // ~0.4018s
+        this.eighthSec = this.beatSec * 0.5;        // ~0.2679s
+
+        // Musical state: melody shaping, progression & event cooldowns
+        this.lastScaleIdx = null;
+        this.lastNoteTime = 0;
+        this.melodyDir = 1;
+        this.transposeStage = 0;
+        this.transposeSemitones = 0;
+        this.lastCorePedalTime = 0;
+        this.climaxPulseAccum = 0;
+        this.climaxStep = 0;
       }
 
       preloadTimbre(key) {
@@ -1506,8 +1528,8 @@
         const ctx = new AudioCtx();
         this.ctx = ctx;
 
-        // Shared white noise buffer for breath/pluck transients (whistle, koto, piano hammer)
-        const nLen = Math.floor(ctx.sampleRate * 0.25);
+        // Shared white noise buffer for breath/pluck transients & Edge Break shatter
+        const nLen = Math.floor(ctx.sampleRate * 0.35);
         const nBuf = ctx.createBuffer(1, nLen, ctx.sampleRate);
         const nData = nBuf.getChannelData(0);
         for (let i = 0; i < nLen; i++) nData[i] = Math.random() * 2 - 1;
@@ -1527,28 +1549,28 @@
         this.compressor.connect(this.masterGain);
         this.masterGain.connect(ctx.destination);
 
-        // Stereo Ping-Pong Delay
+        // Tempo-Synced Stereo Ping-Pong Delay (BPM 112 dotted-8th = 401.8ms L -> R -> L groove)
         this.delaySend = ctx.createGain();
-        this.delaySend.gain.value = 0.34;
+        this.delaySend.gain.value = 0.36;
 
-        this.delayL = ctx.createDelay(1.0);
-        this.delayR = ctx.createDelay(1.0);
-        this.delayL.delayTime.value = 0.27;
-        this.delayR.delayTime.value = 0.38;
+        this.delayL = ctx.createDelay(1.2);
+        this.delayR = ctx.createDelay(1.2);
+        this.delayL.delayTime.value = this.dottedEighthSec;
+        this.delayR.delayTime.value = this.dottedEighthSec;
 
         const fbL = ctx.createGain();
         const fbR = ctx.createGain();
-        fbL.gain.value = 0.36;
-        fbR.gain.value = 0.36;
+        fbL.gain.value = 0.34;
+        fbR.gain.value = 0.34;
 
         const delayFilter = ctx.createBiquadFilter();
         delayFilter.type = 'lowpass';
-        delayFilter.frequency.value = 2600;
+        delayFilter.frequency.value = 2400;
 
         const panL = ctx.createStereoPanner();
         const panR = ctx.createStereoPanner();
-        panL.pan.value = -0.72;
-        panR.pan.value = 0.72;
+        panL.pan.value = -0.74;
+        panR.pan.value = 0.74;
 
         this.delaySend.connect(this.delayL);
         this.delayL.connect(delayFilter);
@@ -1564,9 +1586,9 @@
 
         // Procedural Stereo Convolution Reverb (no external audio files)
         this.reverbNode = ctx.createConvolver();
-        this.reverbNode.buffer = this._createReverbImpulse(ctx, 2.6, 2.6);
+        this.reverbNode.buffer = this._createReverbImpulse(ctx, 2.5, 2.7);
         this.reverbSend = ctx.createGain();
-        this.reverbSend.gain.value = 0.85;
+        this.reverbSend.gain.value = 0.80;
         this.reverbSend.connect(this.reverbNode);
         this.reverbNode.connect(this.compressor);
 
@@ -1605,6 +1627,150 @@
         }
       }
 
+      // Compute density-aware ducking factor so dense rapid hits stay crystal-clear
+      _getSendDuckFactor() {
+        const density = this.voices.length / Math.max(1, this.maxVoices);
+        return 1 / (1 + density * 2.4);
+      }
+
+      _updateBusDucking() {
+        if (!this.ctx || !this.reverbSend || !this.delaySend) return;
+        const now = this.ctx.currentTime;
+        const duck = this._getSendDuckFactor();
+        this.reverbSend.gain.setTargetAtTime(0.80 * (0.42 + 0.58 * duck), now, 0.055);
+        this.delaySend.gain.setTargetAtTime(0.36 * (0.38 + 0.62 * duck), now, 0.055);
+      }
+
+      // Voice Stealing: when full, cleanly fade out & steal the oldest/weakest voice instead of dropping new notes
+      _stealVoiceIfFull() {
+        if (!this.ctx || this.voices.length < this.maxVoices) return;
+        const now = this.ctx.currentTime;
+        let victimIdx = 0;
+        let lowestScore = Infinity;
+        for (let i = 0; i < this.voices.length; i++) {
+          const v = this.voices[i];
+          const age = Math.max(0, now - v.startTime);
+          // Older and weaker voices get stolen first
+          const keepScore = v.strength - age * 1.65;
+          if (keepScore < lowestScore) {
+            lowestScore = keepScore;
+            victimIdx = i;
+          }
+        }
+        const victim = this.voices[victimIdx];
+        if (victim) victim.steal();
+      }
+
+      _registerVoice(handle) {
+        this.voices.push(handle);
+        this.activeVoices = this.voices.length;
+        this._updateBusDucking();
+      }
+
+      _unregisterVoice(id) {
+        const idx = this.voices.findIndex(v => v.id === id);
+        if (idx >= 0) this.voices.splice(idx, 1);
+        this.activeVoices = this.voices.length;
+        this._updateBusDucking();
+      }
+
+      onComboReset() {
+        this.lastScaleIdx = null;
+      }
+
+      resetProgression(resetScale = false) {
+        this.transposeStage = 0;
+        this.transposeSemitones = 0;
+        this.climaxPulseAccum = 0;
+        this.climaxStep = 0;
+        this.lastScaleIdx = null;
+        if (resetScale && !this.scaleLockedByUser) {
+          this.scaleKey = SCALE_ORDER[0];
+        }
+      }
+
+      advanceWaveScale(wave) {
+        if (this.scaleLockedByUser) return false;
+        const nextScale = SCALE_ORDER[(Math.max(1, wave) - 1) % SCALE_ORDER.length];
+        if (this.scaleKey !== nextScale) {
+          this.scaleKey = nextScale;
+          return true;
+        }
+        return false;
+      }
+
+      // Progression & Endgame Tension Pulse:
+      // - Modulates root by +Perfect 5th at 75% / 50% / 25% CUBE remaining
+      // - Adds BPM 112 tempo-synced tension pulse when <= 10% CUBE remains
+      updateProgression(cubeIntegrity, dt, isPlaying) {
+        const stage = cubeIntegrity <= 0.25 ? 3 : (cubeIntegrity <= 0.50 ? 2 : (cubeIntegrity <= 0.75 ? 1 : 0));
+        if (stage !== this.transposeStage) {
+          const rising = stage > this.transposeStage;
+          this.transposeStage = stage;
+          this.transposeSemitones = FIFTHS_TRANSPOSE[stage] || 0;
+          if (rising && isPlaying && !this.suppressAudio && this.initialized && !this.muted && this.ctx && this.ctx.state === 'running') {
+            this._triggerModulationLift();
+          }
+        }
+
+        if (!isPlaying || cubeIntegrity <= 0 || cubeIntegrity > 0.10 || this.suppressAudio || !this.initialized || this.muted || !this.ctx || this.ctx.state !== 'running') {
+          this.climaxPulseAccum = 0;
+          return;
+        }
+
+        this.climaxPulseAccum += dt;
+        if (this.climaxPulseAccum >= this.eighthSec) {
+          this.climaxPulseAccum -= this.eighthSec;
+          this._triggerClimaxPulse(this.climaxStep++);
+        }
+      }
+
+      _triggerModulationLift() {
+        const scale = SCALES[this.scaleKey] || SCALES.pentatonic;
+        const now = this.ctx.currentTime;
+        const rootMidi = scale.notes[0] + 12 + this.transposeSemitones;
+        // Brief sparkling 5th shimmer signaling key elevation
+        this._spawnVoice(now, midiToFreq(rootMidi), -0.35, 0.72, 4200, 0.55, 0.42, 0);
+        this._spawnVoice(now + 0.055, midiToFreq(rootMidi + 7), 0.35, 0.82, 5400, 0.62, 0.46, 0);
+      }
+
+      _triggerClimaxPulse(step) {
+        const ctx = this.ctx;
+        const now = ctx.currentTime;
+        const scale = SCALES[this.scaleKey] || SCALES.pentatonic;
+        const rootMidi = scale.notes[0] + this.transposeSemitones;
+        const isDownbeat = (step % 2) === 0;
+
+        // Subtle rhythmic heartbeat pulse on beat + bright tension shimmer on offbeat
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        const p = ctx.createStereoPanner();
+        if (isDownbeat) {
+          osc.type = 'sine';
+          const f = midiToFreq(rootMidi - 12);
+          osc.frequency.setValueAtTime(f * 1.15, now);
+          osc.frequency.exponentialRampToValueAtTime(f, now + 0.09);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(0.09, now + 0.006);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+          p.pan.setValueAtTime(0, now);
+        } else {
+          // Tension upper shimmer (maj7 / 9th alternating)
+          osc.type = 'triangle';
+          const tensionOffset = (step % 4 === 1) ? 11 : 14;
+          osc.frequency.setValueAtTime(midiToFreq(rootMidi + 12 + tensionOffset), now);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(0.042, now + 0.005);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+          p.pan.setValueAtTime((step % 4 === 1) ? -0.45 : 0.45, now);
+        }
+        osc.connect(g);
+        g.connect(p);
+        p.connect(this.compressor);
+        osc.start(now);
+        osc.stop(now + 0.18);
+      }
+
       playPreview() {
         this.init();
         if (this.muted || !this.ctx) return;
@@ -1626,14 +1792,43 @@
         }
       }
 
-      // Main sonification trigger from 4D/5D edge collision
-      triggerEdgeHit(xPos, yPos, wNorm, impactSpeed, vNorm = 0) {
+      // Main sonification trigger from 2D-5D edge collision:
+      // - Melody shaping (anti-repeat + passing tone on large leaps)
+      // - Combo harmonic stacking (x1: 1 note, x2: +5th, x3: +Octave, x4: +3rd)
+      // - Progression root transposition (75/50/25%) & <=10% tension shimmer
+      triggerEdgeHit(xPos, yPos, wNorm, impactSpeed, vNorm = 0, ctxInfo = null) {
         const scale = SCALES[this.scaleKey] || SCALES.pentatonic;
         const yNorm = clamp(1 - (yPos - 70) / (640 - 70), 0, 1);
-        const idx = Math.min(scale.notes.length - 1, Math.floor(yNorm * scale.notes.length));
-        const midi = scale.notes[idx];
-        const freq = midiToFreq(midi);
+        let idx = Math.min(scale.notes.length - 1, Math.floor(yNorm * scale.notes.length));
 
+        const now = this.ctx ? this.ctx.currentTime : performance.now() / 1000;
+        const prevIdx = this.lastScaleIdx;
+        const recent = (now - this.lastNoteTime) < 1.45;
+
+        // 1. Melody Shaping: avoid monotonous exact same-note repetition by stepping to an adjacent scale tone
+        if (prevIdx !== null && recent && idx === prevIdx) {
+          let nextIdx = idx + this.melodyDir;
+          if (nextIdx < 0 || nextIdx >= scale.notes.length) {
+            this.melodyDir = -this.melodyDir;
+            nextIdx = clamp(idx + this.melodyDir, 0, scale.notes.length - 1);
+          } else if (Math.random() < 0.35) {
+            this.melodyDir = -this.melodyDir;
+          }
+          idx = nextIdx;
+        }
+
+        // Passing tone index if leaping >= 4 scale degrees within a phrase
+        let passingMidi = null;
+        if (prevIdx !== null && recent && Math.abs(idx - prevIdx) >= 4) {
+          const midIdx = Math.round((prevIdx + idx) * 0.5);
+          passingMidi = scale.notes[midIdx] + this.transposeSemitones;
+        }
+
+        this.lastScaleIdx = idx;
+        this.lastNoteTime = now;
+
+        const midi = scale.notes[idx] + this.transposeSemitones;
+        const freq = midiToFreq(midi);
         const pan = clamp(((xPos - LEFT_WALL_X) / (DIVIDER_X - LEFT_WALL_X)) * 2 - 1, -0.95, 0.95);
 
         const w01 = (clamp(wNorm, -1, 1) + 1) * 0.5;
@@ -1652,24 +1847,147 @@
         if (this.suppressAudio || !this.initialized || this.muted || !this.ctx || this.ctx.state !== 'running') {
           return telemetry;
         }
-        if (this.activeVoices >= this.maxVoices) {
-          return telemetry;
+
+        const mult = ctxInfo ? (ctxInfo.mult || 1) : 1;
+        const cubeInt = ctxInfo && typeof ctxInfo.cubeIntegrity === 'number' ? ctxInfo.cubeIntegrity : 1.0;
+
+        // Immediate onset (zero input latency): if bridging a large leap, fire passing tone immediately & resolve at +48ms
+        let mainStart = now;
+        if (passingMidi !== null) {
+          this._spawnVoice(now, midiToFreq(passingMidi), pan * 0.75, w01, lpfCutoff * 0.92, impactNorm * 0.72, 0.58, vNorm);
+          mainStart = now + 0.048;
         }
 
-        const now = this.ctx.currentTime;
-        this._spawnVoice(now, freq, pan, w01, lpfCutoff, impactNorm, 1.0, vNorm);
+        // Base melody voice (always sounds immediately or resolves passing tone)
+        this._spawnVoice(mainStart, freq, pan, w01, lpfCutoff, impactNorm, 1.0, vNorm);
+
+        // 2. Combo -> Harmonic Stacking (x2: +5th, x3: +Octave, x4: +3rd)
+        if (mult >= 2) {
+          const p5Pan = clamp(pan * 0.72 + (pan >= 0 ? -0.22 : 0.22), -0.95, 0.95);
+          this._spawnVoice(mainStart + 0.006, midiToFreq(midi + 7), p5Pan, w01, lpfCutoff * 1.06, impactNorm * 0.85, 0.50, vNorm);
+        }
+        if (mult >= 3) {
+          const octPan = clamp(pan * 0.68 + (pan >= 0 ? 0.20 : -0.20), -0.95, 0.95);
+          this._spawnVoice(mainStart + 0.012, midiToFreq(midi + 12), octPan, Math.min(1, w01 + 0.12), lpfCutoff * 1.15, impactNorm * 0.80, 0.38, vNorm);
+        }
+        if (mult >= 4) {
+          const isMinorScale = this.scaleKey === 'dorian' || this.scaleKey === 'hirajoshi';
+          const thirdSemi = (isMinorScale ? 3 : 4) + (midi < 62 ? 12 : 0);
+          this._spawnVoice(mainStart + 0.018, midiToFreq(midi + thirdSemi), clamp(-pan * 0.5, -0.85, 0.85), Math.min(1, w01 + 0.18), lpfCutoff * 1.22, impactNorm * 0.78, 0.36, vNorm);
+        }
+
+        // 3. Endgame <=10% tension note shimmer on hits
+        if (cubeInt > 0 && cubeInt <= 0.10) {
+          const tensionSemi = (this.scaleKey === 'lydian') ? 18 : 14; // #11 or 9th tension
+          this._spawnVoice(mainStart + 0.010, midiToFreq(midi + tensionSemi), clamp(-pan * 0.6, -0.9, 0.9), 0.92, Math.min(14000, lpfCutoff * 1.4), impactNorm * 0.65, 0.25, vNorm);
+        }
+
         return telemetry;
+      }
+
+      // Event 1: EDGE BREAK — filtered noise shatter + rapid upward scale glissando
+      triggerEdgeBreak(xPos, wNorm = 0.5) {
+        if (this.suppressAudio || !this.initialized || this.muted || !this.ctx || this.ctx.state !== 'running') return;
+        const ctx = this.ctx;
+        const now = ctx.currentTime;
+        const pan = clamp(((xPos - LEFT_WALL_X) / (DIVIDER_X - LEFT_WALL_X)) * 2 - 1, -0.9, 0.9);
+        const scale = SCALES[this.scaleKey] || SCALES.pentatonic;
+
+        // Crisp crystalline shatter noise burst
+        if (this.noiseBuffer) {
+          const src = ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+          const bp = ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.Q.setValueAtTime(2.6, now);
+          bp.frequency.setValueAtTime(5200, now);
+          bp.frequency.exponentialRampToValueAtTime(1100, now + 0.16);
+          const ng = ctx.createGain();
+          ng.gain.setValueAtTime(0.0001, now);
+          ng.gain.linearRampToValueAtTime(0.22, now + 0.005);
+          ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.17);
+          const p = ctx.createStereoPanner();
+          p.pan.setValueAtTime(pan, now);
+          src.connect(bp);
+          bp.connect(ng);
+          ng.connect(p);
+          p.connect(this.compressor);
+          src.start(now);
+          src.stop(now + 0.19);
+        }
+
+        // Rapid 4-note upward crystalline glissando
+        const baseIdx = Math.min(scale.notes.length - 5, Math.max(2, Math.floor(scale.notes.length * 0.45)));
+        for (let i = 0; i < 4; i++) {
+          const m = scale.notes[baseIdx + i] + this.transposeSemitones;
+          const gPan = clamp(pan + (i - 1.5) * 0.22, -0.92, 0.92);
+          this._spawnVoice(now + i * 0.032, midiToFreq(m), gPan, 0.85, 6800, 0.78, 0.42, 0);
+        }
+      }
+
+      // Event 2: CORE Interior Ricochet — deep Sub-Bass + sustained Perfect 5th Pedal
+      triggerCorePedal(xPos, impactSpeed = 480) {
+        if (this.suppressAudio || !this.initialized || this.muted || !this.ctx || this.ctx.state !== 'running') return;
+        const ctx = this.ctx;
+        const now = ctx.currentTime;
+        if (now - this.lastCorePedalTime < 0.28) return; // Keep interior pedal rich, never muddy
+        this.lastCorePedalTime = now;
+
+        const scale = SCALES[this.scaleKey] || SCALES.pentatonic;
+        const rootMidi = scale.notes[0] + this.transposeSemitones;
+        const subFreq = midiToFreq(rootMidi - 12);
+        const fifthFreq = midiToFreq(rootMidi - 5);
+        const impactNorm = clamp(impactSpeed / 780, 0.25, 1.0);
+        const pan = clamp(((xPos - LEFT_WALL_X) / (DIVIDER_X - LEFT_WALL_X)) * 2 - 1, -0.5, 0.5) * 0.4;
+
+        const subOsc = ctx.createOscillator();
+        const subG = ctx.createGain();
+        subOsc.type = 'sine';
+        subOsc.frequency.setValueAtTime(subFreq, now);
+        subG.gain.setValueAtTime(0.0001, now);
+        subG.gain.linearRampToValueAtTime(0.15 * impactNorm, now + 0.022);
+        subG.gain.exponentialRampToValueAtTime(0.0001, now + 0.68);
+        subOsc.connect(subG);
+        subG.connect(this.compressor);
+        subOsc.start(now);
+        subOsc.stop(now + 0.72);
+
+        const pedOsc = ctx.createOscillator();
+        const pedFilt = ctx.createBiquadFilter();
+        const pedG = ctx.createGain();
+        const pedPan = ctx.createStereoPanner();
+        pedOsc.type = 'triangle';
+        pedOsc.frequency.setValueAtTime(fifthFreq, now);
+        pedFilt.type = 'lowpass';
+        pedFilt.frequency.setValueAtTime(520, now);
+        pedG.gain.setValueAtTime(0.0001, now);
+        pedG.gain.linearRampToValueAtTime(0.085 * impactNorm, now + 0.045);
+        pedG.gain.exponentialRampToValueAtTime(0.0001, now + 0.78);
+        pedPan.pan.setValueAtTime(pan, now);
+        pedOsc.connect(pedFilt);
+        pedFilt.connect(pedG);
+        pedG.connect(pedPan);
+        pedPan.connect(this.compressor);
+        pedPan.connect(this.reverbSend);
+        pedOsc.start(now);
+        pedOsc.stop(now + 0.82);
       }
 
       _spawnVoice(startTime, freq, pan, w01, lpfCutoff, impactNorm, gainScale, vNorm = 0) {
         const ctx = this.ctx;
+        if (!ctx) return;
+        this._stealVoiceIfFull();
+
         const timbre = this.timbreKey || 'fm_synth';
-        // Raise Tin Whistle into authentic bright high register (D5–D7, +1 octave and >= C5)
+        // Raise Tin Whistle into authentic bright high register (D5–D7, +1 octave and >= D5)
         let effFreq = freq;
         if (timbre === 'whistle') {
           effFreq = freq * 2;
           if (effFreq < 587.33) effFreq *= 2;
         }
+
+        const duck = this._getSendDuckFactor();
+        const voiceId = ++this.voiceSeq;
 
         // Prefer real FluidR3_GM studio-sampled instrument audio when loaded (with instant procedural fallback)
         const bank = this.sampleBanks[timbre];
@@ -1684,7 +2002,6 @@
             if (d < bestDiff) { best = bank.notes[i]; bestDiff = d; }
           }
           const rate = Math.pow(2, (midi - best.midi) / 12);
-          this.activeVoices++;
 
           const filter = ctx.createBiquadFilter();
           const amp = ctx.createGain();
@@ -1710,8 +2027,8 @@
           src.connect(filter);
 
           const extraNodes = [];
+          const stoppable = [src];
           if (isShoegaze) {
-            // Dreamy shoegaze chorus + octave shimmer layer on top of real electric guitar sample
             const src2 = ctx.createBufferSource();
             src2.buffer = best.buffer;
             src2.playbackRate.setValueAtTime(rate * Math.pow(2, 8 / 1200), startTime);
@@ -1722,6 +2039,7 @@
             src2.start(startTime);
             src2.stop(startTime + dur + 0.08);
             extraNodes.push(src2, g2);
+            stoppable.push(src2);
           }
 
           amp.gain.setValueAtTime(0.0001, startTime);
@@ -1730,8 +2048,8 @@
           amp.gain.exponentialRampToValueAtTime(0.0001, startTime + dur);
 
           panner.pan.setValueAtTime(clamp(pan, -0.95, 0.95), startTime);
-          revSend.gain.setValueAtTime(isShoegaze ? 0.88 : (0.28 + impactNorm * 0.35), startTime);
-          delSend.gain.setValueAtTime(isShoegaze ? 0.56 : 0.22, startTime);
+          revSend.gain.setValueAtTime((isShoegaze ? 0.85 : (0.26 + impactNorm * 0.34)) * duck, startTime);
+          delSend.gain.setValueAtTime((isShoegaze ? 0.54 : 0.24) * duck, startTime);
 
           filter.connect(amp);
           amp.connect(panner);
@@ -1741,10 +2059,11 @@
           panner.connect(delSend);
           delSend.connect(this.delaySend);
 
-          src.start(startTime);
-          src.stop(startTime + dur + 0.06);
-          src.onended = () => {
-            this.activeVoices = Math.max(0, this.activeVoices - 1);
+          let cleaned = false;
+          const cleanup = () => {
+            if (cleaned) return;
+            cleaned = true;
+            this._unregisterVoice(voiceId);
             try {
               src.disconnect();
               for (const n of extraNodes) n.disconnect();
@@ -1755,10 +2074,31 @@
               delSend.disconnect();
             } catch (_) {}
           };
+
+          const handle = {
+            id: voiceId,
+            startTime,
+            strength: peakGain,
+            steal: () => {
+              this._unregisterVoice(voiceId);
+              const tNow = ctx.currentTime;
+              try {
+                amp.gain.cancelScheduledValues(tNow);
+                amp.gain.setTargetAtTime(0.0001, tNow, 0.006);
+                for (const s of stoppable) {
+                  try { s.stop(tNow + 0.024); } catch (_) {}
+                }
+              } catch (_) {}
+              setTimeout(cleanup, 38);
+            }
+          };
+          this._registerVoice(handle);
+
+          src.start(startTime);
+          src.stop(startTime + dur + 0.06);
+          src.onended = cleanup;
           return;
         }
-
-        this.activeVoices++;
 
         const filter = ctx.createBiquadFilter();
         const amp = ctx.createGain();
@@ -1812,7 +2152,6 @@
         };
 
         if (timbre === 'piano') {
-          // Acoustic Grand Piano: layered harmonics + crisp hammer transient + natural string decay
           attack = 0.003;
           release = 0.95 + impactNorm * 0.75;
           revAmt = 0.26 + impactNorm * 0.35;
@@ -1824,7 +2163,6 @@
           filter.frequency.setValueAtTime(Math.min(11000, freq * 8 + lpfCutoff), startTime);
           filter.frequency.exponentialRampToValueAtTime(Math.max(360, freq * 2.2), startTime + release * 0.75);
         } else if (timbre === 'guitar') {
-          // Plucked Acoustic/Clean Guitar: bright pick attack sweeping into warm wooden body
           attack = 0.002;
           release = 0.72 + impactNorm * 0.58;
           revAmt = 0.20 + impactNorm * 0.30;
@@ -1837,7 +2175,6 @@
           filter.frequency.setValueAtTime(Math.min(8200, freq * 9 + 1400), startTime);
           filter.frequency.exponentialRampToValueAtTime(Math.max(340, freq * 2.4), startTime + 0.22 + 0.2 * impactNorm);
         } else if (timbre === 'whistle') {
-          // Irish Tin Whistle: bright high-register airy flute tone + breathy onset + gentle vibrato
           const wFreq = effFreq;
           attack = 0.026;
           release = 0.48 + impactNorm * 0.34;
@@ -1845,7 +2182,6 @@
           delAmt = 0.24;
           const main = addOsc('sine', wFreq, 0.80);
           addOsc('triangle', wFreq * 2, 0.16);
-          // Subtle pitch scoop at onset + 5.8Hz breath vibrato
           main.osc.frequency.setValueAtTime(wFreq * 0.978, startTime);
           main.osc.frequency.exponentialRampToValueAtTime(wFreq, startTime + 0.042);
           const lfo = ctx.createOscillator();
@@ -1859,7 +2195,6 @@
           addNoiseBurst(0.11, Math.min(8200, wFreq * 2.6), 3.2, 0.20);
           filter.frequency.setValueAtTime(Math.min(13000, wFreq * 5.0), startTime);
         } else if (timbre === 'koto') {
-          // Traditional Japanese Koto: crisp plectrum snap + characteristic downward pitch bend + metallic shimmer
           attack = 0.002;
           release = 0.85 + impactNorm * 0.65;
           revAmt = 0.28 + impactNorm * 0.32;
@@ -1867,7 +2202,6 @@
           const s1 = addOsc('sawtooth', freq, 0.42);
           const s2 = addOsc('triangle', freq * 2, 0.26);
           const s3 = addOsc('sine', freq * 3.01, 0.14);
-          // Signature Koto string tension pitch-drop on pluck
           [s1, s2, s3].forEach((o, i) => {
             const mult = i === 0 ? 1 : (i === 1 ? 2 : 3.01);
             o.osc.frequency.setValueAtTime(freq * mult * 1.032, startTime);
@@ -1878,7 +2212,6 @@
           filter.frequency.setValueAtTime(Math.min(10500, freq * 11), startTime);
           filter.frequency.exponentialRampToValueAtTime(Math.max(420, freq * 2.6), startTime + 0.32);
         } else if (timbre === 'shoegaze') {
-          // Dreamy Shoegaze Wall-of-Sound Guitar: 3 detuned lush voices + glide vibrato + huge wet reverb
           attack = 0.055;
           release = 1.45 + impactNorm * 0.85;
           revAmt = 0.92;
@@ -1886,11 +2219,11 @@
           const o1 = addOsc('sawtooth', freq, 0.30, -13);
           const o2 = addOsc('triangle', freq, 0.34, 0);
           const o3 = addOsc('sawtooth', freq, 0.30, +13);
-          addOsc('sine', freq * 0.5, 0.16, 4); // Warm sub-octave shimmer
+          addOsc('sine', freq * 0.5, 0.16, 4);
           const lfo = ctx.createOscillator();
           const lfoG = ctx.createGain();
           lfo.frequency.setValueAtTime(4.1, startTime);
-          lfoG.gain.setValueAtTime(freq * 0.014, startTime); // My Bloody Valentine glide bend
+          lfoG.gain.setValueAtTime(freq * 0.014, startTime);
           lfo.connect(lfoG);
           lfoG.connect(o1.osc.frequency);
           lfoG.connect(o2.osc.frequency);
@@ -1901,7 +2234,6 @@
           filter.frequency.setValueAtTime(Math.min(5400, 900 + lpfCutoff * 0.8), startTime);
           filter.frequency.exponentialRampToValueAtTime(Math.max(380, 620 + lpfCutoff * 0.35), startTime + release * 0.85);
         } else if (timbre === 'marimba') {
-          // Warm Wooden Marimba: pure fundamental + fast-decaying 4x bar overtone + soft mallet knock
           attack = 0.002;
           release = 0.34 + impactNorm * 0.28;
           revAmt = 0.22 + impactNorm * 0.28;
@@ -1912,7 +2244,6 @@
           addNoiseBurst(0.014, 1500, 2.0, 0.24 * impactNorm);
           filter.frequency.setValueAtTime(Math.min(6000, freq * 6), startTime);
         } else if (timbre === 'glass') {
-          // Crystalline Glass Harp / Bell: silky swell + shimmering inharmonic partials + long tail
           attack = 0.042;
           release = 1.35 + impactNorm * 0.8;
           revAmt = 0.72;
@@ -1923,7 +2254,6 @@
           p3.g.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.55);
           filter.frequency.setValueAtTime(Math.min(12000, freq * 7 + 2000), startTime);
         } else if (timbre === 'chiptune') {
-          // Retro 8-bit Arcade Chiptune: crisp square pulse + fast 1-octave grace chirp
           attack = 0.002;
           release = 0.24 + impactNorm * 0.18;
           revAmt = 0.06;
@@ -1934,7 +2264,6 @@
           addOsc('triangle', freq * 0.5, 0.24);
           filter.frequency.setValueAtTime(4800, startTime);
         } else if (timbre === 'analog') {
-          // Warm Vintage Analog Lead: detuned dual sawtooth + juicy resonant LPF envelope
           attack = 0.008;
           release = 0.58 + impactNorm * 0.52;
           revAmt = 0.30 + impactNorm * 0.35;
@@ -1945,7 +2274,7 @@
           filter.frequency.setValueAtTime(Math.min(11000, lpfCutoff * 1.9 + 600), startTime);
           filter.frequency.exponentialRampToValueAtTime(Math.max(260, lpfCutoff * 0.42), startTime + 0.36);
         } else {
-          // Default 'fm_synth': Original 4D/5D FM Bell/Pluck with V-axis shimmer
+          // Default 'fm_synth': 4D/5D FM Bell/Pluck with V-axis shimmer
           const carrier = ctx.createOscillator();
           const mod = ctx.createOscillator();
           const modGain = ctx.createGain();
@@ -1972,14 +2301,14 @@
           filter.frequency.exponentialRampToValueAtTime(Math.max(220, lpfCutoff * 0.65), startTime + 0.45 + 0.35 * impactNorm);
         }
 
-        // Envelope & Stereo Routing
+        // Envelope & Density-Ducked Stereo Routing
         amp.gain.setValueAtTime(0.0001, startTime);
         amp.gain.linearRampToValueAtTime(peakGain, startTime + attack);
         amp.gain.exponentialRampToValueAtTime(0.0001, startTime + attack + release);
 
         panner.pan.setValueAtTime(pan, startTime);
-        revSend.gain.setValueAtTime(revAmt, startTime);
-        delSend.gain.setValueAtTime(delAmt, startTime);
+        revSend.gain.setValueAtTime(revAmt * duck, startTime);
+        delSend.gain.setValueAtTime(delAmt * duck, startTime);
 
         filter.connect(amp);
         amp.connect(panner);
@@ -1989,6 +2318,35 @@
         panner.connect(revSend);
         revSend.connect(this.reverbSend);
 
+        let cleaned = false;
+        const cleanup = () => {
+          if (cleaned) return;
+          cleaned = true;
+          this._unregisterVoice(voiceId);
+          for (let i = 0; i < nodesToDisconnect.length; i++) {
+            try { nodesToDisconnect[i].disconnect(); } catch (_) {}
+          }
+        };
+
+        const handle = {
+          id: voiceId,
+          startTime,
+          strength: peakGain,
+          steal: () => {
+            this._unregisterVoice(voiceId);
+            const tNow = ctx.currentTime;
+            try {
+              amp.gain.cancelScheduledValues(tNow);
+              amp.gain.setTargetAtTime(0.0001, tNow, 0.006);
+              for (let i = 0; i < nodesToStop.length; i++) {
+                try { nodesToStop[i].stop(tNow + 0.024); } catch (_) {}
+              }
+            } catch (_) {}
+            setTimeout(cleanup, 38);
+          }
+        };
+        this._registerVoice(handle);
+
         const stopTime = startTime + attack + release + 0.05;
         for (let i = 0; i < nodesToStop.length; i++) {
           nodesToStop[i].start(startTime);
@@ -1997,46 +2355,74 @@
 
         const primaryNode = nodesToStop[0];
         if (primaryNode) {
-          primaryNode.onended = () => {
-            this.activeVoices = Math.max(0, this.activeVoices - 1);
-            for (let i = 0; i < nodesToDisconnect.length; i++) {
-              try { nodesToDisconnect[i].disconnect(); } catch (_) {}
-            }
-          };
+          primaryNode.onended = cleanup;
         } else {
-          this.activeVoices = Math.max(0, this.activeVoices - 1);
+          cleanup();
         }
       }
 
-      // Resonance Sync Cadence: cascading harmonic arpeggio + sub shimmer
+      // Event 3: SYNC Resonance Cadence — tight, luminous 6-note stereo shimmer arpeggio (~0.85s)
       triggerResonanceCadence() {
         if (this.suppressAudio || !this.initialized || this.muted || !this.ctx || this.ctx.state !== 'running') return;
         const scale = SCALES[this.scaleKey] || SCALES.pentatonic;
         const now = this.ctx.currentTime;
-        const count = Math.min(8, scale.notes.length);
+        const count = 6;
         const step = Math.max(1, Math.floor((scale.notes.length - 1) / (count - 1)));
         for (let i = 0; i < count; i++) {
-          if (this.activeVoices >= this.maxVoices) break;
           const noteIdx = Math.min(scale.notes.length - 1, i * step);
-          const freq = midiToFreq(scale.notes[noteIdx]);
-          const pan = -0.78 + (i / (count - 1)) * 1.56;
-          const t = now + i * 0.048;
-          this._spawnVoice(t, freq, pan, 0.82, 4200, 0.85, 0.62);
+          const freq = midiToFreq(scale.notes[noteIdx] + this.transposeSemitones);
+          const pan = -0.72 + (i / (count - 1)) * 1.44;
+          const t = now + i * 0.042;
+          this._spawnVoice(t, freq, pan, 0.85, 5200, 0.82, 0.56);
         }
-        // Warm sub bass root note
-        const rootFreq = midiToFreq(scale.notes[0] - 12);
-        const osc = this.ctx.createOscillator();
-        const g = this.ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(rootFreq, now);
-        g.gain.setValueAtTime(0.0001, now);
-        g.gain.linearRampToValueAtTime(0.16, now + 0.04);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + 1.4);
-        osc.connect(g);
-        g.connect(this.compressor);
-        g.connect(this.reverbSend);
-        osc.start(now);
-        osc.stop(now + 1.45);
+      }
+
+      // Event 4: WAVE CLEAR Cadence — longer 11-note heroic fanfare + lush sustained Root Chord swell
+      triggerWaveClearCadence(isEvolving = false) {
+        if (this.suppressAudio || !this.initialized || this.muted || !this.ctx || this.ctx.state !== 'running') return;
+        const ctx = this.ctx;
+        const scale = SCALES[this.scaleKey] || SCALES.pentatonic;
+        const now = ctx.currentTime;
+        const trans = this.transposeSemitones;
+
+        // 11-note celebratory ascending cadence (longer & grander than SYNC)
+        const pattern = [0, 2, 4, 5, 7, 9, 10, 12, 13, 14, 15];
+        for (let i = 0; i < pattern.length; i++) {
+          const nIdx = Math.min(scale.notes.length - 1, pattern[i]);
+          const extraOct = (i === pattern.length - 1 && isEvolving) ? 12 : 0;
+          const freq = midiToFreq(scale.notes[nIdx] + trans + extraOct);
+          const pan = -0.82 + (i / (pattern.length - 1)) * 1.64;
+          const t = now + i * 0.058;
+          this._spawnVoice(t, freq, pan, 0.92, 7200, 0.92, i === pattern.length - 1 ? 0.78 : 0.58);
+        }
+
+        // Lush sustained Root Chord (Root + 3rd + 5th + Octave) + deep Root Sub-Bass
+        const rootMidi = scale.notes[0] + trans;
+        const isMinor = this.scaleKey === 'dorian' || this.scaleKey === 'hirajoshi';
+        const chordOffsets = [-12, 0, isMinor ? 3 : 4, 7, 12];
+        const chordStart = now + 0.16;
+        chordOffsets.forEach((off, idx) => {
+          const osc = ctx.createOscillator();
+          const filt = ctx.createBiquadFilter();
+          const g = ctx.createGain();
+          const p = ctx.createStereoPanner();
+          osc.type = idx === 0 ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(midiToFreq(rootMidi + off), chordStart);
+          filt.type = 'lowpass';
+          filt.frequency.setValueAtTime(idx === 0 ? 320 : 2200, chordStart);
+          const peak = idx === 0 ? 0.17 : 0.072;
+          g.gain.setValueAtTime(0.0001, chordStart);
+          g.gain.linearRampToValueAtTime(peak, chordStart + 0.18);
+          g.gain.exponentialRampToValueAtTime(0.0001, chordStart + 2.35);
+          p.pan.setValueAtTime((idx - 2) * 0.28, chordStart);
+          osc.connect(filt);
+          filt.connect(g);
+          g.connect(p);
+          p.connect(this.compressor);
+          p.connect(this.reverbSend);
+          osc.start(chordStart);
+          osc.stop(chordStart + 2.42);
+        });
       }
 
       // Subtle mechanical thump for flippers / outer walls
@@ -3218,6 +3604,8 @@
       state.interiorHitCount = 0;
       state.interiorDwellSec = 0;
       state.interiorDamageApplied = 0;
+      synth.resetProgression(false);
+      const scaleChanged = announce ? synth.advanceWaveScale(state.wave) : false;
       const meta = DIM_META[state.dimension] || DIM_META[4];
       state.ripples.push({ x: MAIN_CX, y: HYPERCUBE_CY, r: 18, maxR: 220, alpha: 0.85, rgb: meta.rgb });
       if (announce) {
@@ -3231,7 +3619,7 @@
           scale: evolvedFrom ? 1.2 : 1.05
         });
       }
-      if (evolvedFrom) syncUI();
+      if (evolvedFrom || scaleChanged) syncUI();
     }
 
     function updateHypercube(dt, isInit = false) {
@@ -3662,6 +4050,7 @@
       state.runStartMs = Date.now();
       state.combo = 0;
       state.comboTimer = 0;
+      synth.resetProgression(true);
       state.ballsLeft = 3;
       state.nextExtraBallScore = 10000;
       state.wave = 1;
@@ -4135,6 +4524,7 @@
         if (state.comboTimer <= 0) {
           state.combo = 0;
           state.comboTimer = 0;
+          synth.onComboReset();
         }
       }
 
@@ -4687,6 +5077,7 @@
         if (b.inPlay && b.y > LOGICAL_H + BALL_R + 14) {
           state.combo = 0;
           state.comboTimer = 0;
+          synth.onComboReset();
           b.insideCube = false;
           state.interiorHitCount = 0;
           state.interiorDwellSec = 0;
@@ -4796,14 +5187,22 @@
     }
 
     function handleEdgeHit(cx, cy, nx, ny, wHit, impactSpeed, inside, vHit = 0, cutInfo = null, appliedDmg = 0) {
-      const telemetry = synth.triggerEdgeHit(cx, cy, wHit, impactSpeed, vHit);
-
-      // Update combo & score (×1.5 CORE bonus applies to score only; COMBO mult capped at ×4 in v1.2)
+      // Update combo & score FIRST so audio immediately reflects the new combo harmonic tier (×2 / ×3 / ×4)
       state.combo++;
       state.runHits++;
       if (state.combo > state.runMaxCombo) state.runMaxCombo = state.combo;
       state.comboTimer = 2.8;
       const mult = Math.min(MAX_COMBO_MULT, 1 + Math.floor((state.combo - 1) / 3));
+      const brokeEdge = Boolean(cutInfo && cutInfo.brokeEdge);
+
+      const telemetry = synth.triggerEdgeHit(cx, cy, wHit, impactSpeed, vHit, {
+        combo: state.combo,
+        mult,
+        brokeEdge,
+        inside,
+        cubeIntegrity: state.cubeIntegrity
+      });
+
       const diffMult = getDifficultyScoreMult();
       const depthBase = wHit > 0.25 ? 160 : (wHit < -0.25 ? 80 : 110);
       const insideMult = inside ? 1.5 : 1.0;
@@ -4820,7 +5219,6 @@
       }
 
       // v1.1 Edge Break bonus when an edge shatters completely (score only, not damage)
-      const brokeEdge = Boolean(cutInfo && cutInfo.brokeEdge);
       if (brokeEdge) {
         const breakBonus = Math.round(200 * diffMult);
         points += breakBonus;
@@ -4847,11 +5245,11 @@
         state.reformTimer = 0.95;
         state.resonanceFlash = 1.0;
         if (state.mlMode) mlAgent.addReward(12.0);
-        synth.triggerResonanceCadence();
+        const isEvoMode = state.mode === 'evolution' || state.mode === 'zen';
+        const nextDim = isEvoMode ? Math.min(5, 1 + state.wave) : state.dimension;
+        const isEvolving = isEvoMode && nextDim !== state.dimension;
+        synth.triggerWaveClearCadence(isEvolving);
         if (!synth.suppressAudio) {
-          const isEvoMode = state.mode === 'evolution' || state.mode === 'zen';
-          const nextDim = isEvoMode ? Math.min(5, 1 + state.wave) : state.dimension;
-          const isEvolving = isEvoMode && nextDim !== state.dimension;
           const nextMeta = DIM_META[nextDim] || DIM_META[4];
           state.ripples.push({ x: MAIN_CX, y: HYPERCUBE_CY, r: 22, maxR: 280, alpha: 1.0, rgb: isEvolving ? [125, 240, 224] : [255, 224, 160] });
           spawnHoleSparks(MAIN_CX, HYPERCUBE_CY, 0, -1, isEvolving ? [125, 240, 224] : [255, 214, 138], 26);
@@ -4889,6 +5287,14 @@
             vy: -36,
             scale: 1.16
           });
+        }
+      } else {
+        // Differentiate EDGE BREAK (shatter noise + glissando) & CORE Interior (sub-bass + 5th pedal)
+        if (brokeEdge) {
+          synth.triggerEdgeBreak(cx, wHit);
+        }
+        if (inside) {
+          synth.triggerCorePedal(cx, impactSpeed);
         }
       }
 
@@ -4977,6 +5383,13 @@
         p.alpha -= dt * 1.25;
         if (p.alpha <= 0) state.popups.splice(i, 1);
       }
+
+      // Harmonic progression (75/50/25% circle-of-fifths transposition) & <=10% climax pulse
+      synth.updateProgression(
+        state.cubeIntegrity,
+        dt,
+        state.started && !state.gameOver && state.ball.inPlay && state.reformTimer <= 0
+      );
     }
 
     // =========================================================================
@@ -7284,6 +7697,7 @@
       btn.addEventListener('click', () => {
         synth.init();
         synth.scaleKey = btn.dataset.scale;
+        synth.scaleLockedByUser = true;
         syncUI();
       });
     });
