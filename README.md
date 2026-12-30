@@ -74,3 +74,14 @@ python scripts/train_dqn_cuda.py \
 
 > **Note（既存のオープンソースピンボール学習セットについて）**: 公開されているピンボール RL プロジェクト（[luizth/pinball-env](https://github.com/luizth/pinball-env) / [pfnet/pfrl](https://github.com/pfnet/pfrl) の Atari VideoPinball / [Azure/3DPinballAI](https://github.com/Azure/3DPinballAI) 等）は入力が 84×84 画像や 2D 質点座標であり、本ゲームの 12 次元特徴量・4 フリッパー（8 離散行動）MLP にそのまま重み転用できないため、本ゲーム専用の特徴量・行動空間に合わせて事前学習した 3 種のプリセットを同梱しています。
 
+## ライセンス (License)
+
+本プロジェクトのソースコードは **GNU Affero General Public License v3.0 (AGPL-3.0)** のもとで公開されています。詳細は [LICENSE](./LICENSE) をご覧ください。
+
+- **ソースコード**: https://github.com/kazika-konosiro/hypercube-pinball
+- **サードパーティ音源・ライブラリ**:
+  - `FluidR3_GM` SoundFont (`gleitz/midi-js-soundfonts` via jsDelivr): **CC BY 3.0**
+  - `Tailwind CSS`: **MIT License**
+  - `Cloudflare Workers / D1 / Wrangler`: **Apache-2.0 / MIT License**
+
+

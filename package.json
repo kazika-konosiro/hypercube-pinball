@@ -3,7 +3,12 @@
   "version": "1.1.0",
   "private": true,
   "type": "module",
-  "description": "2D–5D Hypercube Generative Pinball v1.1 with Cloudflare Workers + D1 Cloud High Score Ranking",
+  "license": "AGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kazika-konosiro/hypercube-pinball.git"
+  },
+  "description": "2D–5D Hypercube Generative Pinball with Cloudflare Workers + D1 Cloud High Score Ranking",
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
