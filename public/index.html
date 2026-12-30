@@ -357,25 +357,27 @@
               <div id="overlayKicker" class="text-[11px] uppercase tracking-[0.2em] font-mono" style="color: #ff9e4a;">
                 HYPERCUBE BREAKOUT PINBALL · v1.2
               </div>
-              <h2 id="overlayTitle" class="text-2xl font-semibold tracking-tight" style="color: #f4f7ff;">
-                Hypercube Pinball
-              </h2>
+              <div id="overlayTopHeader" class="space-y-2">
+                <h2 id="overlayTitle" class="text-2xl font-semibold tracking-tight" style="color: #f4f7ff;">
+                  Hypercube Pinball
+                </h2>
 
-              <!-- 1-Sentence Objective Banner -->
-              <div id="overlayGoalBanner" class="rounded-xl px-3 py-2 text-xs font-semibold leading-snug"
-                style="background: rgba(255, 158, 74, 0.16); border: 1px solid rgba(255, 158, 74, 0.45); color: #ffe4c4;"
-                data-i18n="overlayGoalLine">
-                🎯 キューブを削って 0% にすると WAVE クリア！
+                <!-- 1-Sentence Objective Banner -->
+                <div id="overlayGoalBanner" class="rounded-xl px-3 py-2 text-xs font-semibold leading-snug"
+                  style="background: rgba(255, 158, 74, 0.16); border: 1px solid rgba(255, 158, 74, 0.45); color: #ffe4c4;"
+                  data-i18n="overlayGoalLine">
+                  🎯 キューブを削って 0% にすると WAVE クリア！
+                </div>
+
+                <p id="overlayDesc" class="text-[11px] leading-relaxed" style="color: #b4c2dc;" data-i18n="overlayTitleDesc">
+                  辺に穴を開けて内部へ飛び込むと連続反射（×1.5）。発射後5秒はボールセーバー付き（1球1回）、SYNC 84%以上で共鳴ボーナス！
+                </p>
               </div>
+              <div id="overlayStats" class="hidden font-mono text-xs py-2 px-3 rounded-lg" style="background: rgba(8, 12, 20, 0.72); border: 1px solid rgba(148, 180, 240, 0.28); color: #dce7ff;"></div>
 
-              <p id="overlayDesc" class="text-[11px] leading-relaxed" style="color: #b4c2dc;" data-i18n="overlayTitleDesc">
-                辺に穴を開けて内部へ飛び込むと連続反射（×1.5）。発射後5秒はボールセーバー付き（1球1回）、SYNC 84%以上で共鳴ボーナス！
-              </p>
-              <div id="overlayStats" class="hidden font-mono text-xs py-2 px-3 rounded-lg" style="background: rgba(255,255,255,0.06); color: #dce7ff;"></div>
-
-              <!-- Arcade Cloud High Score Name Entry (Game Over only) -->
-              <form id="scoreSubmitBox" class="hidden rounded-xl p-2.5 space-y-2 text-left"
-                style="background: rgba(14, 22, 38, 0.92); border: 1px solid rgba(255, 158, 74, 0.45);">
+              <!-- Arcade Cloud High Score Name Entry (Game Over only, floating over live rotating HyperCube) -->
+              <form id="scoreSubmitBox" class="hidden rounded-xl p-3 space-y-2 text-left shadow-2xl"
+                style="background: rgba(10, 16, 30, 0.88); border: 1px solid rgba(255, 158, 74, 0.55);">
                 <div class="flex items-center justify-between gap-2">
                   <label for="scoreNameInput" class="text-[11px] font-mono uppercase tracking-wider font-semibold" style="color: #ffbe76;" data-i18n="scoreEntryLabel">
                     🏆 ハイスコア登録 (英字3文字 A–Z)
@@ -394,80 +396,89 @@
                     登録
                   </button>
                 </div>
-                <div class="text-[10px] leading-snug" style="color: #8ea4c9;" data-i18n="scoreFilterNote">
-                  ※半角アルファベット（A–Z）1〜3文字で入力してください。
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] leading-snug" style="color: #8ea4c9;" data-i18n="scoreFilterNote">
+                    ※半角アルファベット（A–Z）1〜3文字で入力してください。
+                  </span>
+                  <button id="btnSkipScore" type="button"
+                    class="text-[10px] font-medium underline cursor-pointer shrink-0"
+                    style="color: #9bb1d6;" data-i18n="btnSkipScore">
+                    スキップ
+                  </button>
                 </div>
                 <div id="scoreSubmitMsg" class="hidden text-[11px] font-medium leading-snug rounded-lg px-2 py-1.5"></div>
               </form>
 
-              <!-- Primary Default CTA: 2D→5D Dimension Evolution Mode -->
-              <div class="pt-0.5">
-                <button id="btnStartOverlay" type="button"
-                  class="w-full px-4 py-2.5 rounded-xl text-sm font-bold cursor-pointer transition-transform active:scale-95 shadow-lg"
-                  style="background: #ff9e4a; color: #080c14;" data-i18n="btnStart">
-                  ▶ スタート（2D→5D 進化モード）
-                </button>
-              </div>
-
-              <!-- Collapsible Extra Modes & Individual Dimensions -->
-              <details id="overlayMoreModes" class="rounded-xl text-left px-2.5 py-1.5"
-                style="background: rgba(16, 24, 42, 0.68); border: 1px solid rgba(148, 180, 240, 0.22);">
-                <summary class="cursor-pointer select-none text-[11px] font-medium text-center py-0.5"
-                  style="color: #a9c0e6;" data-i18n="overlayMoreModes">
-                  他のモードで遊ぶ（個別2D〜5D / 自動AI / 機械学習）
-                </summary>
-                <div class="space-y-2 pt-2">
-                  <div class="grid grid-cols-4 gap-1.5" role="group" aria-label="Select Dimension">
-                    <button type="button" data-dim="2"
-                      class="dim-pick-btn seg-btn px-1.5 py-1.5 rounded-lg border text-center cursor-pointer"
-                      style="border-color: rgba(148,180,240,0.28); background: rgba(16,24,42,0.75); color: #dce7ff;"
-                      data-tip="2D 正方形：4頂点・4辺のシンプルな平面回転モード。"
-                      data-tip-en="2D Square: 4 vertices & 4 edges rotating cleanly in 2D.">
-                      <div class="font-mono text-xs font-bold leading-tight">2D</div>
-                      <div class="text-[10px] opacity-80 leading-tight">Square</div>
-                    </button>
-                    <button type="button" data-dim="3"
-                      class="dim-pick-btn seg-btn px-1.5 py-1.5 rounded-lg border text-center cursor-pointer"
-                      style="border-color: rgba(148,180,240,0.28); background: rgba(16,24,42,0.75); color: #dce7ff;"
-                      data-tip="3D 立方体：8頂点・12辺を 3D→2D 透視投影します。"
-                      data-tip-en="3D Cube: 8 vertices & 12 edges with 3D→2D perspective projection.">
-                      <div class="font-mono text-xs font-bold leading-tight">3D</div>
-                      <div class="text-[10px] opacity-80 leading-tight">Cube</div>
-                    </button>
-                    <button type="button" data-dim="4"
-                      class="dim-pick-btn seg-btn px-1.5 py-1.5 rounded-lg border text-center cursor-pointer"
-                      style="border-color: rgba(148,180,240,0.28); background: rgba(16,24,42,0.75); color: #dce7ff;"
-                      data-tip="4D 超立方体（おすすめ）：16頂点・32辺を 4D→3D→2D 透視投影します。"
-                      data-tip-en="4D Tesseract (Recommended): 16 vertices & 32 edges with 4D→3D→2D perspective.">
-                      <div class="font-mono text-xs font-bold leading-tight">4D</div>
-                      <div class="text-[10px] opacity-80 leading-tight">Tesseract</div>
-                    </button>
-                    <button type="button" data-dim="5"
-                      class="dim-pick-btn seg-btn px-1.5 py-1.5 rounded-lg border text-center cursor-pointer"
-                      style="border-color: rgba(148,180,240,0.28); background: rgba(16,24,42,0.75); color: #dce7ff;"
-                      data-tip="5D 超立方体（ペンテラクト）：32頂点・80辺を 5D→4D→3D→2D の3段階透視投影します。"
-                      data-tip-en="5D Penteract: 32 vertices & 80 edges with 3-stage 5D→4D→3D→2D perspective.">
-                      <div class="font-mono text-xs font-bold leading-tight">5D</div>
-                      <div class="text-[10px] opacity-80 leading-tight">Penteract</div>
-                    </button>
-                  </div>
-                  <div class="grid grid-cols-2 gap-1.5">
-                    <button id="btnStartAutoOverlay" type="button"
-                      class="px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-transform active:scale-95"
-                      style="background: rgba(74, 125, 255, 0.24); color: #dce8ff; border: 1px solid rgba(115, 164, 255, 0.45);" data-i18n="btnStartAuto">
-                      🤖 自動プレイ
-                    </button>
-                    <button id="btnStartMLOverlay" type="button"
-                      class="px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-transform active:scale-95"
-                      style="background: rgba(56, 217, 192, 0.22); color: #d6fff7; border: 1px solid rgba(56, 217, 192, 0.48);">
-                      🧠 DQN機械学習
-                    </button>
-                  </div>
+              <div id="overlayTopControls" class="space-y-2.5">
+                <!-- Primary Default CTA: 2D→5D Dimension Evolution Mode -->
+                <div class="pt-0.5">
+                  <button id="btnStartOverlay" type="button"
+                    class="w-full px-4 py-2.5 rounded-xl text-sm font-bold cursor-pointer transition-transform active:scale-95 shadow-lg"
+                    style="background: #ff9e4a; color: #080c14;" data-i18n="btnStart">
+                    ▶ スタート（2D→5D 進化モード）
+                  </button>
                 </div>
-              </details>
 
-              <div id="overlayShortcuts" class="text-[11px] font-mono pt-0.5" style="color: #8295b8;" data-i18n="overlayShortcuts">
-                [A/←] 左 ・ [D/→] 右 ・ [Space] 発射 ・ [T] ランキング ・ [H] ヘルプ
+                <!-- Collapsible Extra Modes & Individual Dimensions -->
+                <details id="overlayMoreModes" class="rounded-xl text-left px-2.5 py-1.5"
+                  style="background: rgba(16, 24, 42, 0.68); border: 1px solid rgba(148, 180, 240, 0.22);">
+                  <summary class="cursor-pointer select-none text-[11px] font-medium text-center py-0.5"
+                    style="color: #a9c0e6;" data-i18n="overlayMoreModes">
+                    他のモードで遊ぶ（個別2D〜5D / 自動AI / 機械学習）
+                  </summary>
+                  <div class="space-y-2 pt-2">
+                    <div class="grid grid-cols-4 gap-1.5" role="group" aria-label="Select Dimension">
+                      <button type="button" data-dim="2"
+                        class="dim-pick-btn seg-btn px-1.5 py-1.5 rounded-lg border text-center cursor-pointer"
+                        style="border-color: rgba(148,180,240,0.28); background: rgba(16,24,42,0.75); color: #dce7ff;"
+                        data-tip="2D 正方形：4頂点・4辺のシンプルな平面回転モード。"
+                        data-tip-en="2D Square: 4 vertices & 4 edges rotating cleanly in 2D.">
+                        <div class="font-mono text-xs font-bold leading-tight">2D</div>
+                        <div class="text-[10px] opacity-80 leading-tight">Square</div>
+                      </button>
+                      <button type="button" data-dim="3"
+                        class="dim-pick-btn seg-btn px-1.5 py-1.5 rounded-lg border text-center cursor-pointer"
+                        style="border-color: rgba(148,180,240,0.28); background: rgba(16,24,42,0.75); color: #dce7ff;"
+                        data-tip="3D 立方体：8頂点・12辺を 3D→2D 透視投影します。"
+                        data-tip-en="3D Cube: 8 vertices & 12 edges with 3D→2D perspective projection.">
+                        <div class="font-mono text-xs font-bold leading-tight">3D</div>
+                        <div class="text-[10px] opacity-80 leading-tight">Cube</div>
+                      </button>
+                      <button type="button" data-dim="4"
+                        class="dim-pick-btn seg-btn px-1.5 py-1.5 rounded-lg border text-center cursor-pointer"
+                        style="border-color: rgba(148,180,240,0.28); background: rgba(16,24,42,0.75); color: #dce7ff;"
+                        data-tip="4D 超立方体（おすすめ）：16頂点・32辺を 4D→3D→2D 透視投影します。"
+                        data-tip-en="4D Tesseract (Recommended): 16 vertices & 32 edges with 4D→3D→2D perspective.">
+                        <div class="font-mono text-xs font-bold leading-tight">4D</div>
+                        <div class="text-[10px] opacity-80 leading-tight">Tesseract</div>
+                      </button>
+                      <button type="button" data-dim="5"
+                        class="dim-pick-btn seg-btn px-1.5 py-1.5 rounded-lg border text-center cursor-pointer"
+                        style="border-color: rgba(148,180,240,0.28); background: rgba(16,24,42,0.75); color: #dce7ff;"
+                        data-tip="5D 超立方体（ペンテラクト）：32頂点・80辺を 5D→4D→3D→2D の3段階透視投影します。"
+                        data-tip-en="5D Penteract: 32 vertices & 80 edges with 3-stage 5D→4D→3D→2D perspective.">
+                        <div class="font-mono text-xs font-bold leading-tight">5D</div>
+                        <div class="text-[10px] opacity-80 leading-tight">Penteract</div>
+                      </button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                      <button id="btnStartAutoOverlay" type="button"
+                        class="px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-transform active:scale-95"
+                        style="background: rgba(74, 125, 255, 0.24); color: #dce8ff; border: 1px solid rgba(115, 164, 255, 0.45);" data-i18n="btnStartAuto">
+                        🤖 自動プレイ
+                      </button>
+                      <button id="btnStartMLOverlay" type="button"
+                        class="px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-transform active:scale-95"
+                        style="background: rgba(56, 217, 192, 0.22); color: #d6fff7; border: 1px solid rgba(56, 217, 192, 0.48);">
+                        🧠 DQN機械学習
+                      </button>
+                    </div>
+                  </div>
+                </details>
+
+                <div id="overlayShortcuts" class="text-[11px] font-mono pt-0.5" style="color: #8295b8;" data-i18n="overlayShortcuts">
+                  [A/←] 左 ・ [D/→] 右 ・ [Space] 発射 ・ [T] ランキング ・ [H] ヘルプ
+                </div>
               </div>
             </div>
           </div>
@@ -2122,6 +2133,7 @@
       comboTimer: 0,
       ballsLeft: 3,
       nextExtraBallScore: 10000,
+      scoreEntryActive: false,
       wave: 1,
       cubeIntegrity: 1.0,        // 1.0 = 100% intact across all edges
       holesPunched: 0,
@@ -3651,6 +3663,7 @@
       }
       state.started = true;
       state.gameOver = false;
+      state.scoreEntryActive = false;
       state.score = 0;
       state.bestScoreBeforeRun = state.bestScore;
       state.usedAssistThisRun = state.autoPlay || state.mlMode;
@@ -3731,17 +3744,11 @@
         state.bestScore = state.score;
         try { localStorage.setItem('hypercube_pinball_best', String(state.bestScore)); } catch (_) {}
       }
-      const isEn = state.lang === 'en';
-      showOverlay(
-        'SESSION COMPLETE',
-        'Game Over',
-        isEn
-          ? 'Your hypercube resonance session has ended. Register your score below or play again!'
-          : 'ハイパーキューブとの共鳴セッションが終了しました。ハイスコアを登録するか、もう一度プレイできます。',
-        `SCORE ${state.score.toLocaleString()}   ·   WAVE ${state.wave}   ·   BEST ${state.bestScore.toLocaleString()}`,
-        isEn ? 'Play Again' : 'もう一度プレイ'
-      );
-      resetScoreEntryUI(state.score > 0);
+      if (state.score > 0) {
+        showScoreEntryOverlay();
+      } else {
+        showTopTitleOverlay(false);
+      }
       syncUI();
     }
 
@@ -4398,9 +4405,23 @@
         }
 
         // 4. Static apron & mid-flipper guide funnels
+        const ballSpdPre = Math.hypot(b.vx, b.vy);
+        const anyFlipperHeld = state.flippers.some(f => f.active && Math.abs(f.omega) <= 1.5);
         for (let i = 0; i < STATIC_SEGMENTS.length; i++) {
           const seg = STATIC_SEGMENTS[i];
-          resolveSegmentCollision(b, seg.ax, seg.ay, seg.bx, seg.by, 3.0, seg.restitution, 0, 0, 0);
+          const segRest = (anyFlipperHeld && ballSpdPre < 160)
+            ? 0.0
+            : (ballSpdPre < 70 ? 0.05 : seg.restitution);
+          const sHit = resolveSegmentCollision(b, seg.ax, seg.ay, seg.bx, seg.by, 3.0, segRest, 0, 0, 0);
+          if (sHit && anyFlipperHeld && ballSpdPre < 160) {
+            const vnOut = b.vx * sHit.nx + b.vy * sHit.ny;
+            if (vnOut > 0) {
+              b.vx -= vnOut * sHit.nx;
+              b.vy -= vnOut * sHit.ny;
+            }
+            b.vx *= 0.84;
+            b.vy *= 0.84;
+          }
         }
 
         // 4B. v1.1 Lower Pop Bumpers (circular kickers that rescue center falls!)
@@ -4516,19 +4537,30 @@
 
           // Authentic pinball rubber physics: Drop Catch & Cradle dampen bounce; Dead Bounce rebounds cleanly
           let flipRest = 0.65;
-          if (isDropping) flipRest = 0.14;
-          else if (isHoldingUp) flipRest = 0.16;
+          if (isDropping) flipRest = 0.10;
+          else if (isHoldingUp) flipRest = 0.0;
 
           const hit = resolveSegmentCollision(b, d.px, d.py, tx, ty, capR, flipRest, vxSurf, vySurf, 0);
           if (hit) {
             if (isDropping) {
               // Drop Catch absorption: tame horizontal & vertical bounce
-              b.vx *= 0.62;
-              b.vy *= 0.62;
-            } else if (isHoldingUp && hit.impactSpeed < 340) {
-              // Cradle / Live Catch pocket settling
-              b.vx *= 0.78;
-              b.vy *= 0.72;
+              b.vx *= 0.60;
+              b.vy *= 0.60;
+            } else if (isHoldingUp) {
+              // Rock-steady Cradle / Hold: strip outward normal rebound so ball never hops while held
+              const vnOut = b.vx * hit.nx + b.vy * hit.ny;
+              if (vnOut > 0) {
+                b.vx -= vnOut * hit.nx;
+                b.vy -= vnOut * hit.ny;
+              }
+              if (hit.impactSpeed < 360) {
+                b.vx *= 0.74;
+                b.vy *= 0.74;
+                if (Math.hypot(b.vx, b.vy) < 42) {
+                  b.vx = 0;
+                  b.vy = 0;
+                }
+              }
             } else if (isRising && hit.impactSpeed > 24) {
               if (state.autoPlay && !state.mlMode && fl.aiHoldTimer > 0 && hit.ny < -0.15) {
                 // Aimed high-altitude shot toward the selected Hypercube hole / upper edge!
@@ -5715,6 +5747,8 @@
     const elOverlay = document.getElementById('canvasOverlay');
     const elOverlayKicker = document.getElementById('overlayKicker');
     const elOverlayTitle = document.getElementById('overlayTitle');
+    const elOverlayTopHeader = document.getElementById('overlayTopHeader');
+    const elOverlayTopControls = document.getElementById('overlayTopControls');
     const elOverlayDesc = document.getElementById('overlayDesc');
     const elOverlayStats = document.getElementById('overlayStats');
     const btnStartOverlay = document.getElementById('btnStartOverlay');
@@ -5786,6 +5820,7 @@
     const scoreNameInput = document.getElementById('scoreNameInput');
     const scoreNameCount = document.getElementById('scoreNameCount');
     const btnSubmitScore = document.getElementById('btnSubmitScore');
+    const btnSkipScore = document.getElementById('btnSkipScore');
     const scoreSubmitMsg = document.getElementById('scoreSubmitMsg');
 
     const tactileControlStrip = document.getElementById('tactileControlStrip');
@@ -5836,6 +5871,7 @@
         overlayShortcutsMobile: '画面タップで発射 ・ 左/右半分タップでフリッパー ・ 本体を振って台揺らし',
         scoreEntryLabel: '🏆 ハイスコア登録 (英字3文字 A–Z)',
         btnSubmitScore: '登録',
+        btnSkipScore: 'スキップ',
         scoreFilterNote: '※半角アルファベット（A–Z）1〜3文字で入力してください。',
         rankingCardTitle: 'Cloud Ranking',
         rankingViewAll: 'Top 20',
@@ -5886,6 +5922,7 @@
         overlayShortcutsMobile: 'Tap to Launch · Tap Left/Right half for Flippers · Shake phone to Nudge',
         scoreEntryLabel: '🏆 HIGH SCORE ENTRY (3 LETTERS A–Z)',
         btnSubmitScore: 'SAVE',
+        btnSkipScore: 'Skip',
         scoreFilterNote: 'Enter 1–3 English letters (A–Z).',
         rankingCardTitle: 'Cloud Ranking',
         rankingViewAll: 'Top 20',
@@ -6226,6 +6263,12 @@
         } else {
           loadRanking(state.rankDimension);
         }
+        // Return to initial TOP screen after briefly showing the recorded rank
+        setTimeout(() => {
+          if (state.gameOver && state.scoreEntryActive) {
+            showTopTitleOverlay(false);
+          }
+        }, 1200);
       } catch (_) {
         showScoreSubmitMsg(
           isEn ? 'Network error while saving score. Please try again.' : '通信エラーにより登録できませんでした。再試行してください。',
@@ -6384,10 +6427,58 @@
     });
     document.addEventListener('focusout', () => hideTooltip());
 
+    function showScoreEntryOverlay() {
+      state.scoreEntryActive = true;
+      elOverlayKicker.textContent = 'GAME OVER · HIGH SCORE';
+      elOverlayStats.textContent = `SCORE ${state.score.toLocaleString()}   ·   WAVE ${state.wave}   ·   BEST ${state.bestScore.toLocaleString()}`;
+      elOverlayStats.classList.remove('hidden');
+      if (elOverlayTopHeader) elOverlayTopHeader.classList.add('hidden');
+      if (elOverlayTopControls) elOverlayTopControls.classList.add('hidden');
+      // Keep the live rotating HyperCube clearly visible behind the name-entry box
+      elOverlay.style.background = 'rgba(8, 12, 20, 0.24)';
+      elOverlay.style.backdropFilter = 'none';
+      elOverlay.style.webkitBackdropFilter = 'none';
+      resetScoreEntryUI(true);
+      elOverlay.style.opacity = '1';
+      elOverlay.style.pointerEvents = 'auto';
+      setTimeout(() => {
+        try { scoreNameInput.focus(); } catch (_) {}
+      }, 60);
+    }
+
+    function showTopTitleOverlay(showStats = false) {
+      state.scoreEntryActive = false;
+      const t = I18N[state.lang === 'en' ? 'en' : 'ja'];
+      elOverlayKicker.textContent = 'HYPERCUBE BREAKOUT PINBALL · v1.2';
+      elOverlayTitle.textContent = 'Hypercube Pinball';
+      elOverlayDesc.textContent = t.overlayTitleDesc;
+      if (showStats && state.score > 0) {
+        elOverlayStats.textContent = `SCORE ${state.score.toLocaleString()}   ·   WAVE ${state.wave}   ·   BEST ${state.bestScore.toLocaleString()}`;
+        elOverlayStats.classList.remove('hidden');
+      } else {
+        elOverlayStats.classList.add('hidden');
+      }
+      if (elOverlayTopHeader) elOverlayTopHeader.classList.remove('hidden');
+      if (elOverlayTopControls) elOverlayTopControls.classList.remove('hidden');
+      btnStartOverlay.textContent = t.btnStart;
+      elOverlay.style.background = 'rgba(8, 12, 20, 0.80)';
+      elOverlay.style.backdropFilter = 'blur(5px)';
+      elOverlay.style.webkitBackdropFilter = 'blur(5px)';
+      resetScoreEntryUI(false);
+      elOverlay.style.opacity = '1';
+      elOverlay.style.pointerEvents = 'auto';
+    }
+
     function showOverlay(kicker, title, desc, statsText, btnText) {
+      state.scoreEntryActive = false;
       elOverlayKicker.textContent = kicker;
       elOverlayTitle.textContent = title;
       elOverlayDesc.textContent = desc;
+      if (elOverlayTopHeader) elOverlayTopHeader.classList.remove('hidden');
+      if (elOverlayTopControls) elOverlayTopControls.classList.remove('hidden');
+      elOverlay.style.background = 'rgba(8, 12, 20, 0.80)';
+      elOverlay.style.backdropFilter = 'blur(5px)';
+      elOverlay.style.webkitBackdropFilter = 'blur(5px)';
       if (statsText) {
         elOverlayStats.textContent = statsText;
         elOverlayStats.classList.remove('hidden');
@@ -6400,8 +6491,15 @@
     }
 
     function hideOverlay() {
+      state.scoreEntryActive = false;
       elOverlay.style.opacity = '0';
       elOverlay.style.pointerEvents = 'none';
+    }
+
+    if (btnSkipScore) {
+      btnSkipScore.addEventListener('click', () => {
+        showTopTitleOverlay(false);
+      });
     }
 
     function updateAudioTelemetry(t) {
@@ -6762,6 +6860,7 @@
     function handleLaunchPress() {
       synth.init();
       ensureShakeSensorOnGesture();
+      if (state.scoreEntryActive) return;
       if (!state.started || state.gameOver) {
         startNewGame(state.mode, state.autoPlay, state.mlMode);
         return;
