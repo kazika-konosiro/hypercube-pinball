@@ -393,17 +393,9 @@ async function handlePostScore(request, env) {
     );
   }
 
-  if (session.ip_hash && ipHash && session.ip_hash !== ipHash) {
-    return jsonResponse(
-      {
-        ok: false,
-        reason: 'SESSION_MISMATCH',
-        messageJa: 'プレイセッションの検証に失敗しました。',
-        messageEn: 'Session verification failed.',
-      },
-      403
-    );
-  }
+  // Note: Do not reject on IP change between /api/session and /api/scores, because
+  // IPv4/IPv6 dual-stack (Happy Eyeballs) and mobile carrier NAT frequently rotate IPs mid-session.
+  // Single-use 256-bit token consumption + elapsed-time/telemetry plausibility + rate limiting still enforce anti-cheat.
 
   const elapsedMs = now - Number(session.started_at_ms);
   if (elapsedMs > SESSION_TTL_MS) {

@@ -4536,21 +4536,25 @@
               b.vy *= 0.60;
             } else if (isHoldingUp) {
               ballCradledOnHeldFlipper = true;
-              // Strip outward normal rebound so ball never hops while held,
-              // while preserving tangential gravity roll smoothly down toward the flipper root (t -> 0)
+              // Decompose velocity into normal & flipper-tangent components:
+              // - Zero out outward normal velocity (zero bounce/hop)
+              // - Preserve tangential velocity with light dt-scaled rolling friction so gravity rolls the ball smoothly to the root (t -> 0)
+              const tUx = abx / len;
+              const tUy = aby / len;
               const vnOut = b.vx * hit.nx + b.vy * hit.ny;
               if (vnOut > 0) {
                 b.vx -= vnOut * hit.nx;
                 b.vy -= vnOut * hit.ny;
               }
-              if (hit.impactSpeed < 360) {
-                b.vx *= 0.965;
-                b.vy *= 0.965;
-                if (t <= 0.22 && Math.hypot(b.vx, b.vy) < 24) {
-                  b.vx *= 0.5;
-                  b.vy *= 0.5;
-                }
+              let vt = b.vx * tUx + b.vy * tUy;
+              // Realistic light rolling drag along the flipper surface (per-second, NOT per-substep glue!)
+              vt *= Math.exp(-0.8 * subDt);
+              // Only settle completely once the ball has reached the root pocket (t <= 0.16)
+              if (t <= 0.16 && Math.abs(vt) < 35) {
+                vt *= Math.exp(-14 * subDt);
               }
+              b.vx = tUx * vt;
+              b.vy = tUy * vt;
             } else if (isRising && hit.impactSpeed > 24) {
               if (state.autoPlay && !state.mlMode && fl.aiHoldTimer > 0 && hit.ny < -0.15) {
                 // Aimed high-altitude shot toward the selected Hypercube hole / upper edge!
