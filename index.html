@@ -772,6 +772,47 @@
             </div>
             <input id="mixDopamineSlider" type="range" min="0" max="100" step="5" value="80" class="w-full cursor-pointer" />
           </div>
+
+          <!-- 7. GemJam Chord Progression Sync (4-bar Audio-Clock Transport) -->
+          <div class="pt-1.5 border-t border-[var(--border)] space-y-1.5">
+            <div class="space-y-1"
+              data-tip="GemJam方式のオーディオクロック同期コード進行：4小節ごとにコードが移り変わり、ヒット音が自然にコード構成音へ溶け合います。"
+              data-tip-en="GemJam audio-clock 4-bar chord progression: edge hits magnetically snap to active chord tones.">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="text-[var(--muted-foreground)]" data-i18n="mixChordProg">🎼 コード進行同期</span>
+                <span id="mixChordNowReadout" class="font-mono tabular-nums text-[10px] font-semibold" style="color: #5eead4;">Cmaj7</span>
+              </div>
+              <div class="grid grid-cols-5 gap-1 text-[10px]">
+                <button type="button" data-prog="pop" class="prog-btn seg-btn px-1 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] cursor-pointer truncate" title="I - vi - IV - V">👑王道</button>
+                <button type="button" data-prog="lofi" class="prog-btn seg-btn px-1 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] cursor-pointer truncate" title="ii7 - V7 - Imaj7 - vi7">🌙Lo-Fi</button>
+                <button type="button" data-prog="jpop" class="prog-btn seg-btn px-1 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] cursor-pointer truncate" title="IVmaj7 - V7 - iii7 - vi7">✨エモ</button>
+                <button type="button" data-prog="space" class="prog-btn seg-btn px-1 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] cursor-pointer truncate" title="Imaj7 - II - Imaj7 - Vsus4">🌌宇宙</button>
+                <button type="button" data-prog="off" class="prog-btn seg-btn px-1 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] cursor-pointer truncate" title="Free Scale (OFF)">OFF</button>
+              </div>
+            </div>
+
+            <!-- 8. 16th-Note Micro-Quantize Groove -->
+            <div class="space-y-0.5"
+              data-tip="16分音符グリッドへのマイクロ量子化（0〜55ms）。遅延を感じない範囲で連打をビートへ吸着しグルーヴ感を生みます。"
+              data-tip-en="16th-note micro-quantize groove window (0–55ms). Snaps close hits to the beat without feeling laggy.">
+              <div class="flex items-center justify-between text-[11px]">
+                <label for="mixQuantizeSlider" class="text-[var(--muted-foreground)]" data-i18n="mixQuantize">🥁 拍グルーヴ吸着</label>
+                <span id="mixQuantizeReadout" class="font-mono tabular-nums text-[var(--foreground)]">32ms</span>
+              </div>
+              <input id="mixQuantizeSlider" type="range" min="0" max="55" step="5" value="32" class="w-full cursor-pointer" />
+            </div>
+
+            <!-- 9. Chord Bass & Rhythm Pulse (Rubner Upright Bass + Virtuosity Ride) -->
+            <div class="space-y-0.5"
+              data-tip="小節頭で鳴るアップライトベース（1958 Otto Rubner）＆極薄コード土台の音量。0%で完全ミュート。"
+              data-tip-en="Downbeat upright bass (1958 Otto Rubner) & subtle warm chord pulse level (0% = OFF).">
+              <div class="flex items-center justify-between text-[11px]">
+                <label for="mixChordPadSlider" class="text-[var(--muted-foreground)]" data-i18n="mixChordPad">🎻 コード土台ベース</label>
+                <span id="mixChordPadReadout" class="font-mono tabular-nums text-[var(--foreground)]">25%</span>
+              </div>
+              <input id="mixChordPadSlider" type="range" min="0" max="100" step="5" value="25" class="w-full cursor-pointer" />
+            </div>
+          </div>
         </div>
 
         <!-- Neural ML Lab Card (shown on the right side of the playfield when ML mode is ON) -->
@@ -1039,7 +1080,7 @@
           <h3 class="font-semibold text-[var(--foreground)]">5. ライセンス・クレジット（ソースコード・音源・ライブラリ・フォント）</h3>
           <ul class="space-y-1 list-disc pl-4">
             <li><strong class="text-[var(--foreground)]">本アプリ本体（ソースコード）</strong>：<strong class="text-[var(--foreground)]">GNU Affero General Public License v3.0 (AGPL-3.0)</strong> — <a href="https://github.com/kazika-konosiro/hypercube-pinball" target="_blank" rel="noopener noreferrer" class="underline text-[var(--foreground)]">GitHub リポジトリ（ソースコード公開）</a></li>
-            <li><strong class="text-[var(--foreground)]">楽器音源（SoundFont・全20楽器）</strong>：<code class="font-mono text-[var(--foreground)]">FluidR3_GM</code>（Frank Wen / pre-rendered by Benjamin Gleitzman, <code class="font-mono">gleitz/midi-js-soundfonts</code> via jsDelivr）— <strong class="text-[var(--foreground)]">Creative Commons Attribution 3.0 (CC BY 3.0)</strong>。打音・オフライン時のフォールバック合成にはブラウザ標準の Web Audio API を使用しています。</li>
+            <li><strong class="text-[var(--foreground)]">楽器音源（SoundFont・高品位フリー音源）</strong>：<code class="font-mono text-[var(--foreground)]">FluidR3_GM</code>（Frank Wen / Benjamin Gleitzman, <code class="font-mono">gleitz/midi-js-soundfonts</code> via jsDelivr / <strong class="text-[var(--foreground)]">CC BY 3.0</strong>）、<code class="font-mono text-[var(--foreground)]">Salamander Grand Piano</code>（Alexander Holm / <strong class="text-[var(--foreground)]">CC BY 3.0</strong>）、<code class="font-mono text-[var(--foreground)]">1958 Otto Rubner Double Bass</code>（D. Smolken / Karoryfer Samples / <strong class="text-[var(--foreground)]">CC0 1.0</strong>）、<code class="font-mono text-[var(--foreground)]">Virtuosity Drums</code>（Austin McMahon / Versilian Studios &amp; Karoryfer Samples / <strong class="text-[var(--foreground)]">CC0 1.0</strong>；MP3調整版は <code class="font-mono">googlecreativelab/agent-skills</code> GemJam 経由・コード＆スキル設計原則は <strong class="text-[var(--foreground)]">Apache-2.0</strong>）。オフライン時のフォールバックにはブラウザ標準 Web Audio API 合成を使用します。</li>
             <li><strong class="text-[var(--foreground)]">ライブラリ・実行基盤</strong>：<code class="font-mono text-[var(--foreground)]">Tailwind CSS</code>（© Tailwind Labs, Inc. / <strong class="text-[var(--foreground)]">MIT License</strong>）、<code class="font-mono text-[var(--foreground)]">Cloudflare Workers / D1 / Wrangler</code>（© Cloudflare, Inc. / <strong class="text-[var(--foreground)]">Apache-2.0 / MIT License</strong>）。ローカル GPU 学習スクリプト（任意利用）は <code class="font-mono text-[var(--foreground)]">PyTorch</code>（<strong class="text-[var(--foreground)]">BSD-3-Clause</strong>）を使用します。ゲーム物理・2D〜5D 透視投影・Double DQN+MLP は独自実装です。</li>
             <li><strong class="text-[var(--foreground)]">フォント・アイコン</strong>：外部 Web フォント不使用。OS 標準システムフォント（<code class="font-mono">system-ui</code> / <code class="font-mono">ui-monospace</code> / <code class="font-mono">SFMono-Regular</code> / <code class="font-mono">Menlo</code>）および OS 標準絵文字アイコンを使用しています。</li>
           </ul>
@@ -1090,7 +1131,7 @@
           <h3 class="font-semibold text-[var(--foreground)]">5. Licenses &amp; Credits (Source Code, SoundFont, Libraries &amp; Fonts)</h3>
           <ul class="space-y-1 list-disc pl-4">
             <li><strong class="text-[var(--foreground)]">Application Source Code</strong>: <strong class="text-[var(--foreground)]">GNU Affero General Public License v3.0 (AGPL-3.0)</strong> — <a href="https://github.com/kazika-konosiro/hypercube-pinball" target="_blank" rel="noopener noreferrer" class="underline text-[var(--foreground)]">GitHub Repository (Corresponding Source)</a></li>
-            <li><strong class="text-[var(--foreground)]">Instrument Samples (SoundFont · 20 Instruments)</strong>: <code class="font-mono text-[var(--foreground)]">FluidR3_GM</code> (Frank Wen / pre-rendered by Benjamin Gleitzman, <code class="font-mono">gleitz/midi-js-soundfonts</code> via jsDelivr) — <strong class="text-[var(--foreground)]">Creative Commons Attribution 3.0 (CC BY 3.0)</strong>. Percussion and offline fallback use native Web Audio API synthesis.</li>
+            <li><strong class="text-[var(--foreground)]">Instrument Samples (SoundFont &amp; Studio Samples)</strong>: <code class="font-mono text-[var(--foreground)]">FluidR3_GM</code> (Frank Wen / Benjamin Gleitzman, <code class="font-mono">gleitz/midi-js-soundfonts</code> via jsDelivr / <strong class="text-[var(--foreground)]">CC BY 3.0</strong>), <code class="font-mono text-[var(--foreground)]">Salamander Grand Piano</code> (Alexander Holm / <strong class="text-[var(--foreground)]">CC BY 3.0</strong>), <code class="font-mono text-[var(--foreground)]">1958 Otto Rubner Double Bass</code> (D. Smolken / Karoryfer Samples / <strong class="text-[var(--foreground)]">CC0 1.0</strong>), and <code class="font-mono text-[var(--foreground)]">Virtuosity Drums</code> (Austin McMahon / Versilian Studios &amp; Karoryfer Samples / <strong class="text-[var(--foreground)]">CC0 1.0</strong>; trimmed MP3 excerpts via <code class="font-mono">googlecreativelab/agent-skills</code> GemJam, transport/theory skill concepts under <strong class="text-[var(--foreground)]">Apache-2.0</strong>). Offline fallback uses native Web Audio API synthesis.</li>
             <li><strong class="text-[var(--foreground)]">Libraries &amp; Runtime</strong>: <code class="font-mono text-[var(--foreground)]">Tailwind CSS</code> (© Tailwind Labs, Inc. / <strong class="text-[var(--foreground)]">MIT License</strong>), <code class="font-mono text-[var(--foreground)]">Cloudflare Workers / D1 / Wrangler</code> (© Cloudflare, Inc. / <strong class="text-[var(--foreground)]">Apache-2.0 / MIT License</strong>). Optional local GPU trainer uses <code class="font-mono text-[var(--foreground)]">PyTorch</code> (<strong class="text-[var(--foreground)]">BSD-3-Clause</strong>). Physics, 2D–5D projection, and Double DQN+MLP are original implementations.</li>
             <li><strong class="text-[var(--foreground)]">Fonts &amp; Icons</strong>: No external web fonts loaded; uses OS built-in system fonts (<code class="font-mono">system-ui</code>, <code class="font-mono">ui-monospace</code>, <code class="font-mono">SFMono-Regular</code>, <code class="font-mono">Menlo</code>) and OS standard emoji icons.</li>
           </ul>
@@ -1247,11 +1288,136 @@
       unison:   { label: '1 : 1',     w1: 0.50, w2: 0.50,                w3: 0.50 }
     };
 
-    const NOTE_NAMES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
-    function midiToName(midi) {
-      const oct = Math.floor(midi / 12) - 1;
-      return NOTE_NAMES[midi % 12] + oct;
+    const NOTE_NAMES_SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+    const NOTE_NAMES_FLAT  = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+    function midiToName(midi, scaleKey = 'pentatonic') {
+      const m = Math.round(midi);
+      const oct = Math.floor(m / 12) - 1;
+      const pc = ((m % 12) + 12) % 12;
+      const useFlats = scaleKey === 'hirajoshi' || scaleKey === 'dorian';
+      return (useFlats ? NOTE_NAMES_FLAT[pc] : NOTE_NAMES_SHARP[pc]) + oct;
     }
+
+    // GemJam-inspired 4-bar chord progressions tailored to each active scale (100% diatonic & lush)
+    const CHORD_PROGRESSIONS = {
+      pop: {
+        id: 'pop', ja: '👑王道', en: 'Pop',
+        byScale: {
+          pentatonic: [
+            { name: 'Cmaj7', rootPc: 0,  pcs: [0, 4, 7, 11, 2] },
+            { name: 'Am7',   rootPc: 9,  pcs: [9, 0, 4, 7] },
+            { name: 'Fmaj7', rootPc: 5,  pcs: [5, 9, 0, 4] },
+            { name: 'G6',    rootPc: 7,  pcs: [7, 11, 2, 4] }
+          ],
+          lydian: [
+            { name: 'Fmaj7', rootPc: 5,  pcs: [5, 9, 0, 4] },
+            { name: 'Gadd9', rootPc: 7,  pcs: [7, 11, 2, 9] },
+            { name: 'Em7',   rootPc: 4,  pcs: [4, 7, 11, 2] },
+            { name: 'Am7',   rootPc: 9,  pcs: [9, 0, 4, 7] }
+          ],
+          dorian: [
+            { name: 'Dm7',   rootPc: 2,  pcs: [2, 5, 9, 0] },
+            { name: 'G7',    rootPc: 7,  pcs: [7, 11, 2, 5] },
+            { name: 'Cmaj7', rootPc: 0,  pcs: [0, 4, 7, 11] },
+            { name: 'Am7',   rootPc: 9,  pcs: [9, 0, 4, 7] }
+          ],
+          hirajoshi: [
+            { name: 'Cm9',   rootPc: 0,  pcs: [0, 2, 3, 7] },
+            { name: 'Abmaj7',rootPc: 8,  pcs: [8, 0, 3, 7] },
+            { name: 'Fm7',   rootPc: 5,  pcs: [5, 8, 0, 3] },
+            { name: 'Gsus4', rootPc: 7,  pcs: [7, 0, 2, 3] }
+          ]
+        }
+      },
+      lofi: {
+        id: 'lofi', ja: '🌙Lo-Fi', en: 'Lo-Fi',
+        byScale: {
+          pentatonic: [
+            { name: 'Dm9',   rootPc: 2,  pcs: [2, 5, 9, 0, 4] },
+            { name: 'G13',   rootPc: 7,  pcs: [7, 11, 2, 4, 9] },
+            { name: 'Cmaj9', rootPc: 0,  pcs: [0, 4, 7, 11, 2] },
+            { name: 'Am9',   rootPc: 9,  pcs: [9, 0, 4, 7, 11] }
+          ],
+          lydian: [
+            { name: 'Gmaj7', rootPc: 7,  pcs: [7, 11, 2, 6] },
+            { name: 'Em9',   rootPc: 4,  pcs: [4, 7, 11, 2, 6] },
+            { name: 'Fmaj7#11', rootPc: 5, pcs: [5, 9, 0, 4, 11] },
+            { name: 'Am9',   rootPc: 9,  pcs: [9, 0, 4, 7, 11] }
+          ],
+          dorian: [
+            { name: 'Em7',   rootPc: 4,  pcs: [4, 7, 11, 2] },
+            { name: 'Am9',   rootPc: 9,  pcs: [9, 0, 4, 7, 11] },
+            { name: 'Dm9',   rootPc: 2,  pcs: [2, 5, 9, 0, 4] },
+            { name: 'G13',   rootPc: 7,  pcs: [7, 11, 2, 5, 4] }
+          ],
+          hirajoshi: [
+            { name: 'Fm(add9)', rootPc: 5, pcs: [5, 7, 8, 0] },
+            { name: 'Gsus4', rootPc: 7,  pcs: [7, 0, 2, 8] },
+            { name: 'Cm(add9)', rootPc: 0, pcs: [0, 2, 3, 7] },
+            { name: 'Abmaj7',rootPc: 8,  pcs: [8, 0, 3, 7] }
+          ]
+        }
+      },
+      jpop: {
+        id: 'jpop', ja: '✨エモ', en: 'Emo',
+        byScale: {
+          pentatonic: [
+            { name: 'Fmaj7', rootPc: 5,  pcs: [5, 9, 0, 4] },
+            { name: 'G7',    rootPc: 7,  pcs: [7, 11, 2, 5] },
+            { name: 'Em7',   rootPc: 4,  pcs: [4, 7, 11, 2] },
+            { name: 'Am7',   rootPc: 9,  pcs: [9, 0, 4, 7] }
+          ],
+          lydian: [
+            { name: 'Fmaj7', rootPc: 5,  pcs: [5, 9, 0, 4] },
+            { name: 'Gadd9', rootPc: 7,  pcs: [7, 11, 2, 9] },
+            { name: 'Em7',   rootPc: 4,  pcs: [4, 7, 11, 2] },
+            { name: 'Am9',   rootPc: 9,  pcs: [9, 0, 4, 7, 11] }
+          ],
+          dorian: [
+            { name: 'G7',    rootPc: 7,  pcs: [7, 11, 2, 5] },
+            { name: 'Am7',   rootPc: 9,  pcs: [9, 0, 4, 7] },
+            { name: 'Fmaj7', rootPc: 5,  pcs: [5, 9, 0, 4] },
+            { name: 'Dm9',   rootPc: 2,  pcs: [2, 5, 9, 0, 4] }
+          ],
+          hirajoshi: [
+            { name: 'Abmaj7',rootPc: 8,  pcs: [8, 0, 3, 7] },
+            { name: 'G7sus4',rootPc: 7,  pcs: [7, 0, 2, 5] },
+            { name: 'Cm9',   rootPc: 0,  pcs: [0, 2, 3, 7] },
+            { name: 'Fm7',   rootPc: 5,  pcs: [5, 8, 0, 3] }
+          ]
+        }
+      },
+      space: {
+        id: 'space', ja: '🌌宇宙', en: 'Space',
+        byScale: {
+          pentatonic: [
+            { name: 'Cmaj9', rootPc: 0,  pcs: [0, 4, 7, 11, 2] },
+            { name: 'Dadd9', rootPc: 2,  pcs: [2, 7, 9, 4] },
+            { name: 'Cmaj7', rootPc: 0,  pcs: [0, 4, 7, 11] },
+            { name: 'Gsus4', rootPc: 7,  pcs: [7, 0, 2, 9] }
+          ],
+          lydian: [
+            { name: 'Fmaj7#11', rootPc: 5, pcs: [5, 9, 0, 4, 11] },
+            { name: 'G6/9',  rootPc: 7,  pcs: [7, 11, 2, 4, 9] },
+            { name: 'Fmaj7', rootPc: 5,  pcs: [5, 9, 0, 4] },
+            { name: 'Cmaj9', rootPc: 0,  pcs: [0, 4, 7, 11, 2] }
+          ],
+          dorian: [
+            { name: 'Dm9',   rootPc: 2,  pcs: [2, 5, 9, 0, 4] },
+            { name: 'G13',   rootPc: 7,  pcs: [7, 11, 2, 4, 5] },
+            { name: 'Dm11',  rootPc: 2,  pcs: [2, 5, 7, 9, 0] },
+            { name: 'Asus4', rootPc: 9,  pcs: [9, 2, 4, 7] }
+          ],
+          hirajoshi: [
+            { name: 'Cm9',   rootPc: 0,  pcs: [0, 2, 3, 7] },
+            { name: 'Abmaj9',rootPc: 8,  pcs: [8, 0, 3, 7, 10] },
+            { name: 'Cm(add9)', rootPc: 0, pcs: [0, 2, 3, 7] },
+            { name: 'Gsus4', rootPc: 7,  pcs: [7, 0, 2, 8] }
+          ]
+        }
+      },
+      off: { id: 'off', ja: 'OFF', en: 'OFF', byScale: null }
+    };
     function midiToFreq(midi) {
       return 440 * Math.pow(2, (midi - 69) / 12);
     }
@@ -1514,6 +1680,7 @@
     // 3. WEB AUDIO API GENERATIVE SYNTHESIZER (REAL FLUIDR3_GM SAMPLES + FALLBACK)
     // =========================================================================
     const SOUNDFONT_BASE = 'https://cdn.jsdelivr.net/gh/gleitz/midi-js-soundfonts@gh-pages/FluidR3_GM';
+    const GEMJAM_SAMPLES_BASE = 'https://cdn.jsdelivr.net/gh/googlecreativelab/agent-skills@main/gemjam/examples/jazz-trio/public/samples';
     const SAMPLE_ANCHORS = [
       { note: 'C3', midi: 48 },
       { note: 'G3', midi: 55 },
@@ -1522,13 +1689,37 @@
       { note: 'C5', midi: 72 },
       { note: 'G5', midi: 79 },
     ];
+    // Salamander Grand Piano (Alexander Holm, CC BY 3.0) — 10 minor-third anchor MP3s (max ±1.5 st pitch shift)
+    const SALAMANDER_PIANO_ANCHORS = [
+      { file: 'A3',  midi: 57 }, { file: 'C4',  midi: 60 }, { file: 'Ds4', midi: 63 },
+      { file: 'Fs4', midi: 66 }, { file: 'A4',  midi: 69 }, { file: 'C5',  midi: 72 },
+      { file: 'Ds5', midi: 75 }, { file: 'Fs5', midi: 78 }, { file: 'A5',  midi: 81 },
+      { file: 'C6',  midi: 84 },
+    ];
+    // 1958 Otto Rubner Double Bass (D. Smolken / Karoryfer Samples, CC0 1.0) with A440 tuning & gain calibration
+    const RUBNER_BASS_ANCHORS = [
+      { midi: 24, gainDb: 3,   cents: 17  }, { midi: 27, gainDb: 2,   cents: 31  },
+      { midi: 31, gainDb: -11, cents: -7  }, { midi: 34, gainDb: 4,   cents: -5  },
+      { midi: 38, gainDb: -16, cents: -17 }, { midi: 41, gainDb: 4,   cents: -1  },
+      { midi: 45, gainDb: 7,   cents: 17  }, { midi: 48, gainDb: 3,   cents: -3  },
+      { midi: 52, gainDb: 1,   cents: 1   }, { midi: 55, gainDb: 6,   cents: 9   },
+      { midi: 57, gainDb: 3,   cents: -7  },
+    ];
+    // Virtuosity Drums (Austin McMahon / Versilian Studios & Karoryfer Samples, CC0 1.0)
+    const VIRTUOSITY_DRUMS_MAP = {
+      kick:      ['kick-3', 'kick-4'],
+      snare:     ['snare-3', 'snare-5'],
+      closedHat: ['closedHat-1', 'closedHat-2'],
+      ride:      ['ride-3', 'ride-4'],
+    };
+
     const TIMBRES = {
       fm_synth:      { ja: 'FMシンセ',       en: 'FM Synth',       icon: '✨', sf: 'electric_piano_2' },
       analog:        { ja: 'アナログリード',   en: 'Analog Lead',    icon: '🎛', sf: 'lead_2_sawtooth' },
       chiptune:      { ja: 'チップチューン',   en: 'Chiptune',       icon: '👾', sf: 'lead_1_square' },
       shoegaze:      { ja: 'シューゲイザー',   en: 'Shoegaze',       icon: '🌌', sf: 'electric_guitar_clean' },
       glass:         { ja: 'グラスハープ',    en: 'Glass Harp',     icon: '🥂', sf: 'fx_3_crystal' },
-      piano:         { ja: 'ピアノ',         en: 'Piano',          icon: '🎹', sf: 'acoustic_grand_piano' },
+      piano:         { ja: 'ピアノ',         en: 'Piano',          icon: '🎹', sf: 'acoustic_grand_piano', hqPiano: true },
       guitar:        { ja: 'ギター',         en: 'Guitar',         icon: '🎸', sf: 'acoustic_guitar_steel' },
       koto:          { ja: '箏',            en: 'Koto',           icon: '🪕', sf: 'koto' },
       whistle:       { ja: 'ティンホイッスル', en: 'Tin Whistle',    icon: '🪈', sf: 'recorder' },
@@ -1552,6 +1743,8 @@
       delay: 0.25,        // 0..1 (HPF+LPF, low feedback 0.18)
       eventFx: 0.45,      // 0..1 (Edge Break, Core Pedal, Endgame Tension)
       dopamine: 0.80,     // 0..1 (Combo Dopamine Hype audio & sparkle intensity)
+      quantizeMs: 32,     // 0..55ms (16th-note audio-clock micro-quantize groove window)
+      chordPad: 0.25,     // 0..1 (downbeat Rubner upright bass & warm chord pulse)
     };
 
     const VOICE_PRIO = { HARMONY: 1, EVENT: 2, MELODY: 3 };
@@ -1568,6 +1761,8 @@
         this.delaySend = null;
         this.noiseBuffer = null;
         this.sampleBanks = {};
+        this.rubnerBassBank = { notes: [], ready: false, loading: false };
+        this.drumBank = { kits: {}, ready: false, loading: false };
         this.muted = false;
         this.volume = 0.75;
         this.voices = [];
@@ -1576,17 +1771,25 @@
         this.maxVoices = 20;
         this.scaleKey = 'pentatonic';
         this.timbreKey = 'fm_synth';
+        this.progressionKey = 'pop'; // 'pop' | 'lofi' | 'jpop' | 'space' | 'off'
         this.initialized = false;
 
         // Adjustable sound mix (conservative defaults, editable in Zen mode & Advanced Settings)
         this.mix = { ...DEFAULT_SOUND_MIX };
 
-        // Tempo-synced delay timing (BPM 112 dotted-8th = 401.8ms, low feedback)
+        // GemJam Audio-Clock Transport (phase-continuous live BPM changes, 0ms drift)
+        this.baseBpm = 112;
         this.bpm = 112;
         this.dottedEighthSec = (60 / this.bpm) * 0.75;
+        this.transportAnchorTime = 0;
+        this.transportAnchorBeat = 0;
+        this.lastDownbeatBar = -1;
+        this.lastHalfBeatStep = -1;
+        this.lastActivityTime = -999;
 
         // Musical state: anti-repeat melody contour, gentle progression & cooldowns
         this.lastScaleIdx = null;
+        this.lastMidiPlayed = null;
         this.lastNoteTime = 0;
         this.melodyDir = 1;
         this.transposeStage = 0;
@@ -1602,6 +1805,42 @@
         if (this.sampleBanks[key]) return this.sampleBanks[key].promise;
         const bank = { notes: [], ready: false, promise: null };
         this.sampleBanks[key] = bank;
+
+        // Upgrade Piano to Salamander Grand Piano (10 minor-3rd MP3 samples, CC BY 3.0) with FluidR3_GM fallback
+        if (meta.hqPiano) {
+          bank.promise = Promise.all(
+            SALAMANDER_PIANO_ANCHORS.map(async (anc) => {
+              try {
+                const url = `${GEMJAM_SAMPLES_BASE}/piano/${anc.file}.mp3`;
+                const res = await fetch(url);
+                if (!res.ok) return;
+                const arr = await res.arrayBuffer();
+                const buf = await this.ctx.decodeAudioData(arr);
+                bank.notes.push({ midi: anc.midi, buffer: buf, gainLin: 1.15, cents: 0 });
+              } catch (_) {}
+            })
+          ).then(async () => {
+            if (bank.notes.length === 0) {
+              // Fallback to FluidR3_GM acoustic_grand_piano if Salamander unavailable
+              await Promise.all(
+                SAMPLE_ANCHORS.map(async (anc) => {
+                  try {
+                    const url = `${SOUNDFONT_BASE}/${meta.sf}-mp3/${anc.note}.mp3`;
+                    const res = await fetch(url);
+                    if (!res.ok) return;
+                    const arr = await res.arrayBuffer();
+                    const buf = await this.ctx.decodeAudioData(arr);
+                    bank.notes.push({ midi: anc.midi, buffer: buf, gainLin: 1.0, cents: 0 });
+                  } catch (_) {}
+                })
+              );
+            }
+            bank.notes.sort((a, b) => a.midi - b.midi);
+            bank.ready = bank.notes.length > 0;
+          });
+          return bank.promise;
+        }
+
         bank.promise = Promise.all(
           SAMPLE_ANCHORS.map(async (anc) => {
             try {
@@ -1610,7 +1849,7 @@
               if (!res.ok) return;
               const arr = await res.arrayBuffer();
               const buf = await this.ctx.decodeAudioData(arr);
-              bank.notes.push({ midi: anc.midi, buffer: buf });
+              bank.notes.push({ midi: anc.midi, buffer: buf, gainLin: 1.0, cents: 0 });
             } catch (_) {}
           })
         ).then(() => {
@@ -1618,6 +1857,257 @@
           bank.ready = bank.notes.length > 0;
         });
         return bank.promise;
+      }
+
+      // Lazy background preload of GemJam CC0 Rhythm Section (1958 Otto Rubner Double Bass + Virtuosity Drums)
+      preloadGemJamRhythmSection() {
+        if (!this.ctx) return;
+        if (!this.rubnerBassBank.loading && !this.rubnerBassBank.ready) {
+          this.rubnerBassBank.loading = true;
+          Promise.all(
+            RUBNER_BASS_ANCHORS.map(async (anc) => {
+              try {
+                const url = `${GEMJAM_SAMPLES_BASE}/bass/rubner/${anc.midi}.mp3`;
+                const res = await fetch(url);
+                if (!res.ok) return;
+                const arr = await res.arrayBuffer();
+                const buf = await this.ctx.decodeAudioData(arr);
+                const gainLin = Math.pow(10, anc.gainDb / 20);
+                this.rubnerBassBank.notes.push({ midi: anc.midi, buffer: buf, gainLin, cents: anc.cents });
+              } catch (_) {}
+            })
+          ).then(() => {
+            this.rubnerBassBank.notes.sort((a, b) => a.midi - b.midi);
+            this.rubnerBassBank.ready = this.rubnerBassBank.notes.length > 0;
+            this.rubnerBassBank.loading = false;
+          });
+        }
+
+        if (!this.drumBank.loading && !this.drumBank.ready) {
+          this.drumBank.loading = true;
+          const entries = Object.entries(VIRTUOSITY_DRUMS_MAP);
+          Promise.all(
+            entries.map(async ([kitKey, files]) => {
+              const bufs = [];
+              await Promise.all(
+                files.map(async (name) => {
+                  try {
+                    const url = `${GEMJAM_SAMPLES_BASE}/drums/${name}.mp3`;
+                    const res = await fetch(url);
+                    if (!res.ok) return;
+                    const arr = await res.arrayBuffer();
+                    const buf = await this.ctx.decodeAudioData(arr);
+                    bufs.push(buf);
+                  } catch (_) {}
+                })
+              );
+              if (bufs.length > 0) this.drumBank.kits[kitKey] = bufs;
+            })
+          ).then(() => {
+            this.drumBank.ready = Object.keys(this.drumBank.kits).length > 0;
+            this.drumBank.loading = false;
+          });
+        }
+      }
+
+      // Phase-continuous live BPM update (GemJam transport rule: never jump playhead beat)
+      setLiveBpm(newBpm) {
+        const clamped = clamp(newBpm, 84, 136);
+        if (Math.abs(clamped - this.bpm) < 0.15) return;
+        const now = this.ctx ? this.ctx.currentTime : performance.now() / 1000;
+        const curBeat = this.transportAnchorBeat + Math.max(0, now - this.transportAnchorTime) * (this.bpm / 60);
+        this.transportAnchorTime = now;
+        this.transportAnchorBeat = curBeat;
+        this.bpm = clamped;
+        this.dottedEighthSec = (60 / this.bpm) * 0.75;
+        if (this.ctx && this.delayL && this.delayR) {
+          this.delayL.delayTime.setTargetAtTime(this.dottedEighthSec, now, 0.08);
+          this.delayR.delayTime.setTargetAtTime(this.dottedEighthSec * 0.5, now, 0.08);
+        }
+      }
+
+      // Read exact Audio-Clock beat, bar, and active chord from the 4-bar progression
+      getTransportInfo(nowSec = null) {
+        const now = nowSec !== null ? nowSec : (this.ctx ? this.ctx.currentTime : performance.now() / 1000);
+        const beat = this.transportAnchorBeat + Math.max(0, now - this.transportAnchorTime) * (this.bpm / 60);
+        const bar = Math.floor(beat / 4);
+        const barIdx = ((bar % 4) + 4) % 4;
+        const beatInBar = Math.floor(((beat % 4) + 4) % 4);
+        const beatFrac = ((beat % 1) + 1) % 1;
+        const prog = CHORD_PROGRESSIONS[this.progressionKey];
+        let chord = null;
+        if (prog && prog.byScale) {
+          const bars = prog.byScale[this.scaleKey] || prog.byScale.pentatonic;
+          chord = bars[barIdx] || bars[0];
+        }
+        return { now, beat, bar, barIdx, beatInBar, beatFrac, chord, bpm: this.bpm };
+      }
+
+      // Compute 16th-note micro-quantized playback timestamp (only snaps if next 16th is within quantizeMs)
+      _getQuantizedTime(now) {
+        const qMs = this.mix.quantizeMs || 0;
+        if (qMs <= 1) return now;
+        const qSec = qMs / 1000;
+        const step16Sec = (60 / this.bpm) * 0.25;
+        const curBeat = this.transportAnchorBeat + Math.max(0, now - this.transportAnchorTime) * (this.bpm / 60);
+        const stepPos = (curBeat * 4) % 1; // 0..1 inside current 16th slot
+        const remFrac = stepPos < 0.001 ? 0 : (1 - stepPos);
+        const distToNext = remFrac * step16Sec;
+        if (distToNext > 0.002 && distToNext <= qSec) {
+          return now + distToNext;
+        }
+        return now;
+      }
+
+      // Play calibrated 1958 Otto Rubner Double Bass note (CC0 1.0) with warm sine fallback
+      _playRubnerBassNote(tPlay, targetMidi, gainLevel = 0.22, panVal = 0) {
+        if (!this.ctx || !this.compressor) return false;
+        const ctx = this.ctx;
+        const bassMidi = clamp(Math.round(targetMidi), 28, 57);
+        if (this.rubnerBassBank.ready && this.rubnerBassBank.notes.length > 0) {
+          let best = this.rubnerBassBank.notes[0];
+          let minD = Math.abs(bassMidi - best.midi);
+          for (let i = 1; i < this.rubnerBassBank.notes.length; i++) {
+            const d = Math.abs(bassMidi - this.rubnerBassBank.notes[i].midi);
+            if (d < minD) { minD = d; best = this.rubnerBassBank.notes[i]; }
+          }
+          const src = ctx.createBufferSource();
+          src.buffer = best.buffer;
+          const semiDiff = (bassMidi - best.midi) + (best.cents || 0) / 100;
+          src.playbackRate.setValueAtTime(Math.pow(2, semiDiff / 12), tPlay);
+          const lpf = ctx.createBiquadFilter();
+          lpf.type = 'lowpass';
+          lpf.frequency.setValueAtTime(1450, tPlay);
+          const g = ctx.createGain();
+          const peak = clamp(gainLevel * best.gainLin * 0.42, 0.01, 0.36);
+          g.gain.setValueAtTime(0.0001, tPlay);
+          g.gain.linearRampToValueAtTime(peak, tPlay + 0.008);
+          g.gain.setTargetAtTime(0.0001, tPlay + 0.28, 0.34);
+          const p = ctx.createStereoPanner();
+          p.pan.setValueAtTime(clamp(panVal, -0.45, 0.45), tPlay);
+          src.connect(lpf);
+          lpf.connect(g);
+          g.connect(p);
+          p.connect(this.compressor);
+          src.start(tPlay);
+          src.stop(tPlay + 1.45);
+          return true;
+        }
+        return false;
+      }
+
+      // Play Virtuosity Drums acoustic kit hit (CC0 1.0)
+      _playVirtuosityDrum(kitKey, tPlay, gainLevel = 0.20, panVal = 0) {
+        if (!this.ctx || !this.compressor || !this.drumBank.ready) return false;
+        const list = this.drumBank.kits[kitKey];
+        if (!list || list.length === 0) return false;
+        const buf = list[Math.floor(Math.random() * list.length)];
+        const ctx = this.ctx;
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        // Tiny organic pitch variation (±1.5%) so consecutive hits feel alive
+        src.playbackRate.setValueAtTime(0.985 + Math.random() * 0.03, tPlay);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(clamp(gainLevel, 0.005, 0.45), tPlay);
+        const p = ctx.createStereoPanner();
+        p.pan.setValueAtTime(clamp(panVal, -0.85, 0.85), tPlay);
+        src.connect(g);
+        g.connect(p);
+        p.connect(this.compressor);
+        src.start(tPlay);
+        return true;
+      }
+
+      // Called every frame from updateEffects to drive live BPM & subtle downbeat chord-bass pulse
+      updateTransport(isPlaying, combo = 0, cubeIntegrity = 1.0) {
+        if (!this.initialized || !this.ctx || this.ctx.state !== 'running') return;
+        const now = this.ctx.currentTime;
+        // Smooth live BPM drive: gently lifts from 112 up to 118 during high combos or final 25% cube
+        const targetBpm = isPlaying
+          ? (this.baseBpm + Math.min(4.0, combo * 0.28) + (cubeIntegrity <= 0.25 ? 2.0 : 0))
+          : this.baseBpm;
+        this.setLiveBpm(this.bpm + (targetBpm - this.bpm) * 0.04);
+
+        if (!isPlaying || this.muted || this.suppressAudio || this.progressionKey === 'off') return;
+        const padAmt = this.mix.chordPad || 0;
+        if (padAmt <= 0.02) return;
+
+        // Only play chord-bass foundation while ball is actively hitting (within last 6.5s)
+        if ((now - this.lastActivityTime) > 6.5) return;
+
+        const info = this.getTransportInfo(now);
+        if (!info.chord) return;
+
+        // Trigger warm Rubner Double Bass + whisper-soft chord shimmer at each bar downbeat (beat 0 of bar)
+        if (info.bar !== this.lastDownbeatBar) {
+          this.lastDownbeatBar = info.bar;
+          this._triggerChordDownbeat(now, info.chord, padAmt);
+        }
+
+        // Subtle offbeat acoustic Virtuosity Ride shimmer when combo >= 4 (gives unmistakable jazz/lofi groove!)
+        const halfBeatStep = Math.floor(info.beat * 2);
+        if (combo >= 4 && halfBeatStep !== this.lastHalfBeatStep) {
+          this.lastHalfBeatStep = halfBeatStep;
+          if (halfBeatStep % 2 === 1 && this.drumBank.ready) {
+            this._playVirtuosityDrum('ride', now, 0.055 * padAmt * this._getDryDensityGain(), 0.28);
+          }
+        }
+      }
+
+      _triggerChordDownbeat(now, chord, padAmt) {
+        if (!this.ctx || !this.compressor) return;
+        const ctx = this.ctx;
+        const density = this._getDryDensityGain();
+        const trans = this.transposeSemitones;
+        // Root MIDI in comfortable upright bass register (E1=28 .. C3=48, ideal 36..48)
+        let bassMidi = 36 + ((chord.rootPc + trans) % 12);
+        if (bassMidi > 47) bassMidi -= 12;
+
+        // 1. Real 1958 Otto Rubner Double Bass downbeat (fallback to warm low-passed sine)
+        const playedSample = this._playRubnerBassNote(now, bassMidi, 0.30 * padAmt * density, -0.06);
+        if (!playedSample) {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(midiToFreq(bassMidi), now);
+          const lpf = ctx.createBiquadFilter();
+          lpf.type = 'lowpass';
+          lpf.frequency.setValueAtTime(340, now);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(0.11 * padAmt * density, now + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.72);
+          osc.connect(lpf);
+          lpf.connect(g);
+          g.connect(this.compressor);
+          osc.start(now);
+          osc.stop(now + 0.78);
+        }
+
+        // 2. Whisper-quiet warm chord bed (3rd + 7th/5th) so the listener feels the harmonic shift without mud
+        const chordTones = chord.pcs.slice(1, 3);
+        for (let i = 0; i < chordTones.length; i++) {
+          const m = this._foldMidi(60 + chordTones[i] + trans, 76);
+          const o = ctx.createOscillator();
+          const lpf = ctx.createBiquadFilter();
+          const g = ctx.createGain();
+          const p = ctx.createStereoPanner();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(midiToFreq(m), now);
+          lpf.type = 'lowpass';
+          lpf.frequency.setValueAtTime(580, now);
+          const peak = 0.028 * padAmt * density;
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(peak, now + 0.08);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 1.15);
+          p.pan.setValueAtTime(i === 0 ? -0.32 : 0.32, now);
+          o.connect(lpf);
+          lpf.connect(g);
+          g.connect(p);
+          p.connect(this.compressor);
+          if (this.reverbSend) p.connect(this.reverbSend);
+          o.start(now);
+          o.stop(now + 1.22);
+        }
       }
 
       init() {
@@ -1703,8 +2193,11 @@
         this.reverbSend.connect(this.reverbNode);
         this.reverbNode.connect(this.compressor);
 
+        this.transportAnchorTime = ctx.currentTime;
+        this.transportAnchorBeat = 0;
         this.initialized = true;
         this.preloadTimbre(this.timbreKey);
+        this.preloadGemJamRhythmSection();
       }
 
       _createReverbImpulse(ctx, duration, decay) {
@@ -1743,6 +2236,8 @@
         if (key === 'transposeMax') {
           this.mix.transposeMax = clamp(Math.round(value), 0, 4);
           this._recomputeTranspose();
+        } else if (key === 'quantizeMs') {
+          this.mix.quantizeMs = clamp(Math.round(value), 0, 55);
         } else {
           this.mix[key] = clamp(Number(value) || 0, 0, 1);
         }
@@ -1751,6 +2246,7 @@
 
       resetMixDefaults() {
         this.mix = { ...DEFAULT_SOUND_MIX };
+        this.progressionKey = 'pop';
         this._recomputeTranspose();
         this._applyMixBuses();
       }
@@ -1822,6 +2318,9 @@
         this.transposeStage = 0;
         this.transposeSemitones = 0;
         this.lastScaleIdx = null;
+        this.lastMidiPlayed = null;
+        this.lastDownbeatBar = -1;
+        this.lastHalfBeatStep = -1;
       }
 
       _recomputeTranspose() {
@@ -1868,8 +2367,9 @@
       }
 
       // Main sonification trigger from 2D-5D edge collision:
-      // - Anti-repeat adjacent scale step (no unquantized passing-tone clutter)
-      // - Diatonic scale-degree harmony (100% in-scale), normalized volume, rare x4 reward
+      // - GemJam audio-clock 4-bar chord-tone gravity + 16th-note micro-quantize groove
+      // - Anti-repeat adjacent scale/chord step + key-aware enharmonic pitch spelling
+      // - Diatonic chord-voiced harmony (100% in-scale), normalized volume, rare x4 reward
       // - Register-folded transposition & single subtle <=10% tension shimmer
       triggerEdgeHit(xPos, yPos, wNorm, impactSpeed, vNorm = 0, ctxInfo = null) {
         const scale = SCALES[this.scaleKey] || SCALES.pentatonic;
@@ -1887,11 +2387,42 @@
         }
 
         const now = this.ctx ? this.ctx.currentTime : performance.now() / 1000;
+        this.lastActivityTime = now;
+        const transport = this.getTransportInfo(now);
+        const activeChord = transport.chord;
         const prevIdx = this.lastScaleIdx;
         const recent = (now - this.lastNoteTime) < 1.35;
 
-        // Melody contour: avoid monotonous exact same-note repetition by stepping to an adjacent scale degree
-        if (prevIdx !== null && recent && idx === prevIdx) {
+        // GemJam Chord-Tone Gravity: when chord progression is active, pull candidate note smoothly onto active chord tones
+        let chosenMidi = scale.notes[idx];
+        if (activeChord && activeChord.pcs && activeChord.pcs.length > 0) {
+          const chordMidis = [];
+          for (let oct = 48; oct <= 84; oct += 12) {
+            for (let ci = 0; ci < activeChord.pcs.length; ci++) {
+              const m = oct + activeChord.pcs[ci];
+              if (m >= 48 && m <= 84) chordMidis.push(m);
+            }
+          }
+          chordMidis.sort((a, b) => a - b);
+          let bestIdx = 0;
+          let bestDist = Infinity;
+          for (let i = 0; i < chordMidis.length; i++) {
+            const d = Math.abs(chordMidis[i] - chosenMidi);
+            if (d < bestDist) { bestDist = d; bestIdx = i; }
+          }
+          // Avoid repeating exact same pitch on rapid consecutive hits -> step smoothly to adjacent chord arpeggio tone!
+          if (recent && this.lastMidiPlayed !== null && chordMidis[bestIdx] === this.lastMidiPlayed) {
+            let nextC = bestIdx + this.melodyDir;
+            if (nextC < 0 || nextC >= chordMidis.length) {
+              this.melodyDir = -this.melodyDir;
+              nextC = clamp(bestIdx + this.melodyDir, 0, chordMidis.length - 1);
+            } else if (Math.random() < 0.30) {
+              this.melodyDir = -this.melodyDir;
+            }
+            bestIdx = nextC;
+          }
+          chosenMidi = chordMidis[bestIdx];
+        } else if (prevIdx !== null && recent && idx === prevIdx) {
           let nextIdx = idx + this.melodyDir;
           if (nextIdx < 0 || nextIdx >= nLen) {
             this.melodyDir = -this.melodyDir;
@@ -1900,14 +2431,17 @@
             this.melodyDir = -this.melodyDir;
           }
           idx = nextIdx;
+          chosenMidi = scale.notes[idx];
         }
+
         this.lastScaleIdx = idx;
+        this.lastMidiPlayed = chosenMidi;
         this.lastNoteTime = now;
 
         const trans = this.transposeSemitones;
         // Very deep back-wall hits (zEdge < -0.58) drop an octave lower if headroom permits (still >= C3 = MIDI 48)
-        const deepOctShift = (hasDepthHit && zEdgeVal < -0.58 && (scale.notes[idx] + trans - 12) >= 48) ? -12 : 0;
-        const midi = this._foldMidi(scale.notes[idx] + trans + deepOctShift, 84);
+        const deepOctShift = (hasDepthHit && zEdgeVal < -0.58 && (chosenMidi + trans - 12) >= 48) ? -12 : 0;
+        const midi = this._foldMidi(chosenMidi + trans + deepOctShift, 84);
         const freq = midiToFreq(midi);
         const pan = clamp(((xPos - LEFT_WALL_X) / (DIVIDER_X - LEFT_WALL_X)) * 2 - 1, -0.92, 0.92);
 
@@ -1918,7 +2452,8 @@
         const impactNorm = clamp(impactSpeed / 780, 0.14, 1.0);
 
         const telemetry = {
-          noteName: midiToName(midi),
+          noteName: midiToName(midi, this.scaleKey),
+          chordName: activeChord ? activeChord.name : '',
           pan,
           lpfCutoff,
           wNorm,
@@ -1929,28 +2464,39 @@
           return telemetry;
         }
 
+        // GemJam 16th-note micro-quantize groove (snaps close hits to audio-clock beat grid with zero perceived lag)
+        const tPlay = this._getQuantizedTime(now);
+
         const combo = ctxInfo ? (ctxInfo.combo || 1) : 1;
         const cubeInt = ctxInfo && typeof ctxInfo.cubeIntegrity === 'number' ? ctxInfo.cubeIntegrity : 1.0;
         const harmAmt = this.mix.harmony;
 
-        // Diatonic scale-degree harmony (always 100% in-scale; high tiers are rare rewards)
+        // Diatonic chord-voiced harmony (100% consonant with current bar's chord & scale; high tiers are rare rewards)
         const harmonyNotes = [];
         if (harmAmt > 0.02) {
-          const pickDegree = (offset) => {
-            let di = idx + offset;
+          const pickChordOrScaleTone = (slot, scaleOffset) => {
+            if (activeChord && activeChord.pcs && activeChord.pcs.length >= 3) {
+              const targetPc = activeChord.pcs[slot % activeChord.pcs.length];
+              const baseOct = Math.floor(chosenMidi / 12) * 12;
+              let cand = baseOct + targetPc;
+              if (Math.abs(cand - chosenMidi) < 2) cand += 12;
+              if (cand > 84) cand -= 12;
+              return this._foldMidi(cand + trans, 84);
+            }
+            let di = idx + scaleOffset;
             if (di >= nLen) di = Math.max(0, idx - (nLen > 10 ? 3 : 2));
             if (di < 0) di = Math.min(nLen - 1, idx + 2);
             return this._foldMidi(scale.notes[di] + trans, 84);
           };
           if (combo >= 5) {
-            harmonyNotes.push({ midi: pickDegree(2), weight: 0.52 * harmAmt, panOff: pan >= 0 ? -0.18 : 0.18 });
+            harmonyNotes.push({ midi: pickChordOrScaleTone(1, 2), weight: 0.52 * harmAmt, panOff: pan >= 0 ? -0.18 : 0.18 });
           }
           if (combo >= 10) {
-            harmonyNotes.push({ midi: pickDegree(4), weight: 0.40 * harmAmt, panOff: pan >= 0 ? 0.16 : -0.16 });
+            harmonyNotes.push({ midi: pickChordOrScaleTone(2, 4), weight: 0.40 * harmAmt, panOff: pan >= 0 ? 0.16 : -0.16 });
           }
-          // Rare x4 reward (combo >= 16): lush diatonic upper color tone
+          // Rare x4 reward (combo >= 16): lush 7th/9th chord color tone
           if (combo >= 16) {
-            harmonyNotes.push({ midi: pickDegree(5), weight: 0.34 * harmAmt, panOff: -pan * 0.45 });
+            harmonyNotes.push({ midi: pickChordOrScaleTone(3, 5), weight: 0.34 * harmAmt, panOff: -pan * 0.45 });
           }
         }
 
@@ -1967,30 +2513,30 @@
         const totalEnergy = 1.0 + harmonyNotes.reduce((acc, h) => acc + h.weight * h.weight, 0);
         const normScale = 1 / Math.sqrt(totalEnergy);
 
-        // Primary melody voice (highest priority, simultaneous 0ms onset)
-        this._spawnVoice(now, freq, pan, w01, lpfCutoff, impactNorm, normScale, vNorm, VOICE_PRIO.MELODY);
+        // Primary melody voice (highest priority, quantized beat-synced onset)
+        this._spawnVoice(tPlay, freq, pan, w01, lpfCutoff, impactNorm, normScale, vNorm, VOICE_PRIO.MELODY);
 
-        // Supporting diatonic harmony voices (simultaneous clean chord, lowest priority so they never steal melody)
+        // Supporting diatonic chord-voiced harmony (lowest priority so they never steal melody)
         for (let i = 0; i < harmonyNotes.length; i++) {
           const h = harmonyNotes[i];
           if (h.midi === midi) continue;
           const hPan = clamp(pan * 0.7 + h.panOff, -0.92, 0.92);
-          this._spawnVoice(now, midiToFreq(h.midi), hPan, w01, lpfCutoff * 0.95, impactNorm * 0.85, h.weight * normScale, vNorm, VOICE_PRIO.HARMONY);
+          this._spawnVoice(tPlay, midiToFreq(h.midi), hPan, w01, lpfCutoff * 0.95, impactNorm * 0.85, h.weight * normScale, vNorm, VOICE_PRIO.HARMONY);
         }
 
-        // Dopamine Hype Combo Layer: crisp arcade punch kick, sparkle hi-hat & in-scale bell cascade
+        // Dopamine Hype Combo Layer: Virtuosity acoustic drums + punch sub-kick + in-scale bell cascade
         const dopaAmt = state.dopamineMode ? this.mix.dopamine : 0;
         if (dopaAmt > 0.02 && combo >= 3) {
           const tier = combo >= 15 ? 4 : (combo >= 10 ? 3 : (combo >= 6 ? 2 : 1));
-          this._triggerDopamineHitFx(now, tier, idx, scale, trans, pan, impactNorm, dopaAmt);
+          this._triggerDopamineHitFx(tPlay, tier, idx, scale, trans, pan, impactNorm, dopaAmt, activeChord);
         }
 
         return telemetry;
       }
 
-      // Dopamine Mode per-hit hype FX: punchy sub-kick + crisp snap + glittering 100% diatonic upper chimes
+      // Dopamine Mode per-hit hype FX: Virtuosity Drums (CC0) + punchy sub-kick + glittering 100% diatonic chimes
       // Runs on lightweight short-lived nodes so it never steals primary melody voices or muddies the reverb.
-      _triggerDopamineHitFx(now, tier, idx, scale, trans, pan, impactNorm, dopaAmt) {
+      _triggerDopamineHitFx(now, tier, idx, scale, trans, pan, impactNorm, dopaAmt, activeChord = null) {
         if (!this.ctx || !this.compressor) return;
         if (now - this.lastDopaFxTime < 0.055) return;
         this.lastDopaFxTime = now;
@@ -2000,8 +2546,9 @@
         const level = dopaAmt * density * clamp(0.65 + impactNorm * 0.45, 0.65, 1.1);
         const nLen = scale.notes.length;
 
-        // 1. Punchy Arcade Sub-Kick Thump (Tier 1..4)
-        {
+        // 1. Acoustic Virtuosity Kick (CC0) or synthesized sub-kick thump (Tier 1..4)
+        const playedKick = this._playVirtuosityDrum('kick', now, (0.20 + tier * 0.055) * level, pan * 0.2);
+        if (!playedKick) {
           const kickOsc = ctx.createOscillator();
           const kickGain = ctx.createGain();
           kickOsc.type = 'sine';
@@ -2018,37 +2565,46 @@
           kickOsc.stop(now + 0.11);
         }
 
-        // 2. Crisp Sparkle Snap / Hi-Hat Accent (Tier 2+)
-        if (tier >= 2 && this.noiseBuffer) {
-          const src = ctx.createBufferSource();
-          src.buffer = this.noiseBuffer;
-          const hp = ctx.createBiquadFilter();
-          hp.type = 'highpass';
-          hp.frequency.setValueAtTime(tier >= 3 ? 5600 : 4600, now);
-          const ng = ctx.createGain();
-          const nPeak = (0.065 + (tier - 1) * 0.025) * level;
-          const dur = tier >= 3 ? 0.062 : 0.042;
-          ng.gain.setValueAtTime(0.0001, now);
-          ng.gain.linearRampToValueAtTime(nPeak, now + 0.003);
-          ng.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-          const p = ctx.createStereoPanner();
-          p.pan.setValueAtTime(clamp(-pan * 0.6, -0.8, 0.8), now);
-          src.connect(hp);
-          hp.connect(ng);
-          ng.connect(p);
-          p.connect(this.compressor);
-          src.start(now);
-          src.stop(now + dur + 0.015);
+        // 2. Crisp Virtuosity ClosedHat / Snare / Ride Accent (Tier 2+, fallback to HPF noise snap)
+        if (tier >= 2) {
+          const kitKey = tier >= 4 ? (Math.random() < 0.55 ? 'snare' : 'ride') : (tier === 3 ? 'snare' : 'closedHat');
+          const playedHat = this._playVirtuosityDrum(kitKey, now, (0.12 + (tier - 1) * 0.04) * level, -pan * 0.55);
+          if (!playedHat && this.noiseBuffer) {
+            const src = ctx.createBufferSource();
+            src.buffer = this.noiseBuffer;
+            const hp = ctx.createBiquadFilter();
+            hp.type = 'highpass';
+            hp.frequency.setValueAtTime(tier >= 3 ? 5600 : 4600, now);
+            const ng = ctx.createGain();
+            const nPeak = (0.065 + (tier - 1) * 0.025) * level;
+            const dur = tier >= 3 ? 0.062 : 0.042;
+            ng.gain.setValueAtTime(0.0001, now);
+            ng.gain.linearRampToValueAtTime(nPeak, now + 0.003);
+            ng.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+            const p = ctx.createStereoPanner();
+            p.pan.setValueAtTime(clamp(-pan * 0.6, -0.8, 0.8), now);
+            src.connect(hp);
+            hp.connect(ng);
+            ng.connect(p);
+            p.connect(this.compressor);
+            src.start(now);
+            src.stop(now + dur + 0.015);
+          }
         }
 
-        // 3. Crystalline Diatonic Sparkle Arpeggio (1..4 rapid bell chimes, 100% in-scale, MIDI <= 88)
+        // 3. Crystalline Diatonic Sparkle Arpeggio (1..4 rapid bell chimes aligned to active chord/scale, MIDI <= 88)
         const offsets = tier === 1 ? [2] : (tier === 2 ? [2, 4] : (tier === 3 ? [2, 4, 6] : [2, 4, 5, 7]));
         const stepSec = tier >= 4 ? 0.032 : (tier >= 3 ? 0.038 : 0.044);
         const normSpark = 1 / Math.sqrt(offsets.length);
         for (let i = 0; i < offsets.length; i++) {
-          const degIdx = (idx + offsets[i]) % nLen;
-          // Lift sparkle cleanly 1 octave above base scale note, folded safely <= MIDI 88 (E6)
-          const rawMidi = scale.notes[degIdx] + trans + 12;
+          let rawMidi;
+          if (activeChord && activeChord.pcs && activeChord.pcs.length > 0) {
+            const pc = activeChord.pcs[i % activeChord.pcs.length];
+            rawMidi = 72 + pc + trans + (i >= 2 ? 12 : 0);
+          } else {
+            const degIdx = (idx + offsets[i]) % nLen;
+            rawMidi = scale.notes[degIdx] + trans + 12;
+          }
           const sparkMidi = this._foldMidi(rawMidi, 88);
           const freq = midiToFreq(sparkMidi);
           const t0 = now + i * stepSec;
@@ -2226,7 +2782,7 @@
         }
       }
 
-      // Event 2: CORE Interior Ricochet — warm Sub-Bass + soft Diatonic 5th Pedal
+      // Event 2: CORE Interior Ricochet — 1958 Otto Rubner Double Bass (CC0) on active chord root (with warm synth fallback)
       triggerCorePedal(xPos, impactSpeed = 480) {
         const fx = this.mix.eventFx;
         if (fx <= 0.02 || this.suppressAudio || !this.initialized || this.muted || !this.ctx || this.ctx.state !== 'running') return;
@@ -2236,12 +2792,19 @@
         this.lastCorePedalTime = now;
 
         const scale = SCALES[this.scaleKey] || SCALES.pentatonic;
-        const rootMidi = this._foldMidi(scale.notes[0] + this.transposeSemitones, 60);
-        const subFreq = midiToFreq(rootMidi - 12);
-        const fifthFreq = midiToFreq(rootMidi - 5);
+        const transport = this.getTransportInfo(now);
+        const rootMidi = transport.chord
+          ? (36 + ((transport.chord.rootPc + this.transposeSemitones) % 12))
+          : (this._foldMidi(scale.notes[0] + this.transposeSemitones, 60) - 12);
         const impactNorm = clamp(impactSpeed / 780, 0.25, 0.9);
         const pan = clamp(((xPos - LEFT_WALL_X) / (DIVIDER_X - LEFT_WALL_X)) * 2 - 1, -0.4, 0.4) * 0.35;
 
+        // Prefer real 1958 Otto Rubner pizzicato double bass for rich organic low-end thump
+        const playedRubner = this._playRubnerBassNote(now, rootMidi, 0.42 * impactNorm * fx, pan);
+        if (playedRubner) return;
+
+        const subFreq = midiToFreq(rootMidi);
+        const fifthFreq = midiToFreq(rootMidi + 7);
         const subOsc = ctx.createOscillator();
         const subG = ctx.createGain();
         subOsc.type = 'sine';
@@ -2315,7 +2878,7 @@
           const isLong = isShoegaze || timbre === 'glass' || timbre === 'piano' || timbre === 'koto' || timbre === 'tubular_bells' || timbre === 'harp' || timbre === 'sitar' || timbre === 'music_box';
           const naturalTau = isShoegaze ? 0.65 : (isLong ? 0.44 : 0.26);
           const maxDur = isShoegaze ? 2.1 : (isLong ? 1.55 : 0.95);
-          const peakGain = (0.19 + 0.21 * w01) * (0.55 + 0.45 * impactNorm) * gainScale * dryDuck;
+          const peakGain = (0.19 + 0.21 * w01) * (0.55 + 0.45 * impactNorm) * gainScale * dryDuck * (best.gainLin || 1.0);
 
           filter.type = 'lowpass';
           filter.Q.setValueAtTime(isShoegaze ? 1.4 : 0.85, startTime);
@@ -5972,8 +6535,14 @@
         }
       }
 
-      // Bounded harmonic progression (register-folded transposition at 75/50/25%)
+      // Bounded harmonic progression & GemJam Audio-Clock Transport (live BPM + chord-bass downbeat)
       synth.updateProgression(state.cubeIntegrity);
+      const transportPlaying = Boolean(state.started && !state.gameOver && state.ball.inPlay);
+      synth.updateTransport(transportPlaying, state.combo, state.cubeIntegrity);
+      if (mixChordNowReadout) {
+        const ti = synth.getTransportInfo();
+        mixChordNowReadout.textContent = ti.chord ? `${ti.chord.name} · ${Math.round(ti.bpm)} BPM` : 'FREE';
+      }
     }
 
     // =========================================================================
@@ -6181,6 +6750,43 @@
       } else if (dimMeta.badge) {
         ctx.fillStyle = dimMeta.badgeColor;
         ctx.fillText(dimMeta.badge, MAIN_CX, 56);
+      }
+
+      // GemJam Audio-Clock Live Chord & 4-Beat Groove Indicator (top-left quiet corner)
+      if (state.started && !state.gameOver && synth.progressionKey !== 'off') {
+        const ti = synth.getTransportInfo();
+        if (ti.chord) {
+          const beatGlow = Math.max(0, 1 - ti.beatFrac * 2.4);
+          ctx.save();
+          ctx.fillStyle = 'rgba(10, 16, 30, 0.72)';
+          ctx.strokeStyle = `rgba(94, 234, 212, ${(0.28 + beatGlow * 0.42).toFixed(3)})`;
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.roundRect(14, 14, 86, 34, 9);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.textAlign = 'left';
+          ctx.font = '700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+          ctx.fillStyle = '#9ef7e8';
+          ctx.fillText(ti.chord.name, 22, 28);
+
+          // 4-beat dots synced to AudioContext clock
+          for (let bi = 0; bi < 4; bi++) {
+            const activeBeat = bi === ti.beatInBar;
+            ctx.fillStyle = activeBeat
+              ? (bi === 0 ? '#ffbe76' : '#5eead4')
+              : 'rgba(148, 180, 240, 0.28)';
+            ctx.beginPath();
+            ctx.arc(26 + bi * 11, 39, activeBeat ? (2.6 + beatGlow * 0.9) : 2.0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.font = '600 8px ui-monospace, SFMono-Regular, Menlo, monospace';
+          ctx.fillStyle = 'rgba(168, 194, 234, 0.65)';
+          ctx.textAlign = 'right';
+          ctx.fillText(`${Math.round(ti.bpm)}`, 94, 41.5);
+          ctx.restore();
+        }
       }
       if (state.autoPlay && state.started && !state.gameOver) {
         ctx.fillStyle = 'rgba(115, 180, 255, 0.84)';
@@ -7212,6 +7818,11 @@
     const mixEventFxReadout = document.getElementById('mixEventFxReadout');
     const mixDopamineSlider = document.getElementById('mixDopamineSlider');
     const mixDopamineReadout = document.getElementById('mixDopamineReadout');
+    const mixChordNowReadout = document.getElementById('mixChordNowReadout');
+    const mixQuantizeSlider = document.getElementById('mixQuantizeSlider');
+    const mixQuantizeReadout = document.getElementById('mixQuantizeReadout');
+    const mixChordPadSlider = document.getElementById('mixChordPadSlider');
+    const mixChordPadReadout = document.getElementById('mixChordPadReadout');
     const btnDopamine = document.getElementById('btnDopamine');
 
     const guideCard = document.getElementById('guideCard');
@@ -7347,6 +7958,9 @@
         mixDelay: 'ディレイ (反響)',
         mixEventFx: '演出・終盤テンション',
         mixDopamine: '⚡ ドパガキ演出 (コンボ)',
+        mixChordProg: '🎼 コード進行同期',
+        mixQuantize: '🥁 拍グルーヴ吸着',
+        mixChordPad: '🎻 コード土台ベース',
         helpTitle: 'Hypercube Pinball ヘルプ & 設定ガイド',
         helpSub: '各設定項目にマウスカーソルを合わせるだけでも簡単な説明が表示されます。',
         helpClose: '✕ 閉じる'
@@ -7406,6 +8020,9 @@
         mixDelay: 'Delay (Echo)',
         mixEventFx: 'Event FX & Tension',
         mixDopamine: '⚡ Dopamine Hype (Combo)',
+        mixChordProg: '🎼 Chord Progression',
+        mixQuantize: '🥁 Beat Groove Snap',
+        mixChordPad: '🎻 Upright Bass Pulse',
         helpTitle: 'Hypercube Pinball Help & Settings Guide',
         helpSub: 'Hover over any setting or button at any time for a quick inline tooltip.',
         helpClose: '✕ Close'
@@ -8175,6 +8792,7 @@
 
       if (elBest) elBest.textContent = state.bestScore.toLocaleString();
       if (state.mlMode) updateMLHUD();
+      if (typeof syncSoundMixUI === 'function') syncSoundMixUI();
     }
 
     function updateMLHUD() {
@@ -8785,16 +9403,39 @@
       if (mixEventFxReadout) mixEventFxReadout.textContent = `${Math.round(synth.mix.eventFx * 100)}%`;
       if (mixDopamineSlider) mixDopamineSlider.value = String(Math.round(synth.mix.dopamine * 100));
       if (mixDopamineReadout) mixDopamineReadout.textContent = state.dopamineMode ? `${Math.round(synth.mix.dopamine * 100)}%` : 'OFF';
+      if (mixQuantizeSlider) mixQuantizeSlider.value = String(Math.round(synth.mix.quantizeMs || 0));
+      if (mixQuantizeReadout) mixQuantizeReadout.textContent = (synth.mix.quantizeMs || 0) <= 0 ? 'OFF' : `${Math.round(synth.mix.quantizeMs)}ms`;
+      if (mixChordPadSlider) mixChordPadSlider.value = String(Math.round((synth.mix.chordPad || 0) * 100));
+      if (mixChordPadReadout) mixChordPadReadout.textContent = `${Math.round((synth.mix.chordPad || 0) * 100)}%`;
+      document.querySelectorAll('.prog-btn').forEach(btn => {
+        const active = btn.dataset.prog === synth.progressionKey;
+        styleActiveButton(btn, active);
+        if (!active) btn.classList.add('bg-[var(--background)]');
+        const meta = CHORD_PROGRESSIONS[btn.dataset.prog];
+        if (meta) btn.textContent = state.lang === 'en' ? meta.en : meta.ja;
+      });
+      if (mixChordNowReadout) {
+        const ti = synth.getTransportInfo();
+        mixChordNowReadout.textContent = ti.chord ? `${ti.chord.name} · ${Math.round(ti.bpm)} BPM` : 'FREE';
+      }
     }
     const DOPAMINE_STORAGE_KEY = 'hypercube_pinball_dopamine_v1';
+    const PROG_STORAGE_KEY = 'hypercube_pinball_prog_v1';
     function saveSoundMix() {
       try { localStorage.setItem(SOUND_MIX_STORAGE_KEY, JSON.stringify(synth.mix)); } catch (_) {}
+      try { localStorage.setItem(PROG_STORAGE_KEY, synth.progressionKey); } catch (_) {}
     }
     (function loadSoundMix() {
       try {
         const savedDopa = localStorage.getItem(DOPAMINE_STORAGE_KEY);
         if (savedDopa === '0' || savedDopa === '1') {
           state.dopamineMode = savedDopa === '1';
+        }
+      } catch (_) {}
+      try {
+        const savedProg = localStorage.getItem(PROG_STORAGE_KEY);
+        if (savedProg && CHORD_PROGRESSIONS[savedProg]) {
+          synth.progressionKey = savedProg;
         }
       } catch (_) {}
       try {
@@ -8884,6 +9525,33 @@
           try { localStorage.setItem(DOPAMINE_STORAGE_KEY, '1'); } catch (_) {}
           syncUI();
         }
+        syncSoundMixUI();
+        saveSoundMix();
+      });
+    }
+    document.querySelectorAll('.prog-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.prog;
+        if (!CHORD_PROGRESSIONS[key]) return;
+        synth.init();
+        synth.progressionKey = key;
+        synth.lastDownbeatBar = -1;
+        syncSoundMixUI();
+        saveSoundMix();
+      });
+    });
+    if (mixQuantizeSlider) {
+      mixQuantizeSlider.addEventListener('input', () => {
+        synth.init();
+        synth.setMixParam('quantizeMs', parseInt(mixQuantizeSlider.value, 10));
+        syncSoundMixUI();
+        saveSoundMix();
+      });
+    }
+    if (mixChordPadSlider) {
+      mixChordPadSlider.addEventListener('input', () => {
+        synth.init();
+        synth.setMixParam('chordPad', parseInt(mixChordPadSlider.value, 10) / 100);
         syncSoundMixUI();
         saveSoundMix();
       });
